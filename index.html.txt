@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Записи X</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #000000;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-black);
+      color: var(--text-primary);
+      font-family: 'Montserrat Alternates', sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, select, textarea, button {
+      font-family: 'Montserrat Alternates', sans-serif;
+      background-color: #000000;
+    }
+
+    .sidebar-panel {
+      background-color: #000000;
+      border-right: 1px solid #27272a;
+    }
+
+    .sidebar-frame {
+      background-color: #000000;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+    }
+
+    .sidebar-day-btn {
+      background-color: #000000;
+      border: 1px solid #1c1c1e;
+      border-radius: 10px;
+    }
+
+    .sidebar-day-btn.active {
+      background-color: #000000;
+      border: 1px solid #52525b;
+    }
+
+    .main-area,
+    .main-area *,
+    .main-area *::before,
+    .main-area *::after {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    .frameless-block {
+      background-color: #000000;
+      padding: 10px 2px;
+    }
+
+    .content-area {
+      padding-left: 10px;
+      padding-right: 16px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1c1c1e;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2c2c30;
+    }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen flex flex-col md:flex-row">
+
+  <!-- Экран входа в аккаунт -->
+  <div id="authGate" class="fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm border border-[#27272a] rounded-xl p-6 flex flex-col items-center text-center gap-4">
+      <img src="./icon-192.png" alt="Записи X" class="w-16 h-16 rounded-full object-cover" />
+      <div class="flex flex-col gap-1">
+        <h1 class="text-xl font-extrabold text-white m-0">Записи X</h1>
+        <p class="text-xs text-gray-400 m-0">Войдите через Google, чтобы открыть свои записи</p>
+      </div>
+      <button id="googleLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-lg border border-[#3f3f46] hover:border-white text-sm font-bold text-white cursor-pointer">
+        Войти через Google
+      </button>
+      <div id="authErrorMsg" class="text-xs text-red-400 hidden"></div>
+    </div>
+  </div>
+
+  <aside class="sidebar-panel w-full md:w-[244px] shrink-0 p-3 flex flex-col gap-3 select-none">
+    <div class="sidebar-frame flex flex-wrap items-center justify-between gap-1.5 px-3 py-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <img src="./icon-192.png" alt="X" class="w-8 h-8 rounded-full object-cover shrink-0" />
+        <span class="font-extrabold text-lg tracking-tight text-white truncate">Записи X</span>
+      </div>
+      <span id="syncStatusLabel" class="text-[11px] font-semibold text-emerald-400 break-words leading-tight">Офлайн-кэш</span>
+    </div>
+
+    <div class="sidebar-frame flex items-center justify-between gap-2 px-3 py-2 text-xs min-w-0">
+      <span id="userEmailLabel" class="text-gray-400 truncate">Аккаунт</span>
+      <button id="logoutBtn" type="button" class="text-gray-300 hover:text-red-400 font-semibold shrink-0 cursor-pointer">
+        Выйти
+      </button>
+    </div>
+
+    <div class="sidebar-frame grid grid-cols-2 gap-1 p-1">
+      <button id="tabDiaryBtn" onclick="switchTab('diary')" class="py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] cursor-pointer">
+        Дневник
+      </button>
+      <button id="tabReportBtn" onclick="switchTab('report')" class="py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white leading-tight cursor-pointer">
+        Отчёт за месяц
+      </button>
+    </div>
+
+    <button onclick="openRoutineModal()" class="sidebar-frame w-full text-left px-3 py-2.5 text-emerald-400 hover:text-emerald-300 text-sm font-semibold flex items-center justify-between cursor-pointer">
+      <span>Настройка бытовых дел</span>
+      <span class="text-base leading-none">⚙</span>
+    </button>
+
+    <div class="sidebar-frame flex items-center justify-between px-2.5 py-2 text-sm font-bold">
+      <button onclick="changeMonth(-1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Предыдущий месяц">&lt;</button>
+      <span id="currentMonthLabel" class="text-white">Декабрь 2026</span>
+      <button onclick="changeMonth(1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Следующий месяц">&gt;</button>
+    </div>
+
+    <div id="daysList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-[56vh] pb-1 md:pb-0 pr-0.5"></div>
+
+    <div class="sidebar-frame mt-auto p-1.5 flex gap-1.5">
+      <button onclick="exportData()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
+        Экспорт
+      </button>
+      <button onclick="document.getElementById('importFileInput').click()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
+        Импорт
+      </button>
+      <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)" />
+    </div>
+  </aside>
+
+  <main class="main-area flex-1 content-area py-3 max-w-5xl">
+    <div id="diaryView" class="flex flex-col gap-4">
+      <section class="frameless-block flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">7 декабря 2026</h1>
+            <span id="dayStatusBadge" class="text-xs font-semibold px-2.5 py-1 text-gray-400">
+              Сегодня
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="dayScoreBadge" class="text-sm font-bold px-3 py-1 text-white">
+              0 баллов
+            </span>
+            <button onclick="recalcStats()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
+              ↻ Пересчитать статистику
+            </button>
+          </div>
+        </div>
+
+        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Понедельник</div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="customDayNameInput"
+            type="text"
+            placeholder="Особое название дня (например: Новый год)..."
+            class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
+            onkeydown="if(event.key==='Enter') saveCustomDayName()"
+          />
+          <button onclick="saveCustomDayName()" class="px-4 py-2 text-sm font-semibold text-gray-200 hover:text-white cursor-pointer">
+            Сохранить
+          </button>
+        </div>
+      </section>
+
+      <section class="frameless-block flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-emerald-400 m-0">Бытовые задачи</h2>
+          <div class="flex items-center gap-3">
+            <button onclick="openRoutineModalForCurrentDay()" class="px-2.5 py-1 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
+              Изменить список
+            </button>
+            <span id="dayTypeBadge" class="px-2 py-1 text-emerald-400 text-xs font-semibold">
+              Понедельник
+            </span>
+          </div>
+        </div>
+        <div id="routineTasksContainer" class="flex flex-col gap-2 text-sm text-gray-400"></div>
+      </section>
+
+      <section class="frameless-block flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-amber-400 m-0">События и значки дня</h2>
+          <button onclick="toggleEventForm()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
+            + Добавить событие
+          </button>
+        </div>
+
+        <div id="addEventForm" class="hidden flex-col gap-3 pt-2">
+          <div class="text-xs font-semibold text-gray-300">1. Выберите значок оценки действия:</div>
+          <div id="iconsPickerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input
+              id="eventDescInput"
+              type="text"
+              placeholder="Описание события..."
+              class="flex-1 bg-black px-3 py-2.5 text-sm text-white placeholder-gray-500"
+              onkeydown="if(event.key==='Enter') addEvent()"
+            />
+            <button onclick="addEvent()" class="px-5 py-2.5 text-amber-300 hover:text-amber-200 text-sm font-bold cursor-pointer">
+              Сохранить
+            </button>
+          </div>
+        </div>
+
+        <div id="eventsListContainer" class="flex flex-col gap-2 text-sm text-gray-400"></div>
+      </section>
+
+      <section class="frameless-block flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-purple-400 font-extrabold text-xl leading-none">Δ</span>
+            <h2 class="text-lg font-bold text-purple-400 m-0">Особые задачи</h2>
+          </div>
+          <span class="text-xs font-semibold text-purple-300">+3 балла за выполнение</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="specialTaskInput"
+            type="text"
+            placeholder="Вписать разовую особую задачу (без повторений)..."
+            class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
+            onkeydown="if(event.key==='Enter') addSpecialTask()"
+          />
+          <button onclick="addSpecialTask()" class="px-4 py-2 text-purple-300 hover:text-purple-200 text-sm font-semibold cursor-pointer">
+            Добавить
+          </button>
+        </div>
+
+        <div id="specialTasksContainer" class="flex flex-col gap-2 text-sm text-gray-400"></div>
+      </section>
+    </div>
+
+    <div id="reportView" class="hidden flex-col gap-4">
+      <section class="frameless-block flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 id="reportTitle" class="text-2xl font-extrabold m-0">Отчёт за месяц</h1>
+          <span id="reportTotalScore" class="text-base font-bold px-3 py-1">
+            0 баллов
+          </span>
+        </div>
+
+        <div id="reportSketchCanvas" class="w-full overflow-x-auto py-1"></div>
+
+        <div id="reportBreakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm"></div>
+      </section>
+
+      <section class="frameless-block flex flex-col gap-2.5">
+        <h2 class="text-lg font-bold m-0">Хронология событий и Δ за месяц</h2>
+        <div id="reportEventsList" class="flex flex-col gap-2 text-sm"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="routineModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
+    <div class="bg-black w-full max-w-xl p-5 flex flex-col gap-4 border border-[#27272a] rounded-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold m-0 text-white">Настройка бытовых дел по дням</h3>
+        <button onclick="closeRoutineModal()" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer">✕</button>
+      </div>
+
+      <div id="weekdayTabs" class="grid grid-cols-7 gap-1.5"></div>
+
+      <div class="flex gap-2">
+        <input
+          id="newRoutineTaskInput"
+          type="text"
+          placeholder="Название бытового дела для выбранного дня..."
+          class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
+          onkeydown="if(event.key==='Enter') addRoutineTemplateTask()"
+        />
+        <button onclick="addRoutineTemplateTask()" class="px-4 py-2 text-emerald-400 hover:text-emerald-300 text-sm font-semibold cursor-pointer">
+          Добавить
+        </button>
+      </div>
+
+      <div id="routineTemplateList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="hidden fixed bottom-4 right-4 bg-black text-white text-xs font-semibold px-3.5 py-2 z-50"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import {
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      doc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGes_jPfqfsYetDgh5a1997XkoaVvXVsU",
+      authDomain: "x-zapisi.firebaseapp.com",
+      projectId: "x-zapisi",
+      storageBucket: "x-zapisi.firebasestorage.app",
+      messagingSenderId: "990431642864",
+      appId: "1:990431642864:web:4d722736abb3cb6d6aee35",
+      measurementId: "G-M2GPGX16M9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager()
+      })
+    });
+
+    const STORAGE_KEY = 'zapisi_x_app_v4';
+    const LEGACY_STORAGE_KEYS = ['zapisi_x_app_v3'];
+    let currentUser = null;
+    let userDocRef = null;
+    let unsubscribeDoc = null;
+    let isRemoteUpdate = false;
+
+    function createEmptyWeekdayTemplates() {
+      return {
+        0: [], // Воскресенье
+        1: [], // Понедельник
+        2: [], // Вторник
+        3: [], // Среда
+        4: [], // Четверг
+        5: [], // Пятница
+        6: []  // Суббота
+      };
+    }
+
+    function normalizeRoutineTemplates(rawTpl) {
+      const base = createEmptyWeekdayTemplates();
+      if (!rawTpl || typeof rawTpl !== 'object') return base;
+      for (let d = 0; d <= 6; d++) {
+        if (Array.isArray(rawTpl[d])) {
+          base[d] = [...rawTpl[d]];
+        } else if (Array.isArray(rawTpl[String(d)])) {
+          base[d] = [...rawTpl[String(d)]];
+        }
+      }
+      // Миграция старого формата weekday / weekend, если перенесли данные
+      if (Array.isArray(rawTpl.weekday) && rawTpl.weekday.length > 0) {
+        [1, 2, 3, 4, 5].forEach(d => {
+          if (base[d].length === 0) base[d] = [...rawTpl.weekday];
+        });
+      }
+      if (Array.isArray(rawTpl.weekend) && rawTpl.weekend.length > 0) {
+        [0, 6].forEach(d => {
+          if (base[d].length === 0) base[d] = [...rawTpl.weekend];
+        });
+      }
+      return base;
+    }
+
+    const INITIAL_EMBEDDED_DATA = {
+      "routineTemplates": createEmptyWeekdayTemplates(),
+      "days": {
+        "2026-12-06": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579380015", "iconId": "good_book", "desc": "посмотрел все папины видео" }
+          ]
+        },
+        "2026-11-01": { "customName": "", "routineTasks": [], "events": [] },
+        "2026-11-19": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579176013", "iconId": "ok", "desc": "помог дедушке с бойлером" }
+          ]
+        },
+        "2026-11-20": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579209998", "iconId": "dubious", "desc": "покупался" }
+          ]
+        },
+        "2026-11-21": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579235198", "iconId": "blunder", "desc": "не сделал уроки и не сделал ничего полезного" }
+          ]
+        },
+        "2026-11-22": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579370679", "iconId": "good_book", "desc": "посмотрел все папины видео" }
+          ]
+        },
+        "2026-12-01": { "customName": "", "routineTasks": [], "events": [] },
+        "2026-12-05": { "customName": "", "routineTasks": [], "events": [] },
+        "2026-12-07": { "customName": "", "routineTasks": [], "events": [] },
+        "2026-11-24": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579466072", "iconId": "great", "desc": "прошёл первое длс к думу" }
+          ]
+        },
+        "2026-11-23": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579408567", "iconId": "brilliant", "desc": "фоточелендж по физике" },
+            { "id": "ev_1796579433880", "iconId": "best", "desc": "дорисовал А5" }
+          ]
+        },
+        "2026-11-25": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579492104", "iconId": "ok", "desc": "покушал фруктов" }
+          ]
+        },
+        "2026-11-26": { "customName": "", "routineTasks": [], "events": [] },
+        "2026-11-27": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579631710", "iconId": "dubious", "desc": "взял ирину футболку (ктож знал что она фанатка гагарина)" },
+            { "id": "ev_1796579688486", "iconId": "ok", "desc": "собрание самоврядування" }
+          ]
+        },
+        "2026-11-28": { "customName": "", "routineTasks": [], "events": [] },
+        "2026-11-29": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796579777915", "iconId": "best", "desc": "дорисовал А6" },
+            { "id": "ev_1796579802356", "iconId": "great", "desc": "прошёл второе длс к думу" },
+            { "id": "ev_1796579846396", "iconId": "miss", "desc": "не сделал все уроки на выходных" },
+            { "id": "ev_1796579854509", "iconId": "book", "desc": "покупался" },
+            { "id": "ev_1796579907455", "iconId": "forced", "desc": "мы должны были пойти в школу, но сразу после этого был прилёт" }
+          ]
+        },
+        "2026-11-30": {
+          "customName": "",
+          "routineTasks": [],
+          "events": [
+            { "id": "ev_1796580118847", "iconId": "mistake", "desc": "пережрал" }
+          ]
+        }
+      },
+      "specialTasks": []
+    };
+
+    const ICONS = [
+      { id: 'brilliant',   label: 'Блестящее действие',    type: 'text',  symbol: '!!', points: 5,  bgHex: '#2563eb', textHex: '#060c18' },
+      { id: 'great',       label: 'Отличное действие',     type: 'text',  symbol: '!',  points: 4,  bgHex: '#38bdf8', textHex: '#06141d' },
+      { id: 'best',        label: 'Лучшее действие',       type: 'text',  symbol: '★',  points: 3,  bgHex: '#22c55e', textHex: '#05150a' },
+      { id: 'good_book',   label: 'Приятное действие',     type: 'thumb', symbol: '',   points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
+      { id: 'dubious_pos', label: 'Неоднозначное действие', type: 'text', symbol: '!?', points: 2,  bgHex: '#f59e0b', textHex: '#181002' },
+      { id: 'ok',          label: 'Верное действие',       type: 'check', symbol: '',   points: 1,  bgHex: '#10b981', textHex: '#041711' },
+      { id: 'book',        label: 'Банальное действие',    type: 'pause', symbol: '',   points: 0,  bgHex: '#71717a', textHex: '#101012' },
+      { id: 'forced',      label: 'Вынужденный ход',       type: 'arrow', symbol: '➔',  points: 0,  bgHex: '#86efac', textHex: '#06190e' },
+      { id: 'dubious',     label: 'Сомнительно',           type: 'text',  symbol: '?!', points: -2, bgHex: '#facc15', textHex: '#181302' },
+      { id: 'mistake',     label: 'Упущенный шанс',        type: 'cross', symbol: '✕',  points: -2, bgHex: '#f87171', textHex: '#1d0707' },
+      { id: 'miss',        label: 'Слабое действие',       type: 'text',  symbol: '?',  points: -3, bgHex: '#eab308', textHex: '#171202' },
+      { id: 'blunder',     label: 'Большая ошибка',        type: 'text',  symbol: '??', points: -5, bgHex: '#dc2626', textHex: '#200505' }
+    ];
+
+    const MONTHS_RU = [
+      'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+      'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+    const MONTHS_GEN_RU = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+    const MONTHS_SHORT_RU = [
+      'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+      'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+    ];
+    const WEEKDAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    const WEEKDAYS_SHORT_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const WEEKDAYS_CHART_ORDER = [
+      { dayIndex: 1, label: 'ПОН' },
+      { dayIndex: 2, label: 'ВТОР' },
+      { dayIndex: 3, label: 'СР' },
+      { dayIndex: 4, label: 'ЧЕТВ' },
+      { dayIndex: 5, label: 'ПЯТ' },
+      { dayIndex: 6, label: 'СУББ' },
+      { dayIndex: 0, label: 'ВОСКР' }
+    ];
+
+    function sanitizeDays(rawDays) {
+      const cleaned = {};
+      if (!rawDays || typeof rawDays !== 'object') return cleaned;
+      Object.keys(rawDays).forEach(k => {
+        const d = rawDays[k] || {};
+        const events = Array.isArray(d.events)
+          ? d.events.filter(ev => ev && ev.iconId !== 'surprise')
+          : [];
+        const routineTasks = Array.isArray(d.routineTasks)
+          ? d.routineTasks.map((t, idx) => ({
+              id: t.id || `rt_${k}_${idx}`,
+              title: t.title || '',
+              done: Boolean(t.done)
+            }))
+          : [];
+        cleaned[k] = {
+          customName: d.customName || '',
+          routineTasks,
+          events
+        };
+      });
+      return cleaned;
+    }
+
+    function loadLocalState() {
+      try {
+        const keysToCheck = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
+        for (const key of keysToCheck) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.days) {
+              return {
+                routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
+                days: sanitizeDays(parsed.days),
+                specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : []
+              };
+            }
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_EMBEDDED_DATA));
+    }
+
+    let state = loadLocalState();
+    let currentDate = new Date(2026, 11, 7);
+    let viewYear = 2026;
+    let viewMonth = 11;
+    let selectedIconId = 'ok';
+    let activeTplDayIndex = 1;
+
+    function setSyncLabel(text, colorClass) {
+      const el = document.getElementById('syncStatusLabel');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-semibold break-words leading-tight ${colorClass}`;
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        showAuthError('Не удалось войти через Google. Проверьте настройки входа в Firebase.');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
+      userDocRef = null;
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const gate = document.getElementById('authGate');
+      const emailEl = document.getElementById('userEmailLabel');
+
+      if (!user) {
+        gate.classList.remove('hidden');
+        emailEl.textContent = 'Не выполнен вход';
+        setSyncLabel('Закрыто', 'text-gray-400');
+        return;
+      }
+
+      gate.classList.add('hidden');
+      emailEl.textContent = user.email || 'Аккаунт';
+      userDocRef = doc(db, 'users', user.uid, 'zapisi_x', 'main_user_data');
+
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+      }
+
+      unsubscribeDoc = onSnapshot(userDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && data.days) {
+            isRemoteUpdate = true;
+            state = {
+              routineTemplates: normalizeRoutineTemplates(data.routineTemplates),
+              days: sanitizeDays(data.days),
+              specialTasks: Array.isArray(data.specialTasks) ? data.specialTasks : []
+            };
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            renderAll();
+            isRemoteUpdate = false;
+            setSyncLabel(snap.metadata.fromCache ? 'Офлайн-кэш' : 'Синхронизировано', snap.metadata.fromCache ? 'text-amber-400' : 'text-emerald-400');
+          }
+        } else {
+          setDoc(userDocRef, {
+            routineTemplates: state.routineTemplates,
+            days: state.days,
+            specialTasks: state.specialTasks,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+      }, () => {
+        setSyncLabel('Офлайн-кэш', 'text-gray-400');
+      });
+    });
+
+    async function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (isRemoteUpdate || !userDocRef) return;
+      try {
+        setSyncLabel('Сохранение...', 'text-amber-400');
+        await setDoc(userDocRef, {
+          routineTemplates: state.routineTemplates,
+          days: state.days,
+          specialTasks: state.specialTasks,
+          updatedAt: Date.now()
+        }, { merge: true });
+        setSyncLabel('Синхронизировано', 'text-emerald-400');
+      } catch (e) {
+        setSyncLabel('Офлайн-кэш', 'text-gray-400');
+      }
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2200);
+    }
+
+    function toDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function ensureDayData(dateKey, dateObj) {
+      if (!state.days[dateKey]) {
+        const dt = dateObj || parseDateKey(dateKey);
+        const wd = dt.getDay();
+        const tpl = state.routineTemplates[wd] || [];
+        state.days[dateKey] = {
+          customName: '',
+          routineTasks: tpl.map((t, i) => ({ id: `rt_${dateKey}_${i}`, title: t, done: false })),
+          events: []
+        };
+      } else if (!Array.isArray(state.days[dateKey].routineTasks)) {
+        state.days[dateKey].routineTasks = [];
+      }
+      return state.days[dateKey];
+    }
+
+    function getIconMeta(iconId) {
+      return ICONS.find(item => item.id === iconId) || ICONS[5];
+    }
+
+    function formatPointsShort(pts) {
+      return `${pts > 0 ? '+' + pts : pts} б.`;
+    }
+
+    function renderBadgeSymbol(meta, isSmall) {
+      const iconPx = isSmall ? 15 : 19;
+      if (meta.type === 'thumb') {
+        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66a4.8 4.8 0 0 0-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/></svg>`;
+      }
+      if (meta.type === 'check') {
+        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+      }
+      if (meta.type === 'pause') {
+        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>`;
+      }
+      if (meta.type === 'arrow') {
+        const arrowPx = isSmall ? 16 : 21;
+        return `<svg width="${arrowPx}" height="${arrowPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`;
+      }
+      if (meta.type === 'cross') {
+        const crossPx = isSmall ? 16 : 21;
+        return `<svg width="${crossPx}" height="${crossPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`;
+      }
+      const fontSize = isSmall ? '14px' : '17px';
+      return `<span style="font-size:${fontSize}; font-weight:900; line-height:1;">${escapeHtml(meta.symbol)}</span>`;
+    }
+
+    function renderRoundBadge(iconId, sizePx = 38) {
+      const meta = getIconMeta(iconId);
+      const isSmall = sizePx <= 32;
+      return `
+        <span
+          class="rounded-full inline-flex items-center justify-center shrink-0 select-none"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${meta.bgHex}; color:${meta.textHex};"
+          title="${escapeHtml(meta.label)} (${formatPointsShort(meta.points)})"
+        >
+          ${renderBadgeSymbol(meta, isSmall)}
+        </span>
+      `;
+    }
+
+    function calcDayPoints(dateKey) {
+      const day = state.days[dateKey];
+      if (!day) return 0;
+      let total = 0;
+      (day.events || []).forEach(ev => {
+        total += getIconMeta(ev.iconId).points;
+      });
+      (state.specialTasks || []).forEach(st => {
+        if (st.completedDate === dateKey) total += 3;
+      });
+      return total;
+    }
+
+    window.switchTab = function(tab) {
+      const diaryView = document.getElementById('diaryView');
+      const reportView = document.getElementById('reportView');
+      const tabDiaryBtn = document.getElementById('tabDiaryBtn');
+      const tabReportBtn = document.getElementById('tabReportBtn');
+
+      if (tab === 'diary') {
+        diaryView.classList.remove('hidden');
+        diaryView.classList.add('flex');
+        reportView.classList.add('hidden');
+        reportView.classList.remove('flex');
+        tabDiaryBtn.className = 'py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] cursor-pointer';
+        tabReportBtn.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white leading-tight cursor-pointer';
+      } else {
+        diaryView.classList.add('hidden');
+        diaryView.classList.remove('flex');
+        reportView.classList.remove('hidden');
+        reportView.classList.add('flex');
+        tabReportBtn.className = 'py-2 px-2 rounded-lg text-sm font-bold text-white leading-tight cursor-pointer';
+        tabDiaryBtn.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white cursor-pointer';
+        renderReport();
+      }
+    };
+
+    window.changeMonth = function(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
+      currentDate = new Date(viewYear, viewMonth, 1);
+      renderAll();
+    };
+
+    function selectDay(y, m, d) {
+      currentDate = new Date(y, m, d);
+      renderAll();
+    }
+
+    function renderDaysSidebar() {
+      document.getElementById('currentMonthLabel').textContent = `${MONTHS_RU[viewMonth]} ${viewYear}`;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const container = document.getElementById('daysList');
+      container.innerHTML = '';
+
+      const selKey = toDateKey(currentDate);
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(viewYear, viewMonth, d);
+        const key = toDateKey(dt);
+        const isSelected = key === selKey;
+        const evCount = (state.days[key] && state.days[key].events) ? state.days[key].events.length : 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectDay(viewYear, viewMonth, d);
+        btn.className = `sidebar-day-btn shrink-0 md:w-full text-left px-3 py-2 text-sm flex items-center justify-between gap-2 cursor-pointer ${
+          isSelected
+            ? 'active text-white font-extrabold'
+            : 'text-gray-400 hover:text-white'
+        }`;
+        btn.innerHTML = `
+          <span>${d} ${MONTHS_SHORT_RU[viewMonth]}</span>
+          ${evCount > 0 ? `<span class="text-xs font-semibold text-gray-500">${evCount}</span>` : ''}
+        `;
+        container.appendChild(btn);
+      }
+    }
+
+    function renderDiary() {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      const todayKey = toDateKey(new Date());
+      const wd = currentDate.getDay();
+
+      const baseDateStr = `${currentDate.getDate()} ${MONTHS_GEN_RU[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+      document.getElementById('selectedDateTitle').textContent = dayData.customName
+        ? `${baseDateStr} - ${dayData.customName}`
+        : baseDateStr;
+
+      document.getElementById('selectedWeekday').textContent = WEEKDAYS_RU[wd];
+      document.getElementById('customDayNameInput').value = dayData.customName || '';
+
+      const badge = document.getElementById('dayStatusBadge');
+      if (key === todayKey) {
+        badge.textContent = 'Сегодня';
+      } else if (key < todayKey) {
+        badge.textContent = 'Прошедший день';
+      } else {
+        badge.textContent = 'Будущий день';
+      }
+
+      const pts = calcDayPoints(key);
+      const scoreBadge = document.getElementById('dayScoreBadge');
+      scoreBadge.textContent = `${pts > 0 ? '+' + pts : pts} баллов`;
+      scoreBadge.className = `text-sm font-bold px-3 py-1 ${
+        pts > 0
+          ? 'text-emerald-400'
+          : pts < 0
+          ? 'text-red-400'
+          : 'text-gray-300'
+      }`;
+
+      const dayTypeBadge = document.getElementById('dayTypeBadge');
+      dayTypeBadge.textContent = WEEKDAYS_RU[wd];
+      dayTypeBadge.className = 'px-2 py-1 text-emerald-400 text-xs font-semibold';
+
+      const rtContainer = document.getElementById('routineTasksContainer');
+      if (!dayData.routineTasks || dayData.routineTasks.length === 0) {
+        rtContainer.innerHTML = `<div class="text-sm text-gray-500">На ${WEEKDAYS_RU[wd].toLowerCase()} бытовых дел нет. Нажмите «Изменить список» выше, чтобы добавить дела.</div>`;
+      } else {
+        rtContainer.innerHTML = '';
+        dayData.routineTasks.forEach((task, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 py-1';
+          row.innerHTML = `
+            <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white min-w-0">
+              <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleRoutineTask(${idx})" class="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0" />
+              <span class="${task.done ? 'line-through text-gray-500' : 'break-words'}">${escapeHtml(task.title)}</span>
+            </label>
+            <button onclick="deleteRoutineTaskInDay(${idx})" class="text-xs font-semibold text-gray-500 hover:text-red-400 shrink-0 cursor-pointer">
+              Удалить
+            </button>
+          `;
+          rtContainer.appendChild(row);
+        });
+      }
+
+      const evContainer = document.getElementById('eventsListContainer');
+      if (!dayData.events || dayData.events.length === 0) {
+        evContainer.innerHTML = `<div class="text-sm text-gray-500">Событий за этот день пока нет.</div>`;
+      } else {
+        evContainer.innerHTML = '';
+        dayData.events.forEach(ev => {
+          const meta = getIconMeta(ev.iconId);
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between gap-3 py-1.5';
+          item.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderRoundBadge(ev.iconId, 36)}
+              <div class="flex flex-col min-w-0">
+                <span class="text-base text-white break-words">${escapeHtml(ev.desc)}</span>
+                <span class="text-xs font-semibold text-gray-400">${escapeHtml(meta.label)} · ${formatPointsShort(meta.points)}</span>
+              </div>
+            </div>
+            <button onclick="deleteEvent('${escapeHtml(ev.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 shrink-0 cursor-pointer">
+              Удалить
+            </button>
+          `;
+          evContainer.appendChild(item);
+        });
+      }
+
+      const spContainer = document.getElementById('specialTasksContainer');
+      const activeSpecial = (state.specialTasks || []).filter(st => !st.completedDate || st.completedDate === key);
+      if (activeSpecial.length === 0) {
+        spContainer.innerHTML = `<div class="text-sm text-gray-500">Активных особых задач (Δ) на этот день нет.</div>`;
+      } else {
+        spContainer.innerHTML = '';
+        activeSpecial.forEach(st => {
+          const doneHere = st.completedDate === key;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 py-1';
+          row.innerHTML = `
+            <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white">
+              <input type="checkbox" ${doneHere ? 'checked' : ''} onchange="toggleSpecialTask('${escapeHtml(st.id)}', '${key}')" class="w-4 h-4 accent-purple-500 cursor-pointer" />
+              <span class="${doneHere ? 'line-through text-gray-500' : ''}">${escapeHtml(st.title)}</span>
+            </label>
+            <button onclick="deleteSpecialTask('${escapeHtml(st.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
+              Удалить
+            </button>
+          `;
+          spContainer.appendChild(row);
+        });
+      }
+    }
+
+    function renderIconsPicker() {
+      const picker = document.getElementById('iconsPickerGrid');
+      picker.innerHTML = '';
+      ICONS.forEach(ic => {
+        const active = ic.id === selectedIconId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedIconId = ic.id;
+          renderIconsPicker();
+        };
+        btn.className = 'px-2.5 py-2 bg-black flex items-center gap-3 text-left cursor-pointer';
+
+        btn.innerHTML = `
+          ${renderRoundBadge(ic.id, 38)}
+          <div class="flex flex-col min-w-0 leading-snug">
+            <span class="text-xs sm:text-[13px] ${active ? 'font-extrabold text-white' : 'font-semibold text-gray-200'} truncate">${escapeHtml(ic.label)}</span>
+            <span class="text-xs font-semibold text-gray-400">${formatPointsShort(ic.points)}</span>
+          </div>
+        `;
+        picker.appendChild(btn);
+      });
+    }
+
+    window.toggleEventForm = function() {
+      const form = document.getElementById('addEventForm');
+      const isHidden = form.classList.contains('hidden');
+      if (isHidden) {
+        form.classList.remove('hidden');
+        form.classList.add('flex');
+        renderIconsPicker();
+        document.getElementById('eventDescInput').focus();
+      } else {
+        form.classList.add('hidden');
+        form.classList.remove('flex');
+      }
+    };
+
+    window.addEvent = function() {
+      const input = document.getElementById('eventDescInput');
+      const desc = input.value.trim();
+      if (!desc) return;
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      dayData.events.push({
+        id: 'ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        iconId: selectedIconId,
+        desc
+      });
+      input.value = '';
+      saveState();
+      renderAll();
+      showToast('Событие добавлено');
+    };
+
+    window.deleteEvent = function(evId) {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      dayData.events = dayData.events.filter(e => e.id !== evId);
+      saveState();
+      renderAll();
+    };
+
+    window.saveCustomDayName = function() {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      dayData.customName = document.getElementById('customDayNameInput').value.trim();
+      saveState();
+      renderDiary();
+      showToast('Название дня сохранено');
+    };
+
+    window.toggleRoutineTask = function(idx) {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      if (dayData.routineTasks[idx]) {
+        dayData.routineTasks[idx].done = !dayData.routineTasks[idx].done;
+        saveState();
+        renderDiary();
+      }
+    };
+
+    // Удаление дела в текущем дне + обновление шаблона дня недели для будущих дней (не затрагивая прошлые)
+    window.deleteRoutineTaskInDay = function(idx) {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      const removed = dayData.routineTasks[idx];
+      if (!removed) return;
+
+      const titleToRemove = removed.title;
+      dayData.routineTasks.splice(idx, 1);
+
+      const wd = currentDate.getDay();
+      const tpl = state.routineTemplates[wd] || [];
+      const tplIdx = tpl.indexOf(titleToRemove);
+      if (tplIdx !== -1) {
+        tpl.splice(tplIdx, 1);
+      }
+
+      // Убираем задачу из будущих уже созданных дней с тем же днём недели (строго после текущей выбранной даты)
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > key) {
+          const otherDate = parseDateKey(otherKey);
+          if (otherDate.getDay() === wd && Array.isArray(state.days[otherKey].routineTasks)) {
+            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => t.title !== titleToRemove);
+          }
+        }
+      });
+
+      saveState();
+      renderDiary();
+      showToast('Дело удалено (прошлые дни сохранены)');
+    };
+
+    window.addSpecialTask = function() {
+      const input = document.getElementById('specialTaskInput');
+      const title = input.value.trim();
+      if (!title) return;
+      state.specialTasks.push({
+        id: 'sp_' + Date.now(),
+        title,
+        completedDate: null
+      });
+      input.value = '';
+      saveState();
+      renderDiary();
+      showToast('Особая задача добавлена');
+    };
+
+    window.toggleSpecialTask = function(id, dateKey) {
+      const task = state.specialTasks.find(t => t.id === id);
+      if (!task) return;
+      task.completedDate = task.completedDate === dateKey ? null : dateKey;
+      saveState();
+      renderAll();
+    };
+
+    window.deleteSpecialTask = function(id) {
+      state.specialTasks = state.specialTasks.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    };
+
+    window.recalcStats = function() {
+      saveState();
+      renderAll();
+      showToast('Статистика пересчитана');
+    };
+
+    window.openRoutineModal = function() {
+      const modal = document.getElementById('routineModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderWeekdayTabs();
+      renderRoutineModal();
+    };
+
+    window.openRoutineModalForCurrentDay = function() {
+      activeTplDayIndex = currentDate.getDay();
+      openRoutineModal();
+    };
+
+    window.closeRoutineModal = function() {
+      const modal = document.getElementById('routineModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.selectTplDay = function(dayIndex) {
+      activeTplDayIndex = dayIndex;
+      renderWeekdayTabs();
+      renderRoutineModal();
+    };
+
+    function renderWeekdayTabs() {
+      const container = document.getElementById('weekdayTabs');
+      container.innerHTML = '';
+      WEEKDAYS_CHART_ORDER.forEach(item => {
+        const active = item.dayIndex === activeTplDayIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectTplDay(item.dayIndex);
+        btn.className = `py-2 px-1 rounded-lg text-xs font-bold cursor-pointer border ${
+          active
+            ? 'text-emerald-400 border-emerald-500'
+            : 'text-gray-400 hover:text-white border-[#27272a]'
+        }`;
+        btn.textContent = WEEKDAYS_SHORT_RU[item.dayIndex];
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRoutineModal() {
+      const list = document.getElementById('routineTemplateList');
+      const items = state.routineTemplates[activeTplDayIndex] || [];
+      list.innerHTML = '';
+      if (items.length === 0) {
+        list.innerHTML = `<div class="text-gray-500 text-sm">Пока нет дел на ${WEEKDAYS_RU[activeTplDayIndex].toLowerCase()}.</div>`;
+        return;
+      }
+      items.forEach((title, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between py-1.5';
+        row.innerHTML = `
+          <span class="text-white">${escapeHtml(title)}</span>
+          <button onclick="removeRoutineTemplateTask(${idx})" class="text-xs font-semibold text-red-400 hover:underline cursor-pointer">Удалить</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    window.addRoutineTemplateTask = function() {
+      const input = document.getElementById('newRoutineTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!Array.isArray(state.routineTemplates[activeTplDayIndex])) {
+        state.routineTemplates[activeTplDayIndex] = [];
+      }
+      state.routineTemplates[activeTplDayIndex].push(val);
+
+      const selKey = toDateKey(currentDate);
+      if (currentDate.getDay() === activeTplDayIndex) {
+        const dayData = ensureDayData(selKey, currentDate);
+        dayData.routineTasks.push({ id: `rt_${selKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: val, done: false });
+      }
+
+      // Добавляем в будущие созданные дни этого же дня недели (не трогая прошлые дни)
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey) {
+          const otherDate = parseDateKey(otherKey);
+          if (otherDate.getDay() === activeTplDayIndex) {
+            const dObj = ensureDayData(otherKey, otherDate);
+            const exists = dObj.routineTasks.some(t => t.title === val);
+            if (!exists) {
+              dObj.routineTasks.push({ id: `rt_${otherKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: val, done: false });
+            }
+          }
+        }
+      });
+
+      input.value = '';
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    window.removeRoutineTemplateTask = function(idx) {
+      const items = state.routineTemplates[activeTplDayIndex] || [];
+      const removedTitle = items[idx];
+      if (removedTitle === undefined) return;
+      items.splice(idx, 1);
+
+      const selKey = toDateKey(currentDate);
+      if (currentDate.getDay() === activeTplDayIndex && state.days[selKey] && Array.isArray(state.days[selKey].routineTasks)) {
+        state.days[selKey].routineTasks = state.days[selKey].routineTasks.filter(t => t.title !== removedTitle);
+      }
+
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey) {
+          const otherDate = parseDateKey(otherKey);
+          if (otherDate.getDay() === activeTplDayIndex && state.days[otherKey] && Array.isArray(state.days[otherKey].routineTasks)) {
+            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => t.title !== removedTitle);
+          }
+        }
+      });
+
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    function renderReport() {
+      document.getElementById('reportTitle').textContent = `Отчёт за ${MONTHS_RU[viewMonth]} ${viewYear}`;
+      const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      let totalPts = 0;
+      let totalEvents = 0;
+      let posPts = 0;
+      let negPts = 0;
+      let deltaCount = 0;
+      let deltaPts = 0;
+
+      const iconCounts = {};
+      ICONS.forEach(ic => {
+        iconCounts[ic.id] = 0;
+      });
+
+      const weekdayScores = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+      const listEl = document.getElementById('reportEventsList');
+      listEl.innerHTML = '';
+
+      const sortedKeys = Object.keys(state.days).filter(k => k.startsWith(prefix)).sort();
+      sortedKeys.forEach(k => {
+        const dObj = state.days[k];
+        const dt = parseDateKey(k);
+        const wd = dt.getDay();
+        const dayEvents = (dObj.events || []).filter(ev => ev.iconId !== 'surprise');
+
+        const dayDeltaTasks = (state.specialTasks || []).filter(st => st.completedDate === k);
+        const dDeltaPts = dayDeltaTasks.length * 3;
+        deltaCount += dayDeltaTasks.length;
+        deltaPts += dDeltaPts;
+
+        let dEventsPts = 0;
+        dayEvents.forEach(ev => {
+          totalEvents++;
+          const meta = getIconMeta(ev.iconId);
+          iconCounts[meta.id] = (iconCounts[meta.id] || 0) + 1;
+          dEventsPts += meta.points;
+          if (meta.points > 0) posPts += meta.points;
+          if (meta.points < 0) negPts += meta.points;
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 py-1.5';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
+              ${renderRoundBadge(ev.iconId, 32)}
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm text-white break-words">${escapeHtml(ev.desc)}</span>
+                <span class="text-xs text-gray-400">${escapeHtml(meta.label)}</span>
+              </div>
+            </div>
+            <span class="text-xs font-bold shrink-0 ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
+              ${formatPointsShort(meta.points)}
+            </span>
+          `;
+          listEl.appendChild(row);
+        });
+
+        dayDeltaTasks.forEach(st => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 py-1.5';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
+              <span class="rounded-full inline-flex items-center justify-center shrink-0 font-extrabold" style="width:32px; height:32px; background-color:#a855f7; color:#130522;">Δ</span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm text-white break-words">${escapeHtml(st.title)}</span>
+                <span class="text-xs text-purple-300">Особая задача (Δ)</span>
+              </div>
+            </div>
+            <span class="text-xs font-bold shrink-0 text-purple-300">+3 б.</span>
+          `;
+          listEl.appendChild(row);
+        });
+
+        const dayTotal = dEventsPts + dDeltaPts;
+        totalPts += dayTotal;
+
+        // Переводим баллы дня в шкалу 1..9 для графика по дням недели (5 — нейтрально/средне)
+        if (dayEvents.length > 0 || dayDeltaTasks.length > 0) {
+          const scaled = Math.max(1, Math.min(9, Math.round(5 + dayTotal * 0.5)));
+          weekdayScores[wd].push(scaled);
+        }
+      });
+
+      if (!listEl.innerHTML) {
+        listEl.innerHTML = '<div class="text-gray-500">За этот месяц событий пока нет.</div>';
+      }
+
+      // Отрисовка эскизного отчёта: столбцы значков слева + шкала 1-9 по дням недели справа + полоса прогресса снизу
+      const maxBarCount = Math.max(1, ...ICONS.map(ic => iconCounts[ic.id] || 0));
+      const iconBarsHtml = ICONS.map(ic => {
+        const cnt = iconCounts[ic.id] || 0;
+        const heightPx = cnt === 0 ? 4 : Math.max(14, Math.round((cnt / maxBarCount) * 120));
+        return `
+          <div class="flex flex-col items-center justify-end gap-1.5 min-w-[34px]">
+            <span class="text-xs font-extrabold" style="color:${ic.bgHex};">${cnt}</span>
+            <div class="w-4 rounded-t" style="height:${heightPx}px; border:1.5px solid ${ic.bgHex} !important; background:transparent;"></div>
+            ${renderRoundBadge(ic.id, 28)}
+          </div>
+        `;
+      }).join('');
+
+      const dayPoints = WEEKDAYS_CHART_ORDER.map((item, idx) => {
+        const arr = weekdayScores[item.dayIndex] || [];
+        const val = arr.length > 0
+          ? Math.max(1, Math.min(9, Math.round(arr.reduce((a, b) => a + b, 0) / arr.length)))
+          : 5;
+        return { ...item, val, idx };
+      });
+
+      const chartW = 280;
+      const chartH = 154;
+      const stepX = chartW / dayPoints.length;
+      const coords = dayPoints.map((pt, i) => {
+        const x = i * stepX + stepX / 2;
+        const y = chartH - ((pt.val - 1) / 8) * (chartH - 24) - 12;
+        return { ...pt, x, y };
+      });
+
+      const polylineStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const yScaleRows = [9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => `
+        <div class="h-[17px] flex items-center justify-center text-[11px] font-bold text-gray-300 border-b border-[#27272a]">${n}</div>
+      `).join('');
+
+      const svgNodes = coords.map(c => `
+        <line x1="${c.x.toFixed(1)}" y1="8" x2="${c.x.toFixed(1)}" y2="${chartH - 6}" stroke="#1f1f23" stroke-width="1" stroke-dasharray="2,2" />
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#22c55e" />
+        <text x="${c.x.toFixed(1)}" y="${Math.max(11, c.y - 7).toFixed(1)}" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">${c.val}</text>
+      `).join('');
+
+      const weekdayLabelsHtml = dayPoints.map(pt => `
+        <div class="flex-1 text-center text-[10px] font-bold text-gray-300 py-1 border-t border-r border-[#3f3f46] last:border-r-0">${pt.label}</div>
+      `).join('');
+
+      // Процент успешности по событиям и Δ
+      const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0) + deltaCount;
+      const negativeCount = ICONS.filter(i => i.points < 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
+      const ratedTotal = positiveCount + negativeCount;
+      const percent = ratedTotal > 0 ? Math.round((positiveCount / ratedTotal) * 100) : 0;
+      const redPercent = 100 - percent;
+
+      document.getElementById('reportSketchCanvas').innerHTML = `
+        <div class="flex flex-col gap-5 min-w-[640px]">
+          <div class="flex items-end justify-between gap-4">
+            <div class="flex items-end gap-2 pb-1 border-b-2 border-[#3f3f46]">
+              ${iconBarsHtml}
+            </div>
+
+            <div class="flex flex-col flex-1 max-w-[340px]">
+              <div class="flex items-stretch">
+                <div class="w-7 shrink-0 border-l-2 border-r-2 border-t-2 border-[#52525b] flex flex-col">
+                  ${yScaleRows}
+                </div>
+                <div class="flex-1">
+                  <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-[153px] block">
+                    ${svgNodes}
+                    <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${polylineStr}" />
+                  </svg>
+                </div>
+              </div>
+              <div class="flex border-b-2 border-[#3f3f46]">
+                <div class="w-7 shrink-0 border-t border-r border-[#3f3f46]"></div>
+                ${weekdayLabelsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 pt-1">
+            <div class="w-full max-w-md h-7 border-2 border-[#52525b] rounded flex overflow-hidden">
+              <div style="width:${percent}%; background-color:#22c55e;" class="h-full transition-all"></div>
+              <div style="width:${redPercent}%; background-color:#ef4444;" class="h-full transition-all"></div>
+            </div>
+            <div class="text-base font-extrabold text-white">≈ ${percent}%</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('reportTotalScore').textContent = `${totalPts > 0 ? '+' + totalPts : totalPts} баллов`;
+      document.getElementById('reportBreakdown').innerHTML = `
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Всего событий</div>
+          <div class="text-lg font-extrabold text-white mt-0.5">${totalEvents}</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Особые задачи (Δ)</div>
+          <div class="text-lg font-extrabold text-purple-400 mt-0.5">${deltaCount} (${deltaPts >= 0 ? '+' + deltaPts : deltaPts})</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Набрано плюсов</div>
+          <div class="text-lg font-extrabold text-emerald-400 mt-0.5">+${posPts}</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Потеряно минусов</div>
+          <div class="text-lg font-extrabold text-red-400 mt-0.5">${negPts}</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Итог за месяц</div>
+          <div class="text-lg font-extrabold text-white mt-0.5">${totalPts > 0 ? '+' + totalPts : totalPts}</div>
+        </div>
+      `;
+    }
+
+    window.exportData = function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zapisi_x_backup_${toDateKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия скачана');
+    };
+
+    window.importData = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.days) {
+            state = {
+              routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
+              days: sanitizeDays(parsed.days),
+              specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : []
+            };
+            saveState();
+            renderAll();
+            showToast('Данные успешно загружены');
+          }
+        } catch (err) {
+          showToast('Ошибка чтения файла');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderDaysSidebar();
+      renderDiary();
+      if (!document.getElementById('reportView').classList.contains('hidden')) {
+        renderReport();
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
