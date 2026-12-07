@@ -244,8 +244,8 @@
 
       <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-purple-400 font-extrabold text-xl leading-none">Δ</span>
+          <div class="flex items-center gap-2.5">
+            <span id="specialSectionBadge" class="inline-flex items-center justify-center"></span>
             <h2 class="text-lg font-bold text-purple-400 m-0">Особые задачи</h2>
           </div>
           <span class="text-xs font-semibold text-purple-300">+3 балла за выполнение</span>
@@ -363,13 +363,13 @@
 
     function createEmptyWeekdayTemplates() {
       return {
-        0: [], // Воскресенье
-        1: [], // Понедельник
-        2: [], // Вторник
-        3: [], // Среда
-        4: [], // Четверг
-        5: [], // Пятница
-        6: []  // Суббота
+        0: [],
+        1: [],
+        2: [],
+        3: [],
+        4: [],
+        5: [],
+        6: []
       };
     }
 
@@ -383,7 +383,6 @@
           base[d] = [...rawTpl[String(d)]];
         }
       }
-      // Миграция старого формата weekday / weekend, если перенесли данные
       if (Array.isArray(rawTpl.weekday) && rawTpl.weekday.length > 0) {
         [1, 2, 3, 4, 5].forEach(d => {
           if (base[d].length === 0) base[d] = [...rawTpl.weekday];
@@ -507,6 +506,14 @@
       { id: 'miss',        label: 'Слабое действие',       type: 'text',  symbol: '?',  points: -3, bgHex: '#eab308', textHex: '#171202' },
       { id: 'blunder',     label: 'Большая ошибка',        type: 'text',  symbol: '??', points: -5, bgHex: '#dc2626', textHex: '#200505' }
     ];
+
+    const DELTA_BADGE_META = {
+      id: 'delta',
+      label: 'Особая задача',
+      points: 3,
+      bgHex: '#a89cf7',
+      textHex: '#09090b'
+    };
 
     const MONTHS_RU = [
       'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -730,6 +737,21 @@
       return `${pts > 0 ? '+' + pts : pts} б.`;
     }
 
+    function renderRoundDelta(sizePx = 30) {
+      const px = sizePx <= 30 ? 15 : 18;
+      return `
+        <span
+          class="rounded-full inline-flex items-center justify-center shrink-0 select-none"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex};"
+          title="${DELTA_BADGE_META.label} (+3 б.)"
+        >
+          <svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 4 21 20 3 20" />
+          </svg>
+        </span>
+      `;
+    }
+
     function renderBadgeSymbol(meta, isSmall) {
       const iconPx = isSmall ? 15 : 19;
       if (meta.type === 'thumb') {
@@ -754,6 +776,9 @@
     }
 
     function renderRoundBadge(iconId, sizePx = 38) {
+      if (iconId === 'delta') {
+        return renderRoundDelta(sizePx);
+      }
       const meta = getIconMeta(iconId);
       const isSmall = sizePx <= 32;
       return `
@@ -853,6 +878,8 @@
     }
 
     function renderDiary() {
+      document.getElementById('specialSectionBadge').innerHTML = renderRoundDelta(30);
+
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
       const todayKey = toDateKey(new Date());
@@ -1042,7 +1069,6 @@
       }
     };
 
-    // Удаление дела в текущем дне + обновление шаблона дня недели для будущих дней (не затрагивая прошлые)
     window.deleteRoutineTaskInDay = function(idx) {
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
@@ -1059,7 +1085,6 @@
         tpl.splice(tplIdx, 1);
       }
 
-      // Убираем задачу из будущих уже созданных дней с тем же днём недели (строго после текущей выбранной даты)
       Object.keys(state.days).forEach(otherKey => {
         if (otherKey > key) {
           const otherDate = parseDateKey(otherKey);
@@ -1186,7 +1211,6 @@
         dayData.routineTasks.push({ id: `rt_${selKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: val, done: false });
       }
 
-      // Добавляем в будущие созданные дни этого же дня недели (не трогая прошлые дни)
       Object.keys(state.days).forEach(otherKey => {
         if (otherKey > selKey) {
           const otherDate = parseDateKey(otherKey);
@@ -1295,7 +1319,7 @@
           row.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
               <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
-              <span class="rounded-full inline-flex items-center justify-center shrink-0 font-extrabold" style="width:32px; height:32px; background-color:#a855f7; color:#130522;">Δ</span>
+              ${renderRoundDelta(32)}
               <div class="flex flex-col min-w-0">
                 <span class="text-sm text-white break-words">${escapeHtml(st.title)}</span>
                 <span class="text-xs text-purple-300">Особая задача (Δ)</span>
@@ -1309,7 +1333,6 @@
         const dayTotal = dEventsPts + dDeltaPts;
         totalPts += dayTotal;
 
-        // Переводим баллы дня в шкалу 1..9 для графика по дням недели (5 — нейтрально/средне)
         if (dayEvents.length > 0 || dayDeltaTasks.length > 0) {
           const scaled = Math.max(1, Math.min(9, Math.round(5 + dayTotal * 0.5)));
           weekdayScores[wd].push(scaled);
@@ -1320,16 +1343,29 @@
         listEl.innerHTML = '<div class="text-gray-500">За этот месяц событий пока нет.</div>';
       }
 
-      // Отрисовка эскизного отчёта: столбцы значков слева + шкала 1-9 по дням недели справа + полоса прогресса снизу
-      const maxBarCount = Math.max(1, ...ICONS.map(ic => iconCounts[ic.id] || 0));
-      const iconBarsHtml = ICONS.map(ic => {
-        const cnt = iconCounts[ic.id] || 0;
-        const heightPx = cnt === 0 ? 4 : Math.max(14, Math.round((cnt / maxBarCount) * 120));
+      const reportColumns = [
+        ...ICONS.map(ic => ({
+          id: ic.id,
+          count: iconCounts[ic.id] || 0,
+          color: ic.bgHex,
+          badgeHtml: renderRoundBadge(ic.id, 28)
+        })),
+        {
+          id: 'delta',
+          count: deltaCount,
+          color: DELTA_BADGE_META.bgHex,
+          badgeHtml: renderRoundDelta(28)
+        }
+      ];
+
+      const maxBarCount = Math.max(1, ...reportColumns.map(c => c.count));
+      const iconBarsHtml = reportColumns.map(col => {
+        const heightPx = col.count === 0 ? 4 : Math.max(14, Math.round((col.count / maxBarCount) * 120));
         return `
           <div class="flex flex-col items-center justify-end gap-1.5 min-w-[34px]">
-            <span class="text-xs font-extrabold" style="color:${ic.bgHex};">${cnt}</span>
-            <div class="w-4 rounded-t" style="height:${heightPx}px; border:1.5px solid ${ic.bgHex} !important; background:transparent;"></div>
-            ${renderRoundBadge(ic.id, 28)}
+            <span class="text-xs font-extrabold" style="color:${col.color};">${col.count}</span>
+            <div class="w-4 rounded-t" style="height:${heightPx}px; border:1.5px solid ${col.color} !important; background:transparent;"></div>
+            ${col.badgeHtml}
           </div>
         `;
       }).join('');
@@ -1366,7 +1402,6 @@
         <div class="flex-1 text-center text-[10px] font-bold text-gray-300 py-1 border-t border-r border-[#3f3f46] last:border-r-0">${pt.label}</div>
       `).join('');
 
-      // Процент успешности по событиям и Δ
       const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0) + deltaCount;
       const negativeCount = ICONS.filter(i => i.points < 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
       const ratedTotal = positiveCount + negativeCount;
@@ -1374,7 +1409,7 @@
       const redPercent = 100 - percent;
 
       document.getElementById('reportSketchCanvas').innerHTML = `
-        <div class="flex flex-col gap-5 min-w-[640px]">
+        <div class="flex flex-col gap-5 min-w-[660px]">
           <div class="flex items-end justify-between gap-4">
             <div class="flex items-end gap-2 pb-1 border-b-2 border-[#3f3f46]">
               ${iconBarsHtml}
