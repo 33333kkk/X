@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-black: #000000;
@@ -272,9 +272,14 @@
       <section class="frameless-block flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h1 id="reportTitle" class="text-2xl font-extrabold m-0">Отчёт за месяц</h1>
-          <span id="reportTotalScore" class="text-base font-bold px-3 py-1">
-            0 баллов
-          </span>
+          <div class="flex items-center gap-2">
+            <button id="restoreReportHiddenBtn" onclick="restoreHiddenReportItems()" class="hidden px-2.5 py-1 text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
+              Вернуть скрытые в отчёте
+            </button>
+            <span id="reportTotalScore" class="text-base font-bold px-3 py-1">
+              0 баллов
+            </span>
+          </div>
         </div>
 
         <div id="reportSketchCanvas" class="w-full overflow-x-auto py-1"></div>
@@ -283,7 +288,7 @@
       </section>
 
       <section class="frameless-block flex flex-col gap-2.5">
-        <h2 class="text-lg font-bold m-0">Хронология событий и Δ за месяц</h2>
+        <h2 class="text-lg font-bold m-0">Хронология событий и δ за месяц</h2>
         <div id="reportEventsList" class="flex flex-col gap-2 text-sm"></div>
       </section>
     </div>
@@ -489,7 +494,8 @@
           ]
         }
       },
-      "specialTasks": []
+      "specialTasks": [],
+      "reportHiddenIds": []
     };
 
     const ICONS = [
@@ -574,7 +580,8 @@
               return {
                 routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
                 days: sanitizeDays(parsed.days),
-                specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : []
+                specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : [],
+                reportHiddenIds: Array.isArray(parsed.reportHiddenIds) ? parsed.reportHiddenIds : []
               };
             }
           }
@@ -650,7 +657,8 @@
             state = {
               routineTemplates: normalizeRoutineTemplates(data.routineTemplates),
               days: sanitizeDays(data.days),
-              specialTasks: Array.isArray(data.specialTasks) ? data.specialTasks : []
+              specialTasks: Array.isArray(data.specialTasks) ? data.specialTasks : [],
+              reportHiddenIds: Array.isArray(data.reportHiddenIds) ? data.reportHiddenIds : []
             };
             try {
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -664,6 +672,7 @@
             routineTemplates: state.routineTemplates,
             days: state.days,
             specialTasks: state.specialTasks,
+            reportHiddenIds: state.reportHiddenIds,
             updatedAt: Date.now()
           }).catch(() => {});
         }
@@ -683,6 +692,7 @@
           routineTemplates: state.routineTemplates,
           days: state.days,
           specialTasks: state.specialTasks,
+          reportHiddenIds: state.reportHiddenIds || [],
           updatedAt: Date.now()
         }, { merge: true });
         setSyncLabel('Синхронизировано', 'text-emerald-400');
@@ -738,17 +748,13 @@
     }
 
     function renderRoundDelta(sizePx = 30) {
-      const px = sizePx <= 30 ? 15 : 18;
+      const fontPx = sizePx <= 28 ? 16 : sizePx <= 32 ? 18 : 20;
       return `
         <span
           class="rounded-full inline-flex items-center justify-center shrink-0 select-none"
-          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex};"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex}; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
           title="${DELTA_BADGE_META.label} (+3 б.)"
-        >
-          <svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 4 21 20 3 20" />
-          </svg>
-        </span>
+        >δ</span>
       `;
     }
 
@@ -878,7 +884,7 @@
     }
 
     function renderDiary() {
-      document.getElementById('specialSectionBadge').innerHTML = renderRoundDelta(30);
+      document.getElementById('specialSectionBadge').innerHTML = renderRoundDelta(32);
 
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
@@ -966,7 +972,7 @@
       const spContainer = document.getElementById('specialTasksContainer');
       const activeSpecial = (state.specialTasks || []).filter(st => !st.completedDate || st.completedDate === key);
       if (activeSpecial.length === 0) {
-        spContainer.innerHTML = `<div class="text-sm text-gray-500">Активных особых задач (Δ) на этот день нет.</div>`;
+        spContainer.innerHTML = `<div class="text-sm text-gray-500">Активных особых задач (δ) на этот день нет.</div>`;
       } else {
         spContainer.innerHTML = '';
         activeSpecial.forEach(st => {
@@ -1128,6 +1134,26 @@
       renderAll();
     };
 
+    // Удаление значка/записи только из месячного отчёта (дневник не меняется)
+    window.hideInReportOnly = function(itemKey) {
+      if (!Array.isArray(state.reportHiddenIds)) {
+        state.reportHiddenIds = [];
+      }
+      if (!state.reportHiddenIds.includes(itemKey)) {
+        state.reportHiddenIds.push(itemKey);
+        saveState();
+        renderReport();
+        showToast('Убрано только из отчёта за месяц');
+      }
+    };
+
+    window.restoreHiddenReportItems = function() {
+      state.reportHiddenIds = [];
+      saveState();
+      renderReport();
+      showToast('Все записи возвращены в отчёт');
+    };
+
     window.recalcStats = function() {
       saveState();
       renderAll();
@@ -1258,6 +1284,17 @@
     function renderReport() {
       document.getElementById('reportTitle').textContent = `Отчёт за ${MONTHS_RU[viewMonth]} ${viewYear}`;
       const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      const hiddenSet = new Set(Array.isArray(state.reportHiddenIds) ? state.reportHiddenIds : []);
+
+      const restoreBtn = document.getElementById('restoreReportHiddenBtn');
+      const monthHiddenCount = Array.from(hiddenSet).filter(k => k.includes(prefix)).length;
+      if (monthHiddenCount > 0) {
+        restoreBtn.classList.remove('hidden');
+        restoreBtn.textContent = `Вернуть скрытые (${monthHiddenCount})`;
+      } else {
+        restoreBtn.classList.add('hidden');
+      }
+
       let totalPts = 0;
       let totalEvents = 0;
       let posPts = 0;
@@ -1279,9 +1316,18 @@
         const dObj = state.days[k];
         const dt = parseDateKey(k);
         const wd = dt.getDay();
-        const dayEvents = (dObj.events || []).filter(ev => ev.iconId !== 'surprise');
+        const dayEvents = (dObj.events || []).filter(ev => {
+          if (!ev || ev.iconId === 'surprise') return false;
+          const reportItemKey = `ev:${k}:${ev.id}`;
+          return !hiddenSet.has(reportItemKey);
+        });
 
-        const dayDeltaTasks = (state.specialTasks || []).filter(st => st.completedDate === k);
+        const dayDeltaTasks = (state.specialTasks || []).filter(st => {
+          if (!st || st.completedDate !== k) return false;
+          const reportItemKey = `sp:${k}:${st.id}`;
+          return !hiddenSet.has(reportItemKey);
+        });
+
         const dDeltaPts = dayDeltaTasks.length * 3;
         deltaCount += dayDeltaTasks.length;
         deltaPts += dDeltaPts;
@@ -1295,6 +1341,7 @@
           if (meta.points > 0) posPts += meta.points;
           if (meta.points < 0) negPts += meta.points;
 
+          const reportItemKey = `ev:${k}:${ev.id}`;
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-3 py-1.5';
           row.innerHTML = `
@@ -1306,14 +1353,20 @@
                 <span class="text-xs text-gray-400">${escapeHtml(meta.label)}</span>
               </div>
             </div>
-            <span class="text-xs font-bold shrink-0 ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
-              ${formatPointsShort(meta.points)}
-            </span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
+                ${formatPointsShort(meta.points)}
+              </span>
+              <button onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+                Удалить
+              </button>
+            </div>
           `;
           listEl.appendChild(row);
         });
 
         dayDeltaTasks.forEach(st => {
+          const reportItemKey = `sp:${k}:${st.id}`;
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-3 py-1.5';
           row.innerHTML = `
@@ -1322,10 +1375,15 @@
               ${renderRoundDelta(32)}
               <div class="flex flex-col min-w-0">
                 <span class="text-sm text-white break-words">${escapeHtml(st.title)}</span>
-                <span class="text-xs text-purple-300">Особая задача (Δ)</span>
+                <span class="text-xs text-purple-300">Особая задача (δ)</span>
               </div>
             </div>
-            <span class="text-xs font-bold shrink-0 text-purple-300">+3 б.</span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold text-purple-300">+3 б.</span>
+              <button onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+                Удалить
+              </button>
+            </div>
           `;
           listEl.appendChild(row);
         });
@@ -1451,7 +1509,7 @@
           <div class="text-lg font-extrabold text-white mt-0.5">${totalEvents}</div>
         </div>
         <div class="py-2">
-          <div class="text-xs text-gray-400">Особые задачи (Δ)</div>
+          <div class="text-xs text-gray-400">Особые задачи (δ)</div>
           <div class="text-lg font-extrabold text-purple-400 mt-0.5">${deltaCount} (${deltaPts >= 0 ? '+' + deltaPts : deltaPts})</div>
         </div>
         <div class="py-2">
@@ -1491,7 +1549,8 @@
             state = {
               routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
               days: sanitizeDays(parsed.days),
-              specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : []
+              specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : [],
+              reportHiddenIds: Array.isArray(parsed.reportHiddenIds) ? parsed.reportHiddenIds : []
             };
             saveState();
             renderAll();
