@@ -167,7 +167,7 @@
       <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">7 декабря 2026</h1>
+            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">8 декабря 2026</h1>
             <span id="dayStatusBadge" class="text-xs font-semibold px-2.5 py-1 text-gray-400">
               Сегодня
             </span>
@@ -182,7 +182,7 @@
           </div>
         </div>
 
-        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Понедельник</div>
+        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Вторник</div>
 
         <div class="flex flex-col sm:flex-row gap-2">
           <input
@@ -206,7 +206,7 @@
               Изменить список
             </button>
             <span id="dayTypeBadge" class="px-2 py-1 text-emerald-400 text-xs font-semibold">
-              Понедельник
+              Вторник
             </span>
           </div>
         </div>
@@ -255,7 +255,7 @@
           <input
             id="specialTaskInput"
             type="text"
-            placeholder="Вписать разовую особую задачу (без повторений)..."
+            placeholder="Вписать разовую или отложенную на выбранный день задачу..."
             class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
             onkeydown="if(event.key==='Enter') addSpecialTask()"
           />
@@ -591,9 +591,9 @@
     }
 
     let state = loadLocalState();
-    let currentDate = new Date(2026, 11, 7);
-    let viewYear = 2026;
-    let viewMonth = 11;
+    let currentDate = new Date();
+    let viewYear = currentDate.getFullYear();
+    let viewMonth = currentDate.getMonth();
     let selectedIconId = 'ok';
     let activeTplDayIndex = 1;
 
@@ -708,7 +708,7 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         el.classList.add('hidden');
-      }, 2200);
+      }, 2400);
     }
 
     function toDateKey(d) {
@@ -809,6 +809,14 @@
         if (st.completedDate === dateKey) total += 3;
       });
       return total;
+    }
+
+    // Разбиение дней месяца по календарным неделям на 5 столбцов: 1, 2, 3, 4 и 4,5
+    function getCalendarWeekBucketIndex(year, month, dayNum) {
+      const firstDayWd = new Date(year, month, 1).getDay();
+      const firstMondayOffset = firstDayWd === 0 ? 6 : firstDayWd - 1;
+      const weekIdx = Math.floor((firstMondayOffset + dayNum - 1) / 7);
+      return Math.min(4, weekIdx);
     }
 
     window.switchTab = function(tab) {
@@ -969,13 +977,24 @@
         });
       }
 
+      // Фильтрация особых задач: отложенные (scheduledDate) полностью скрыты до наступления своей даты
       const spContainer = document.getElementById('specialTasksContainer');
-      const activeSpecial = (state.specialTasks || []).filter(st => !st.completedDate || st.completedDate === key);
-      if (activeSpecial.length === 0) {
+      const visibleSpecial = (state.specialTasks || []).filter(st => {
+        if (st.scheduledDate) {
+          // Если выбран день раньше запланированного — задача скрыта и не видна вообще
+          if (key < st.scheduledDate) return false;
+          // Начиная с запланированного дня: видна если не выполнена, либо выполнена именно в этот день
+          return !st.completedDate || st.completedDate === key;
+        }
+        // Обычные разовые особые задачи без привязки к будущей дате
+        return !st.completedDate || st.completedDate === key;
+      });
+
+      if (visibleSpecial.length === 0) {
         spContainer.innerHTML = `<div class="text-sm text-gray-500">Активных особых задач (δ) на этот день нет.</div>`;
       } else {
         spContainer.innerHTML = '';
-        activeSpecial.forEach(st => {
+        visibleSpecial.forEach(st => {
           const doneHere = st.completedDate === key;
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-3 py-1';
@@ -1109,15 +1128,25 @@
       const input = document.getElementById('specialTaskInput');
       const title = input.value.trim();
       if (!title) return;
+
+      const selectedKey = toDateKey(currentDate);
+      const todayKey = toDateKey(new Date());
+      const isFutureDay = selectedKey > todayKey;
+
       state.specialTasks.push({
         id: 'sp_' + Date.now(),
         title,
-        completedDate: null
+        completedDate: null,
+        scheduledDate: isFutureDay ? selectedKey : null
       });
       input.value = '';
       saveState();
       renderDiary();
-      showToast('Особая задача добавлена');
+      if (isFutureDay) {
+        showToast(`Скрытая задача поставлена на ${currentDate.getDate()} ${MONTHS_GEN_RU[currentDate.getMonth()]}`);
+      } else {
+        showToast('Особая задача добавлена');
+      }
     };
 
     window.toggleSpecialTask = function(id, dateKey) {
@@ -1307,7 +1336,8 @@
         iconCounts[ic.id] = 0;
       });
 
-      const weekdayScores = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+      // Подсчёт выполненных бытовых дел по 5 календарным неделям месяца (1, 2, 3, 4, 4,5)
+      const weeklyRoutineDone = [0, 0, 0, 0, 0];
       const listEl = document.getElementById('reportEventsList');
       listEl.innerHTML = '';
 
@@ -1315,7 +1345,14 @@
       sortedKeys.forEach(k => {
         const dObj = state.days[k];
         const dt = parseDateKey(k);
-        const wd = dt.getDay();
+        const dayNum = dt.getDate();
+        const bucketIdx = getCalendarWeekBucketIndex(viewYear, viewMonth, dayNum);
+
+        if (Array.isArray(dObj.routineTasks)) {
+          const doneCount = dObj.routineTasks.filter(t => t && t.done).length;
+          weeklyRoutineDone[bucketIdx] += doneCount;
+        }
+
         const dayEvents = (dObj.events || []).filter(ev => {
           if (!ev || ev.iconId === 'surprise') return false;
           const reportItemKey = `ev:${k}:${ev.id}`;
@@ -1390,11 +1427,6 @@
 
         const dayTotal = dEventsPts + dDeltaPts;
         totalPts += dayTotal;
-
-        if (dayEvents.length > 0 || dayDeltaTasks.length > 0) {
-          const scaled = Math.max(1, Math.min(9, Math.round(5 + dayTotal * 0.5)));
-          weekdayScores[wd].push(scaled);
-        }
       });
 
       if (!listEl.innerHTML) {
@@ -1428,36 +1460,38 @@
         `;
       }).join('');
 
-      const dayPoints = WEEKDAYS_CHART_ORDER.map((item, idx) => {
-        const arr = weekdayScores[item.dayIndex] || [];
-        const val = arr.length > 0
-          ? Math.max(1, Math.min(9, Math.round(arr.reduce((a, b) => a + b, 0) / arr.length)))
-          : 5;
-        return { ...item, val, idx };
-      });
+      // График бытовых дел за 5 календарных недель (1, 2, 3, 4, 4,5) со шкалой 10..70
+      const weekBucketsMeta = [
+        { label: '1', val: weeklyRoutineDone[0] },
+        { label: '2', val: weeklyRoutineDone[1] },
+        { label: '3', val: weeklyRoutineDone[2] },
+        { label: '4', val: weeklyRoutineDone[3] },
+        { label: '4,5', val: weeklyRoutineDone[4] }
+      ];
 
       const chartW = 280;
       const chartH = 154;
-      const stepX = chartW / dayPoints.length;
-      const coords = dayPoints.map((pt, i) => {
+      const stepX = chartW / weekBucketsMeta.length;
+      const coords = weekBucketsMeta.map((pt, i) => {
         const x = i * stepX + stepX / 2;
-        const y = chartH - ((pt.val - 1) / 8) * (chartH - 24) - 12;
+        const clampedVal = Math.max(0, Math.min(70, pt.val));
+        const y = chartH - (clampedVal / 70) * (chartH - 22) - 8;
         return { ...pt, x, y };
       });
 
       const polylineStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-      const yScaleRows = [9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => `
-        <div class="h-[17px] flex items-center justify-center text-[11px] font-bold text-gray-300 border-b border-[#27272a]">${n}</div>
+      const yScaleRows = [70, 60, 50, 40, 30, 20, 10].map(n => `
+        <div class="h-[22px] flex items-center justify-center text-[11px] font-bold text-gray-300 border-b border-[#27272a]">${n}</div>
       `).join('');
 
       const svgNodes = coords.map(c => `
-        <line x1="${c.x.toFixed(1)}" y1="8" x2="${c.x.toFixed(1)}" y2="${chartH - 6}" stroke="#1f1f23" stroke-width="1" stroke-dasharray="2,2" />
+        <line x1="${c.x.toFixed(1)}" y1="6" x2="${c.x.toFixed(1)}" y2="${chartH - 4}" stroke="#1f1f23" stroke-width="1" stroke-dasharray="2,2" />
         <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#22c55e" />
-        <text x="${c.x.toFixed(1)}" y="${Math.max(11, c.y - 7).toFixed(1)}" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">${c.val}</text>
+        <text x="${c.x.toFixed(1)}" y="${Math.max(12, c.y - 7).toFixed(1)}" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">${c.val}</text>
       `).join('');
 
-      const weekdayLabelsHtml = dayPoints.map(pt => `
-        <div class="flex-1 text-center text-[10px] font-bold text-gray-300 py-1 border-t border-r border-[#3f3f46] last:border-r-0">${pt.label}</div>
+      const weekLabelsHtml = weekBucketsMeta.map(pt => `
+        <div class="flex-1 text-center text-[11px] font-bold text-gray-300 py-1 border-t border-r border-[#3f3f46] last:border-r-0">${pt.label}</div>
       `).join('');
 
       const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0) + deltaCount;
@@ -1467,27 +1501,28 @@
       const redPercent = 100 - percent;
 
       document.getElementById('reportSketchCanvas').innerHTML = `
-        <div class="flex flex-col gap-5 min-w-[660px]">
+        <div class="flex flex-col gap-5 min-w-[680px]">
           <div class="flex items-end justify-between gap-4">
             <div class="flex items-end gap-2 pb-1 border-b-2 border-[#3f3f46]">
               ${iconBarsHtml}
             </div>
 
-            <div class="flex flex-col flex-1 max-w-[340px]">
+            <div class="flex flex-col flex-1 max-w-[360px]">
+              <div class="text-[11px] font-semibold text-emerald-400 mb-1 text-right">Бытовые дела по неделям</div>
               <div class="flex items-stretch">
-                <div class="w-7 shrink-0 border-l-2 border-r-2 border-t-2 border-[#52525b] flex flex-col">
+                <div class="w-11 shrink-0 border-l-2 border-r-2 border-t-2 border-[#52525b] flex flex-col">
                   ${yScaleRows}
                 </div>
                 <div class="flex-1">
-                  <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-[153px] block">
+                  <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-[154px] block">
                     ${svgNodes}
                     <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${polylineStr}" />
                   </svg>
                 </div>
               </div>
               <div class="flex border-b-2 border-[#3f3f46]">
-                <div class="w-7 shrink-0 border-t border-r border-[#3f3f46]"></div>
-                ${weekdayLabelsHtml}
+                <div class="w-11 shrink-0 text-[10px] font-bold text-gray-400 flex items-center justify-center border-t border-r border-[#3f3f46]">недели</div>
+                ${weekLabelsHtml}
               </div>
             </div>
           </div>
