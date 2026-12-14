@@ -6,6 +6,9 @@
   <title>Записи X</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Записи X" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,6 +24,7 @@
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -62,7 +66,7 @@
     }
 
     .main-area,
-    .main-area *,
+    .main-area *:not(.report-bar-box):not(.report-bar-cap):not(.report-chart-axis):not(.report-week-cell):not(.report-bars-floor):not(.flask-glass-rim),
     .main-area *::before,
     .main-area *::after {
       border: none !important;
@@ -94,12 +98,248 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #2c2c30;
     }
+
+    /* Уникальные анимации для каждого из 13 значков */
+    @keyframes animBrilliant {
+      0% { transform: scale(0.42) rotate(-18deg); filter: brightness(1.8); }
+      38% { transform: scale(1.36) rotate(8deg); filter: brightness(1.4); }
+      65% { transform: scale(0.92) rotate(-4deg); }
+      85% { transform: scale(1.08) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+
+    @keyframes animGreat {
+      0% { transform: scale(0.55) translateY(8px); }
+      45% { transform: scale(1.28) translateY(-7px); }
+      75% { transform: scale(0.95) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes animBest {
+      0% { transform: scale(0.5) rotate(-180deg); }
+      55% { transform: scale(1.25) rotate(12deg); }
+      80% { transform: scale(0.96) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes animThumb {
+      0% { transform: scale(0.6) rotate(16deg); }
+      45% { transform: scale(1.26) rotate(-14deg); }
+      75% { transform: scale(0.94) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes animDubiousPos {
+      0% { transform: scale(0.75) rotate(0deg); }
+      28% { transform: scale(1.2) rotate(-14deg); }
+      56% { transform: scale(1.12) rotate(12deg); }
+      80% { transform: scale(0.97) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes animOk {
+      0% { transform: scale(0.55); }
+      50% { transform: scale(1.26); }
+      78% { transform: scale(0.94); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes animBook {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.82); }
+      70% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes animForced {
+      0% { transform: translateX(-10px) scale(0.75); }
+      48% { transform: translateX(6px) scale(1.2); }
+      76% { transform: translateX(-2px) scale(0.97); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes animDubious {
+      0% { transform: translateX(0) rotate(0deg); }
+      22% { transform: translateX(-6px) rotate(-10deg); }
+      46% { transform: translateX(6px) rotate(10deg); }
+      70% { transform: translateX(-3px) rotate(-5deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes animMistake {
+      0% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-8px) scale(1.12); }
+      42% { transform: translateX(8px) scale(1.08); }
+      65% { transform: translateX(-5px) scale(1.02); }
+      85% { transform: translateX(3px); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes animMiss {
+      0% { transform: translateY(-7px) scale(1.1); }
+      35% { transform: translateY(7px) scale(0.88); }
+      65% { transform: translateY(-3px) scale(1.04); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes animBlunder {
+      0% { transform: scale(1.3) rotate(0deg); filter: brightness(1.6); }
+      16% { transform: translate(-9px, 3px) rotate(-12deg) scale(1.2); }
+      32% { transform: translate(9px, -3px) rotate(12deg) scale(1.18); }
+      48% { transform: translate(-7px, -2px) rotate(-9deg) scale(1.12); }
+      64% { transform: translate(6px, 2px) rotate(8deg) scale(1.06); }
+      82% { transform: translate(-3px, 0) rotate(-3deg); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+    }
+
+    @keyframes animDelta {
+      0% { transform: scale(0.55) translateY(6px); filter: brightness(1.5); }
+      45% { transform: scale(1.26) translateY(-7px); filter: brightness(1.3); }
+      75% { transform: scale(0.96) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+
+    @keyframes ringPulseStrong {
+      0% {
+        box-shadow: 0 0 0 0 var(--ring-color, rgba(255, 255, 255, 0.85)),
+                    0 0 20px 3px var(--ring-color, rgba(255, 255, 255, 0.55)) !important;
+      }
+      100% {
+        box-shadow: 0 0 0 22px rgba(0, 0, 0, 0),
+                    0 0 0 0 rgba(0, 0, 0, 0) !important;
+      }
+    }
+
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.1); }
+    }
+
+    @keyframes rowSlideIn {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      65% { opacity: 1; transform: translateY(2px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes capFlash {
+      0% { filter: brightness(2.1); transform: scaleY(1.14); }
+      50% { filter: brightness(1.4); transform: scaleY(0.95); }
+      100% { filter: brightness(1); transform: scaleY(1); }
+    }
+
+    @keyframes flaskClink {
+      0% { transform: scale(1); }
+      22% { transform: scale(1.018, 0.96); }
+      52% { transform: scale(0.992, 1.022); }
+      78% { transform: scale(1.005, 0.994); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes sodaBubbleFlowRight {
+      0% {
+        transform: translate(0px, 0px) scale(0.42);
+        opacity: 0;
+      }
+      18% {
+        opacity: var(--bubble-opacity, 0.92);
+        transform: translate(calc(var(--flow-x, 60px) * 0.25), var(--wobble-mid, -3px)) scale(0.82);
+      }
+      72% {
+        opacity: var(--bubble-opacity, 0.95);
+        transform: translate(calc(var(--flow-x, 60px) * 0.85), var(--wobble-end, 3px)) scale(1.06);
+      }
+      100% {
+        transform: translate(var(--flow-x, 60px), 0px) scale(0.35);
+        opacity: 0;
+      }
+    }
+
+    @keyframes meniscusPulse {
+      0%, 100% { transform: translate(0px, 0px) scale(0.96); }
+      50% { transform: translate(var(--rim-x, 2px), var(--rim-shift, 0px)) scale(1.1); }
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      45% { transform: translateX(8px); }
+      70% { transform: translateX(-5px); }
+      90% { transform: translateX(4px); }
+    }
+
+    .anim-brilliant   { animation: animBrilliant 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.65s ease-out forwards !important; }
+    .anim-great       { animation: animGreat 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.55s ease-out forwards !important; }
+    .anim-best        { animation: animBest 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.55s ease-out forwards !important; }
+    .anim-good_book   { animation: animThumb 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-dubious_pos { animation: animDubiousPos 0.5s ease-in-out forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-ok          { animation: animOk 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.48s ease-out forwards !important; }
+    .anim-book        { animation: animBook 0.36s ease-out forwards, ringPulseStrong 0.42s ease-out forwards !important; }
+    .anim-forced      { animation: animForced 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.48s ease-out forwards !important; }
+    .anim-dubious     { animation: animDubious 0.46s ease-in-out forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-mistake     { animation: animMistake 0.44s ease-in-out forwards, ringPulseStrong 0.52s ease-out forwards !important; }
+    .anim-miss        { animation: animMiss 0.46s ease-out forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-blunder     { animation: animBlunder 0.58s ease-in-out forwards, ringPulseStrong 0.7s ease-out forwards !important; }
+    .anim-delta       { animation: animDelta 0.54s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.62s ease-out forwards !important; }
+
+    .animate-row-in { animation: rowSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .cap-flash { animation: capFlash 0.48s ease-out forwards; }
+    .flask-clink-anim { animation: flaskClink 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .lock-shake { animation: lockShake 0.36s ease-in-out; }
+
+    .spark-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: sparkFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .soda-bubble {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform-origin: center;
+      animation: sodaBubbleFlowRight var(--dur, 2.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .soda-meniscus-bubble {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: meniscusPulse var(--dur, 2.1s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
   </style>
 </head>
 <body class="bg-black text-white min-h-screen flex flex-col md:flex-row">
 
-  <!-- Экран входа в аккаунт -->
-  <div id="authGate" class="fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
+  <!-- Экран блокировки по паролю (33333kkk) -->
+  <div id="passwordGate" class="fixed inset-0 bg-black z-[60] flex items-center justify-center p-4">
+    <div id="passwordCard" class="w-full max-w-sm border border-[#27272a] rounded-2xl p-6 flex flex-col items-center text-center gap-4 bg-black">
+      <img src="./icon-192.png" alt="Записи X" class="w-16 h-16 rounded-full object-cover" onerror="this.style.display='none'" />
+      <div class="flex flex-col gap-1">
+        <h1 class="text-xl font-extrabold text-white m-0">Записи X</h1>
+        <p class="text-xs text-gray-400 m-0">Введите пароль для входа в приложение</p>
+      </div>
+      <div class="w-full flex flex-col gap-2">
+        <input
+          id="appPasswordInput"
+          type="password"
+          autocomplete="off"
+          placeholder="Пароль..."
+          class="w-full py-2.5 px-4 rounded-xl border border-[#3f3f46] focus:border-emerald-400 outline-none text-center text-base font-extrabold tracking-widest text-white placeholder-gray-500"
+        />
+        <span id="passwordGateHint" class="text-[11px] text-gray-500 min-h-[16px]">
+          Откроется автоматически при верном вводе
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Экран входа в аккаунт Google -->
+  <div id="authGate" class="hidden fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm border border-[#27272a] rounded-xl p-6 flex flex-col items-center text-center gap-4">
       <img src="./icon-192.png" alt="Записи X" class="w-16 h-16 rounded-full object-cover" />
       <div class="flex flex-col gap-1">
@@ -124,8 +364,25 @@
 
     <div class="sidebar-frame flex items-center justify-between gap-2 px-3 py-2 text-xs min-w-0">
       <span id="userEmailLabel" class="text-gray-400 truncate">Аккаунт</span>
-      <button id="logoutBtn" type="button" class="text-gray-300 hover:text-red-400 font-semibold shrink-0 cursor-pointer">
-        Выйти
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="lockScreenBtn" type="button" onclick="lockAppScreen()" class="text-gray-300 hover:text-amber-400 font-semibold cursor-pointer" title="Заблокировать паролем">
+          🔒
+        </button>
+        <button id="logoutBtn" type="button" class="text-gray-300 hover:text-red-400 font-semibold cursor-pointer">
+          Выйти
+        </button>
+      </div>
+    </div>
+
+    <!-- Звук и ярлык -->
+    <div class="sidebar-frame grid grid-cols-2 gap-1.5 p-1.5">
+      <button id="muteToggleBtn" type="button" onclick="toggleSoundMute()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1">
+        <span id="muteIcon">🔊</span>
+        <span id="muteLabel">Звук вкл</span>
+      </button>
+      <button id="installShortcutBtn" type="button" onclick="handleInstallShortcut()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-sky-400 cursor-pointer flex items-center justify-center gap-1">
+        <span>📲</span>
+        <span>Ярлык</span>
       </button>
     </div>
 
@@ -149,7 +406,7 @@
       <button onclick="changeMonth(1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Следующий месяц">&gt;</button>
     </div>
 
-    <div id="daysList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-[56vh] pb-1 md:pb-0 pr-0.5"></div>
+    <div id="daysList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-[48vh] pb-1 md:pb-0 pr-0.5"></div>
 
     <div class="sidebar-frame mt-auto p-1.5 flex gap-1.5">
       <button onclick="exportData()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
@@ -272,7 +529,13 @@
       <section class="frameless-block flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h1 id="reportTitle" class="text-2xl font-extrabold m-0">Отчёт за месяц</h1>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="fizzToggleBtn" type="button" onclick="toggleSodaFizz()" class="px-2.5 py-1 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer">
+              🫧 Включить шипение
+            </button>
+            <button onclick="triggerReportEntryWave()" class="px-2.5 py-1 text-xs font-bold text-amber-400 hover:text-amber-300 cursor-pointer">
+              ▶ Волна дня
+            </button>
             <button id="restoreReportHiddenBtn" onclick="restoreHiddenReportItems()" class="hidden px-2.5 py-1 text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
               Вернуть скрытые в отчёте
             </button>
@@ -294,6 +557,7 @@
     </div>
   </main>
 
+  <!-- Модальное окно настройки бытовых дел -->
   <div id="routineModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
     <div class="bg-black w-full max-w-xl p-5 flex flex-col gap-4 border border-[#27272a] rounded-xl">
       <div class="flex items-center justify-between">
@@ -320,7 +584,28 @@
     </div>
   </div>
 
-  <div id="toastMsg" class="hidden fixed bottom-4 right-4 bg-black text-white text-xs font-semibold px-3.5 py-2 z-50"></div>
+  <!-- Модальное окно подсказки установки ярлыка -->
+  <div id="shortcutModal" class="hidden fixed inset-0 bg-black/90 z-50 items-center justify-center p-4">
+    <div class="bg-black w-full max-w-sm p-5 flex flex-col gap-3 border border-[#27272a] rounded-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold m-0 text-white">Ярлык «Записи X»</h3>
+        <button onclick="closeShortcutModal()" class="text-gray-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed m-0">
+        Добавь приложение на главный экран, чтобы открывать его в один клик без адресной строки:
+      </p>
+      <ul class="text-xs text-gray-400 pl-4 m-0 flex flex-col gap-1.5">
+        <li><strong class="text-white">Android (Chrome):</strong> меню <strong class="text-white">⋮</strong> справа сверху → <strong class="text-emerald-400">«Добавить на гл. экран»</strong> или <strong class="text-emerald-400">«Установить»</strong>.</li>
+        <li><strong class="text-white">iPhone (Safari):</strong> кнопка <strong class="text-white">«Поделиться»</strong> снизу → <strong class="text-emerald-400">«На экран „Домой“»</strong>.</li>
+        <li><strong class="text-white">ПК (Chrome / Edge):</strong> значок установки в правой части адресной строки.</li>
+      </ul>
+      <button onclick="closeShortcutModal()" class="w-full py-2 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold cursor-pointer">
+        Понятно
+      </button>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="hidden fixed bottom-4 right-4 bg-black text-white text-xs font-semibold px-3.5 py-2 z-50 border border-[#27272a] rounded-lg"></div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
@@ -359,12 +644,593 @@
       })
     });
 
+    const APP_PASSWORD = '33333kkk';
     const STORAGE_KEY = 'zapisi_x_app_v4';
     const LEGACY_STORAGE_KEYS = ['zapisi_x_app_v3'];
     let currentUser = null;
     let userDocRef = null;
     let unsubscribeDoc = null;
     let isRemoteUpdate = false;
+    let isPasswordUnlocked = false;
+    let deferredInstallPrompt = null;
+
+    // Вибрация на смартфоне
+    function triggerHaptic(pattern = 18) {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    // Аудиодвижок: все 13 значков, обрезанная труба 2.5с, шипение пробирки и звон стекла
+    let isMuted = false;
+    let isFizzPlaying = false;
+    let lastReportPercent = 0;
+    let waveTimers = [];
+    let fizzPulseTimer = null;
+
+    let audioCtx = null;
+    let masterGain = null;
+    let compressorNode = null;
+    let activeSoundNodes = [];
+    let pipeStopTimer = null;
+    let fizzNodes = null;
+    let fizzAudioEl = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        audioCtx = new AudioCtx();
+
+        compressorNode = audioCtx.createDynamicsCompressor();
+        compressorNode.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressorNode.knee.setValueAtTime(12, audioCtx.currentTime);
+        compressorNode.ratio.setValueAtTime(5, audioCtx.currentTime);
+        compressorNode.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        compressorNode.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.2, audioCtx.currentTime);
+
+        compressorNode.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (masterGain) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.2, audioCtx.currentTime);
+      }
+      return { ctx: audioCtx, out: compressorNode };
+    }
+
+    function stopPreviousBadgeSound() {
+      if (pipeStopTimer) {
+        clearTimeout(pipeStopTimer);
+        pipeStopTimer = null;
+      }
+      if (window._metalPipeEl) {
+        try {
+          window._metalPipeEl.pause();
+          window._metalPipeEl.currentTime = 0;
+        } catch (e) {}
+      }
+      activeSoundNodes.forEach(({ osc, gain }) => {
+        try {
+          if (audioCtx && gain) {
+            gain.gain.cancelScheduledValues(audioCtx.currentTime);
+            gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.015);
+          }
+          if (osc) {
+            osc.stop(audioCtx ? audioCtx.currentTime + 0.05 : 0);
+          }
+        } catch (e) {}
+      });
+      activeSoundNodes = [];
+    }
+
+    function playTone(ctx, out, { type = 'triangle', freq = 440, endFreq = null, delay = 0, duration = 0.2, vol = 0.3, attack = 0.01 }) {
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + duration + 0.02);
+
+      activeSoundNodes.push({ osc, gain });
+    }
+
+    // Звук трубы строго обрезан на 2.5с с плавным затуханием без наложения
+    function playMetalPipeCapped(ctx, out) {
+      const maxDur = 2.5;
+      let playedExternal = false;
+
+      try {
+        if (!window._metalPipeEl) {
+          window._metalPipeEl = new Audio('./metal-pipe.weba');
+          window._metalPipeEl.preload = 'auto';
+        }
+        window._metalPipeEl.volume = isMuted ? 0 : 0.95;
+        window._metalPipeEl.currentTime = 0;
+        const p = window._metalPipeEl.play();
+        if (p && typeof p.then === 'function') {
+          playedExternal = true;
+          p.catch(() => {
+            playedExternal = false;
+          });
+        }
+      } catch (e) {}
+
+      const now = ctx.currentTime;
+      const pipeGroupGain = ctx.createGain();
+      pipeGroupGain.gain.setValueAtTime(playedExternal ? 0.14 : 0.95, now);
+      pipeGroupGain.gain.setValueAtTime(playedExternal ? 0.14 : 0.95, now + 2.05);
+      pipeGroupGain.gain.exponentialRampToValueAtTime(0.0001, now + maxDur);
+      pipeGroupGain.connect(out);
+
+      const partials = [
+        { freq: 146.83, end: 141.0, type: 'triangle', dur: 2.45, vol: 0.38 },
+        { freq: 392.00, end: 378.0, type: 'square',   dur: 2.35, vol: 0.16 },
+        { freq: 659.25, end: 642.0, type: 'triangle', dur: 2.20, vol: 0.24 },
+        { freq: 1046.5, end: 1025., type: 'sine',     dur: 2.00, vol: 0.20 },
+        { freq: 1567.98, end: 1540, type: 'square',   dur: 1.50, vol: 0.10 },
+        { freq: 2217.46, end: 2180, type: 'sine',     dur: 1.15, vol: 0.11 }
+      ];
+
+      partials.forEach((p, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + idx * 0.005;
+
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(p.freq, t);
+        osc.frequency.exponentialRampToValueAtTime(p.end, t + p.dur);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(p.vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + p.dur);
+
+        osc.connect(g);
+        g.connect(pipeGroupGain);
+        osc.start(t);
+        osc.stop(t + p.dur + 0.02);
+
+        activeSoundNodes.push({ osc, gain: pipeGroupGain });
+      });
+
+      pipeStopTimer = setTimeout(() => {
+        try {
+          if (window._metalPipeEl) {
+            window._metalPipeEl.pause();
+            window._metalPipeEl.currentTime = 0;
+          }
+          pipeGroupGain.disconnect();
+        } catch (e) {}
+      }, maxDur * 1000);
+    }
+
+    function playBadgeSound(iconId) {
+      if (isMuted) return;
+      try {
+        const engine = initAudio();
+        if (!engine) return;
+        const { ctx, out } = engine;
+
+        stopPreviousBadgeSound();
+
+        switch (iconId) {
+          case 'brilliant':
+            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.30, vol: 0.34 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.05, duration: 0.30, vol: 0.34 });
+            playTone(ctx, out, { type: 'triangle', freq: 783.99, delay: 0.10, duration: 0.32, vol: 0.36 });
+            playTone(ctx, out, { type: 'sine',     freq: 1046.5, delay: 0.15, duration: 0.38, vol: 0.40 });
+            break;
+          case 'great':
+            playTone(ctx, out, { type: 'triangle', freq: 587.33, endFreq: 620, delay: 0.00, duration: 0.16, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 880.00, delay: 0.075, duration: 0.32, vol: 0.42 });
+            playTone(ctx, out, { type: 'sine',     freq: 1318.5, delay: 0.085, duration: 0.28, vol: 0.20 });
+            break;
+          case 'best':
+            playTone(ctx, out, { type: 'sine',     freq: 493.88, delay: 0.00, duration: 0.24, vol: 0.36 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.06, duration: 0.26, vol: 0.36 });
+            playTone(ctx, out, { type: 'sine',     freq: 987.77, delay: 0.12, duration: 0.36, vol: 0.38 });
+            break;
+          case 'good_book':
+            playTone(ctx, out, { type: 'sine',     freq: 380, endFreq: 680, delay: 0.00, duration: 0.12, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 760, endFreq: 920, delay: 0.08, duration: 0.20, vol: 0.34 });
+            break;
+          case 'dubious_pos':
+            playTone(ctx, out, { type: 'triangle', freq: 440, endFreq: 660, delay: 0.00, duration: 0.14, vol: 0.36 });
+            playTone(ctx, out, { type: 'sine',     freq: 620, endFreq: 520, delay: 0.11, duration: 0.18, vol: 0.34 });
+            break;
+          case 'ok':
+            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.18, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.07, duration: 0.28, vol: 0.40 });
+            break;
+          case 'book':
+            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 260, delay: 0.00, duration: 0.08, vol: 0.38, attack: 0.004 });
+            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 260, delay: 0.085, duration: 0.08, vol: 0.32, attack: 0.004 });
+            break;
+          case 'forced':
+            playTone(ctx, out, { type: 'sine',     freq: 240, endFreq: 720, delay: 0.00, duration: 0.13, vol: 0.34 });
+            playTone(ctx, out, { type: 'triangle', freq: 540, endFreq: 480, delay: 0.10, duration: 0.12, vol: 0.32 });
+            break;
+          case 'dubious':
+            playTone(ctx, out, { type: 'triangle', freq: 466.16, endFreq: 392.00, delay: 0.00, duration: 0.16, vol: 0.36 });
+            playTone(ctx, out, { type: 'sawtooth', freq: 369.99, endFreq: 293.66, delay: 0.11, duration: 0.22, vol: 0.22 });
+            break;
+          case 'mistake':
+            playTone(ctx, out, { type: 'sawtooth', freq: 220, endFreq: 155, delay: 0.00, duration: 0.16, vol: 0.32, attack: 0.005 });
+            playTone(ctx, out, { type: 'sawtooth', freq: 185, endFreq: 130, delay: 0.10, duration: 0.22, vol: 0.34, attack: 0.005 });
+            break;
+          case 'miss':
+            playTone(ctx, out, { type: 'triangle', freq: 392.00, delay: 0.00, duration: 0.18, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 311.13, endFreq: 261.63, delay: 0.11, duration: 0.28, vol: 0.38 });
+            break;
+          case 'blunder':
+            playMetalPipeCapped(ctx, out);
+            break;
+          case 'delta':
+            playTone(ctx, out, { type: 'sine', freq: 659.25,  delay: 0.00, duration: 0.38, vol: 0.34 });
+            playTone(ctx, out, { type: 'sine', freq: 987.77,  delay: 0.05, duration: 0.40, vol: 0.32 });
+            playTone(ctx, out, { type: 'sine', freq: 1318.51, delay: 0.10, duration: 0.45, vol: 0.34 });
+            playTone(ctx, out, { type: 'sine', freq: 1975.53, delay: 0.16, duration: 0.42, vol: 0.18 });
+            break;
+        }
+      } catch (e) {}
+    }
+
+    // Громкость фонового шипения зависит от процентов и реагирует на волну значков
+    function getFizzVolumeForPercent(percent = lastReportPercent, boostDelta = 0) {
+      const ratio = Math.max(0, Math.min(1, Number(percent) / 100));
+      const base = 0.07 + ratio * 0.42;
+      return Math.max(0.02, Math.min(0.68, base + boostDelta));
+    }
+
+    function applyFizzVolumeForPercent(percent = lastReportPercent, boostDelta = 0) {
+      const ratio = Math.max(0, Math.min(1, Number(percent) / 100));
+      const synthVol = getFizzVolumeForPercent(percent, boostDelta);
+      const audioFileVol = isMuted ? 0 : Math.max(0.04, Math.min(0.88, 0.12 + ratio * 0.65 + boostDelta * 0.7));
+
+      if (fizzAudioEl) {
+        fizzAudioEl.volume = isMuted ? 0 : audioFileVol;
+      }
+      if (fizzNodes && fizzNodes.fizzGain && audioCtx) {
+        fizzNodes.fizzGain.gain.setTargetAtTime(isMuted ? 0.0001 : synthVol, audioCtx.currentTime, 0.06);
+      }
+    }
+
+    function pulseFizzForPoints(points) {
+      if (!isFizzPlaying) return;
+      if (fizzPulseTimer) clearTimeout(fizzPulseTimer);
+      const delta = points > 0 ? 0.16 : points < 0 ? -0.14 : 0.03;
+      applyFizzVolumeForPercent(lastReportPercent, delta);
+      fizzPulseTimer = setTimeout(() => {
+        applyFizzVolumeForPercent(lastReportPercent, 0);
+      }, 360);
+    }
+
+    function startSodaFizzLoop() {
+      if (isFizzPlaying) return;
+
+      try {
+        if (!fizzAudioEl) {
+          fizzAudioEl = new Audio('./fizz.weba');
+          fizzAudioEl.preload = 'auto';
+        }
+        fizzAudioEl.volume = isMuted ? 0 : 0.45;
+        fizzAudioEl.currentTime = 0;
+        const p = fizzAudioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            fizzAudioEl._loopTimer = setInterval(() => {
+              if (!isFizzPlaying || !fizzAudioEl) return;
+              if (fizzAudioEl.currentTime >= 2.35) {
+                fizzAudioEl.currentTime = 0.05;
+              }
+            }, 80);
+          }).catch(() => {
+            fizzAudioEl = null;
+          });
+        }
+      } catch (e) {
+        fizzAudioEl = null;
+      }
+
+      const engine = initAudio();
+      if (!engine || fizzNodes) return;
+      const { ctx, out } = engine;
+
+      const sampleRate = ctx.sampleRate;
+      const length = Math.floor(sampleRate * 2.2);
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.006;
+      }
+
+      for (let b = 0; b < 42; b++) {
+        const startIdx = Math.floor(Math.random() * (length - sampleRate * 0.12));
+        const durSamples = Math.floor(sampleRate * (0.025 + Math.random() * 0.045));
+        const baseFreq = 320 + Math.random() * 780;
+        const amp = 0.05 + Math.random() * 0.08;
+
+        for (let j = 0; j < durSamples && (startIdx + j) < length; j++) {
+          const progress = j / durSamples;
+          const freq = baseFreq * (1 + progress * 1.15);
+          const env = Math.sin(progress * Math.PI);
+          const phase = (2 * Math.PI * freq * j) / sampleRate;
+          data[startIdx + j] += Math.sin(phase) * env * amp;
+        }
+      }
+
+      const noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.setValueAtTime(1450, ctx.currentTime);
+      lowpass.Q.setValueAtTime(1.8, ctx.currentTime);
+
+      const fizzGain = ctx.createGain();
+      const targetFizzVol = getFizzVolumeForPercent(lastReportPercent, 0);
+      fizzGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      fizzGain.gain.linearRampToValueAtTime(isMuted ? 0.0001 : targetFizzVol, ctx.currentTime + 0.25);
+
+      noiseSource.connect(lowpass);
+      lowpass.connect(fizzGain);
+      fizzGain.connect(out);
+      noiseSource.start();
+
+      fizzNodes = { noiseSource, fizzGain };
+      isFizzPlaying = true;
+      updateFizzButtonUI();
+    }
+
+    function stopSodaFizzLoop() {
+      if (fizzAudioEl) {
+        try {
+          if (fizzAudioEl._loopTimer) clearInterval(fizzAudioEl._loopTimer);
+          fizzAudioEl.pause();
+          fizzAudioEl.currentTime = 0;
+        } catch (e) {}
+      }
+
+      if (fizzNodes) {
+        try {
+          if (audioCtx) {
+            fizzNodes.fizzGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+          }
+          const nodesToStop = fizzNodes;
+          setTimeout(() => {
+            try {
+              nodesToStop.noiseSource.stop();
+              nodesToStop.noiseSource.disconnect();
+            } catch (e) {}
+          }, 150);
+        } catch (e) {}
+        fizzNodes = null;
+      }
+
+      isFizzPlaying = false;
+      updateFizzButtonUI();
+    }
+
+    function updateFizzButtonUI() {
+      const btn = document.getElementById('fizzToggleBtn');
+      if (!btn) return;
+      if (isFizzPlaying) {
+        btn.textContent = '🫧 Выключить шипение';
+        btn.className = 'px-2.5 py-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer';
+      } else {
+        btn.textContent = '🫧 Включить шипение';
+        btn.className = 'px-2.5 py-1 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer';
+      }
+    }
+
+    window.toggleSodaFizz = function() {
+      if (isFizzPlaying) stopSodaFizzLoop();
+      else startSodaFizzLoop();
+    };
+
+    function playGlassClinkSound() {
+      if (isMuted) return;
+      try {
+        if (!window._glassAudioEl) {
+          window._glassAudioEl = new Audio('./glass.weba');
+          window._glassAudioEl.preload = 'auto';
+        }
+        window._glassAudioEl.volume = 0.85;
+        window._glassAudioEl.currentTime = 0;
+        const p = window._glassAudioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+
+      try {
+        const engine = initAudio();
+        if (!engine) return;
+        const { ctx, out } = engine;
+        const now = ctx.currentTime;
+
+        [0, 0.055].forEach((offset, sIdx) => {
+          const scale = sIdx === 0 ? 1 : 0.45;
+          [
+            { f: 2093.0, dur: 0.36, vol: 0.24 * scale },
+            { f: 3135.96, dur: 0.28, vol: 0.19 * scale },
+            { f: 4698.63, dur: 0.18, vol: 0.14 * scale },
+            { f: 6271.93, dur: 0.11, vol: 0.08 * scale }
+          ].forEach(item => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(item.f, t);
+            osc.frequency.exponentialRampToValueAtTime(item.f * 0.994, t + item.dur);
+
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(item.vol, t + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + item.dur);
+
+            osc.connect(gain);
+            gain.connect(out);
+            osc.start(t);
+            osc.stop(t + item.dur + 0.02);
+          });
+        });
+      } catch (e) {}
+    }
+
+    function spawnParticles(containerEl, colorHex, count = 8) {
+      if (!containerEl) return;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'spark-dot';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+        const dist = 24 + Math.random() * 16;
+        dot.style.backgroundColor = colorHex;
+        dot.style.left = '15px';
+        dot.style.top = '15px';
+        dot.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--ty', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+        containerEl.appendChild(dot);
+        setTimeout(() => dot.remove(), 580);
+      }
+    }
+
+    const ALL_ANIM_CLASSES = [
+      'anim-brilliant', 'anim-great', 'anim-best', 'anim-good_book',
+      'anim-dubious_pos', 'anim-ok', 'anim-book', 'anim-forced',
+      'anim-dubious', 'anim-mistake', 'anim-miss', 'anim-blunder', 'anim-delta'
+    ];
+
+    window.triggerBadgeFeedback = function(el, iconId, colorHex = '#ffffff') {
+      playBadgeSound(iconId);
+      triggerHaptic(iconId === 'blunder' ? [35, 30, 50] : 18);
+      if (el) {
+        el.style.setProperty('--ring-color', `${colorHex}cc`);
+        el.classList.remove(...ALL_ANIM_CLASSES);
+        void el.offsetWidth;
+        el.classList.add(`anim-${iconId}`);
+        if (['brilliant', 'great', 'best', 'delta', 'blunder'].includes(iconId)) {
+          spawnParticles(el, colorHex, 7);
+        }
+      }
+    };
+
+    window.toggleSoundMute = function() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('muteIcon');
+      const label = document.getElementById('muteLabel');
+      const btn = document.getElementById('muteToggleBtn');
+
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.2, audioCtx.currentTime);
+      }
+      applyFizzVolumeForPercent(lastReportPercent, 0);
+
+      if (isMuted) {
+        icon.textContent = '🔇';
+        label.textContent = 'Без звука';
+        btn.className = 'py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-gray-400 cursor-pointer flex items-center justify-center gap-1';
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = 'Звук вкл';
+        btn.className = 'py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1';
+      }
+    };
+
+    // Логика пароля 33333kkk
+    const passwordGateEl = document.getElementById('passwordGate');
+    const appPasswordInput = document.getElementById('appPasswordInput');
+
+    function syncGateVisibility() {
+      const authGate = document.getElementById('authGate');
+      if (!isPasswordUnlocked) {
+        passwordGateEl.classList.remove('hidden');
+        authGate.classList.add('hidden');
+        return;
+      }
+      passwordGateEl.classList.add('hidden');
+      if (!currentUser) {
+        authGate.classList.remove('hidden');
+      } else {
+        authGate.classList.add('hidden');
+      }
+    }
+
+    window.lockAppScreen = function() {
+      isPasswordUnlocked = false;
+      waveTimers.forEach(t => clearTimeout(t));
+      stopSodaFizzLoop();
+      appPasswordInput.value = '';
+      syncGateVisibility();
+      setTimeout(() => appPasswordInput.focus(), 50);
+    };
+
+    appPasswordInput.addEventListener('input', () => {
+      const val = appPasswordInput.value;
+      if (val === APP_PASSWORD) {
+        initAudio();
+        triggerHaptic([15, 25, 20]);
+        isPasswordUnlocked = true;
+        appPasswordInput.value = '';
+        syncGateVisibility();
+      } else if (val.length >= APP_PASSWORD.length) {
+        const card = document.getElementById('passwordCard');
+        const hint = document.getElementById('passwordGateHint');
+        triggerHaptic([40, 30, 40]);
+        card.classList.remove('lock-shake');
+        void card.offsetWidth;
+        card.classList.add('lock-shake');
+        hint.textContent = 'Неверный пароль';
+        hint.className = 'text-[11px] text-red-400 font-bold min-h-[16px]';
+        setTimeout(() => {
+          appPasswordInput.value = '';
+          hint.textContent = 'Откроется автоматически при верном вводе';
+          hint.className = 'text-[11px] text-gray-500 min-h-[16px]';
+        }, 550);
+      }
+    });
+
+    // Установка ярлыка PWA
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.handleInstallShortcut = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        const modal = document.getElementById('shortcutModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    window.closeShortcutModal = function() {
+      const modal = document.getElementById('shortcutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
 
     function createEmptyWeekdayTemplates() {
       return {
@@ -613,6 +1479,7 @@
     let viewMonth = currentDate.getMonth();
     let selectedIconId = 'ok';
     let activeTplDayIndex = 1;
+    let lastAddedEventId = null;
 
     function setSyncLabel(text, colorClass) {
       const el = document.getElementById('syncStatusLabel');
@@ -648,17 +1515,16 @@
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      const gate = document.getElementById('authGate');
       const emailEl = document.getElementById('userEmailLabel');
 
       if (!user) {
-        gate.classList.remove('hidden');
         emailEl.textContent = 'Не выполнен вход';
         setSyncLabel('Закрыто', 'text-gray-400');
+        syncGateVisibility();
         return;
       }
 
-      gate.classList.add('hidden');
+      syncGateVisibility();
       emailEl.textContent = user.email || 'Аккаунт';
       userDocRef = doc(db, 'users', user.uid, 'zapisi_x', 'main_user_data');
 
@@ -774,6 +1640,7 @@
     }
 
     function getIconMeta(iconId) {
+      if (iconId === 'delta') return DELTA_BADGE_META;
       return ICONS.find(item => item.id === iconId) || ICONS[5];
     }
 
@@ -781,12 +1648,15 @@
       return `${pts > 0 ? '+' + pts : pts} б.`;
     }
 
-    function renderRoundDelta(sizePx = 30) {
+    function renderRoundDelta(sizePx = 30, extraId = '', extraClass = '') {
       const fontPx = sizePx <= 28 ? 16 : sizePx <= 32 ? 18 : 20;
+      const idAttr = extraId ? `id="${extraId}"` : '';
       return `
         <span
-          class="rounded-full inline-flex items-center justify-center shrink-0 select-none"
-          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex}; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
+          ${idAttr}
+          onclick="triggerBadgeFeedback(this, 'delta', '${DELTA_BADGE_META.bgHex}')"
+          class="${extraClass} relative rounded-full inline-flex items-center justify-center shrink-0 select-none cursor-pointer"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex}; --ring-color:${DELTA_BADGE_META.bgHex}cc; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
           title="${DELTA_BADGE_META.label} (+3 б.)"
         >δ</span>
       `;
@@ -815,16 +1685,20 @@
       return `<span style="font-size:${fontSize}; font-weight:900; line-height:1;">${escapeHtml(meta.symbol)}</span>`;
     }
 
-    function renderRoundBadge(iconId, sizePx = 38) {
+    function renderRoundBadge(iconId, sizePx = 38, extraId = '', extraClass = '', clickable = true) {
       if (iconId === 'delta') {
-        return renderRoundDelta(sizePx);
+        return renderRoundDelta(sizePx, extraId, extraClass);
       }
       const meta = getIconMeta(iconId);
       const isSmall = sizePx <= 32;
+      const idAttr = extraId ? `id="${extraId}"` : '';
+      const clickAttr = clickable ? `onclick="triggerBadgeFeedback(this, '${escapeHtml(meta.id)}', '${meta.bgHex}')"` : '';
       return `
         <span
-          class="rounded-full inline-flex items-center justify-center shrink-0 select-none"
-          style="width:${sizePx}px; height:${sizePx}px; background-color:${meta.bgHex}; color:${meta.textHex};"
+          ${idAttr}
+          ${clickAttr}
+          class="${extraClass} relative rounded-full inline-flex items-center justify-center shrink-0 select-none ${clickable ? 'cursor-pointer' : ''}"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${meta.bgHex}; color:${meta.textHex}; --ring-color:${meta.bgHex}cc;"
           title="${escapeHtml(meta.label)} (${formatPointsShort(meta.points)})"
         >
           ${renderBadgeSymbol(meta, isSmall)}
@@ -859,6 +1733,8 @@
       const tabReportBtn = document.getElementById('tabReportBtn');
 
       if (tab === 'diary') {
+        waveTimers.forEach(t => clearTimeout(t));
+        stopSodaFizzLoop();
         diaryView.classList.remove('hidden');
         diaryView.classList.add('flex');
         reportView.classList.add('hidden');
@@ -870,9 +1746,10 @@
         diaryView.classList.remove('flex');
         reportView.classList.remove('hidden');
         reportView.classList.add('flex');
-        tabReportBtn.className = 'py-2 px-2 rounded-lg text-sm font-bold text-white leading-tight cursor-pointer';
+        tabReportBtn.className = 'py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] leading-tight cursor-pointer';
         tabDiaryBtn.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white cursor-pointer';
         renderReport();
+        setTimeout(() => triggerReportEntryWave(), 140);
       }
     };
 
@@ -992,11 +1869,12 @@
         evContainer.innerHTML = '';
         dayData.events.forEach(ev => {
           const meta = getIconMeta(ev.iconId);
+          const isJustAdded = ev.id === lastAddedEventId;
           const item = document.createElement('div');
-          item.className = 'flex items-center justify-between gap-3 py-1.5';
+          item.className = `${isJustAdded ? 'animate-row-in' : ''} flex items-center justify-between gap-3 py-1.5`;
           item.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
-              ${renderRoundBadge(ev.iconId, 36)}
+              ${renderRoundBadge(ev.iconId, 36, '', isJustAdded ? `anim-${ev.iconId}` : '', true)}
               <div class="flex flex-col min-w-0">
                 <span class="text-base text-white break-words">${escapeHtml(ev.desc)}</span>
                 <span class="text-xs font-semibold text-gray-400">${escapeHtml(meta.label)} · ${formatPointsShort(meta.points)}</span>
@@ -1008,9 +1886,9 @@
           `;
           evContainer.appendChild(item);
         });
+        lastAddedEventId = null;
       }
 
-      // Особая задача привязана к своему дню (targetDate) и не тянется на другие дни
       const spContainer = document.getElementById('specialTasksContainer');
       const visibleSpecial = (state.specialTasks || []).filter(st => {
         if (!st) return false;
@@ -1053,11 +1931,13 @@
         btn.onclick = () => {
           selectedIconId = ic.id;
           renderIconsPicker();
+          const badgeSpan = document.getElementById(`picker_badge_${ic.id}`);
+          triggerBadgeFeedback(badgeSpan, ic.id, ic.bgHex);
         };
         btn.className = 'px-2.5 py-2 bg-black flex items-center gap-3 text-left cursor-pointer';
 
         btn.innerHTML = `
-          ${renderRoundBadge(ic.id, 38)}
+          ${renderRoundBadge(ic.id, 38, `picker_badge_${ic.id}`, '', false)}
           <div class="flex flex-col min-w-0 leading-snug">
             <span class="text-xs sm:text-[13px] ${active ? 'font-extrabold text-white' : 'font-semibold text-gray-200'} truncate">${escapeHtml(ic.label)}</span>
             <span class="text-xs font-semibold text-gray-400">${formatPointsShort(ic.points)}</span>
@@ -1087,12 +1967,16 @@
       if (!desc) return;
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
+      const newId = 'ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       dayData.events.push({
-        id: 'ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        id: newId,
         iconId: selectedIconId,
         desc
       });
+      lastAddedEventId = newId;
       input.value = '';
+      playBadgeSound(selectedIconId);
+      triggerHaptic(selectedIconId === 'blunder' ? [35, 30, 50] : 20);
       saveState();
       renderAll();
       showToast('Событие добавлено');
@@ -1120,6 +2004,10 @@
       const dayData = ensureDayData(key, currentDate);
       if (dayData.routineTasks[idx]) {
         dayData.routineTasks[idx].done = !dayData.routineTasks[idx].done;
+        if (dayData.routineTasks[idx].done) {
+          playBadgeSound('ok');
+          triggerHaptic(14);
+        }
         saveState();
         renderDiary();
       }
@@ -1184,6 +2072,10 @@
       const task = state.specialTasks.find(t => t.id === id);
       if (!task) return;
       task.completedDate = task.completedDate === dateKey ? null : dateKey;
+      if (task.completedDate === dateKey) {
+        playBadgeSound('delta');
+        triggerHaptic([18, 22, 24]);
+      }
       saveState();
       renderAll();
     };
@@ -1340,9 +2232,139 @@
       renderDiary();
     };
 
+    // Пузырьки газировки слева направо внутри пробирки процентов
+    function renderSodaBubblesInFlask(percent) {
+      const layer = document.getElementById('reportBubblesLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      if (percent <= 0) return;
+
+      const ratio = Math.max(0.05, Math.min(1, percent / 100));
+      const palette = [
+        'rgba(255, 255, 255, 0.94)',
+        '#bbf7d0',
+        '#86efac',
+        '#4ade80',
+        '#15803d'
+      ];
+
+      const streamCount = Math.max(2, Math.round(ratio * 24));
+      const flaskWidthPx = layer.clientWidth || Math.max(40, Math.round(448 * ratio));
+
+      for (let i = 0; i < streamCount; i++) {
+        const bubble = document.createElement('span');
+        bubble.className = 'soda-bubble';
+
+        const size = 4 + Math.round(Math.random() * (5 + ratio * 5));
+        const startLeftPct = 3 + Math.random() * 58;
+        const startPx = (startLeftPct / 100) * flaskWidthPx;
+        const remainingWidthPx = Math.max(10, flaskWidthPx - startPx - size * 0.6);
+        const topPx = -2 + Math.random() * 24;
+        const maxFlowPx = Math.max(10, Math.round(remainingWidthPx * (0.45 + ratio * 0.55)));
+        const flowX = Math.max(8, Math.round(maxFlowPx * (0.65 + Math.random() * 0.35)));
+        const wobbleMid = (Math.random() * 6 - 3).toFixed(1) + 'px';
+        const wobbleEnd = (Math.random() * 6 - 3).toFixed(1) + 'px';
+        const dur = (1.35 + Math.random() * 1.25).toFixed(2) + 's';
+        const delay = (-Math.random() * 2.4).toFixed(2) + 's';
+        const color = palette[i % palette.length];
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${startLeftPct.toFixed(1)}%`;
+        bubble.style.top = `${topPx.toFixed(1)}px`;
+        bubble.style.backgroundColor = color;
+        bubble.style.setProperty('--flow-x', `${flowX}px`);
+        bubble.style.setProperty('--wobble-mid', wobbleMid);
+        bubble.style.setProperty('--wobble-end', wobbleEnd);
+        bubble.style.setProperty('--dur', dur);
+        bubble.style.setProperty('--delay', delay);
+        bubble.style.setProperty('--bubble-opacity', color.startsWith('rgba') ? '0.96' : '0.88');
+
+        layer.appendChild(bubble);
+      }
+
+      const meniscusBubbles = [
+        { right: '-4px',  top: '10px',    size: 13, color: '#ffffff', rimX: '2px',   shift: '-3px' },
+        { right: '3px',   top: '9px',     size: 12, color: '#bbf7d0', rimX: '1.5px', shift: '-2.5px' },
+        { right: '-5px',  top: '4px',     size: 14, color: '#ffffff', rimX: '2.5px', shift: '-3.5px' },
+        { right: '4px',   top: '4px',     size: 12, color: '#4ade80', rimX: '1px',   shift: '-3px' },
+        { right: '-4px',  top: '-1px',    size: 13, color: '#ffffff', rimX: '2px',   shift: '-3px' },
+        { right: '5px',   top: '0px',     size: 11, color: '#bbf7d0', rimX: '1.5px', shift: '-2.5px' },
+        { right: '-5px',  top: '12px',    size: 13, color: '#22c55e', rimX: '2px',   shift: '3px' },
+        { right: '3px',   top: '13px',    size: 12, color: '#86efac', rimX: '1.5px', shift: '3px' },
+        { right: '-4px',  bottom: '4px',  size: 14, color: '#4ade80', rimX: '2px',   shift: '3.5px' },
+        { right: '4px',   bottom: '4px',  size: 12, color: '#bbf7d0', rimX: '1.5px', shift: '3px' },
+        { right: '-4px',  bottom: '-1px', size: 13, color: '#22c55e', rimX: '2px',   shift: '3px' },
+        { right: '3px',   bottom: '0px',  size: 11, color: '#ffffff', rimX: '1px',   shift: '2.5px' }
+      ];
+
+      const visibleMeniscusCount = Math.max(4, Math.round(ratio * meniscusBubbles.length));
+      meniscusBubbles.slice(0, visibleMeniscusCount).forEach((mb, idx) => {
+        const el = document.createElement('span');
+        el.className = 'soda-meniscus-bubble';
+        const scaledSize = Math.round(mb.size * (0.82 + ratio * 0.24));
+        el.style.width = `${scaledSize}px`;
+        el.style.height = `${scaledSize}px`;
+        el.style.right = mb.right;
+        if (mb.top) el.style.top = mb.top;
+        if (mb.bottom) el.style.bottom = mb.bottom;
+        el.style.backgroundColor = mb.color;
+        el.style.setProperty('--rim-x', mb.rimX);
+        el.style.setProperty('--rim-shift', mb.shift);
+        el.style.setProperty('--dur', `${(1.75 + idx * 0.18).toFixed(2)}s`);
+        el.style.setProperty('--delay', `${(-idx * 0.24).toFixed(2)}s`);
+        layer.appendChild(el);
+      });
+    }
+
+    window.onReportFlaskClick = function() {
+      playGlassClinkSound();
+      triggerHaptic(14);
+      const flask = document.getElementById('reportSodaFlask');
+      if (flask) {
+        flask.classList.remove('flask-clink-anim');
+        void flask.offsetWidth;
+        flask.classList.add('flask-clink-anim');
+      }
+    };
+
+    window.animateReportColumnBadge = function(colId) {
+      const meta = getIconMeta(colId);
+      const circleEl = document.getElementById(`rep_badge_${colId}`);
+      const capEl = document.getElementById(`rep_cap_${colId}`);
+      triggerBadgeFeedback(circleEl, colId, meta.bgHex);
+      pulseFizzForPoints(meta.points);
+      if (capEl) {
+        capEl.classList.remove('cap-flash');
+        void capEl.offsetWidth;
+        capEl.classList.add('cap-flash');
+      }
+    };
+
+    let currentTodayActiveColumnIds = [];
+
+    window.triggerReportEntryWave = function() {
+      waveTimers.forEach(t => clearTimeout(t));
+      waveTimers = [];
+
+      if (!isFizzPlaying && lastReportPercent > 0) {
+        startSodaFizzLoop();
+      }
+
+      if (currentTodayActiveColumnIds.length === 0) return;
+
+      currentTodayActiveColumnIds.forEach((colId, idx) => {
+        const timer = setTimeout(() => {
+          window.animateReportColumnBadge(colId);
+        }, idx * 420);
+        waveTimers.push(timer);
+      });
+    };
+
     function renderReport() {
       document.getElementById('reportTitle').textContent = `Отчёт за ${MONTHS_RU[viewMonth]} ${viewYear}`;
       const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+      const todayKey = toDateKey(new Date());
       const hiddenSet = new Set(Array.isArray(state.reportHiddenIds) ? state.reportHiddenIds : []);
 
       const restoreBtn = document.getElementById('restoreReportHiddenBtn');
@@ -1359,11 +2381,14 @@
       let posPts = 0;
       let negPts = 0;
       let deltaCount = 0;
+      let todayDeltaCount = 0;
       let deltaPts = 0;
 
       const iconCounts = {};
+      const todayIconCounts = {};
       ICONS.forEach(ic => {
         iconCounts[ic.id] = 0;
+        todayIconCounts[ic.id] = 0;
       });
 
       const weeklyRoutineDone = [0, 0, 0, 0, 0];
@@ -1376,6 +2401,7 @@
         const dt = parseDateKey(k);
         const dayNum = dt.getDate();
         const bucketIdx = getCalendarWeekBucketIndex(viewYear, viewMonth, dayNum);
+        const isTodayRow = k === todayKey;
 
         if (Array.isArray(dObj.routineTasks)) {
           const doneCount = dObj.routineTasks.filter(t => t && t.done).length;
@@ -1396,6 +2422,7 @@
 
         const dDeltaPts = dayDeltaTasks.length * 3;
         deltaCount += dayDeltaTasks.length;
+        if (isTodayRow) todayDeltaCount += dayDeltaTasks.length;
         deltaPts += dDeltaPts;
 
         let dEventsPts = 0;
@@ -1403,6 +2430,9 @@
           totalEvents++;
           const meta = getIconMeta(ev.iconId);
           iconCounts[meta.id] = (iconCounts[meta.id] || 0) + 1;
+          if (isTodayRow) {
+            todayIconCounts[meta.id] = (todayIconCounts[meta.id] || 0) + 1;
+          }
           dEventsPts += meta.points;
           if (meta.points > 0) posPts += meta.points;
           if (meta.points < 0) negPts += meta.points;
@@ -1466,25 +2496,42 @@
         ...ICONS.map(ic => ({
           id: ic.id,
           count: iconCounts[ic.id] || 0,
+          todayCount: todayIconCounts[ic.id] || 0,
           color: ic.bgHex,
-          badgeHtml: renderRoundBadge(ic.id, 28)
+          badgeHtml: renderRoundBadge(ic.id, 28, `rep_badge_${ic.id}`, '', false)
         })),
         {
           id: 'delta',
           count: deltaCount,
+          todayCount: todayDeltaCount,
           color: DELTA_BADGE_META.bgHex,
-          badgeHtml: renderRoundDelta(28)
+          badgeHtml: renderRoundDelta(28, 'rep_badge_delta', '')
         }
       ];
+
+      currentTodayActiveColumnIds = reportColumns
+        .filter(c => c.todayCount > 0)
+        .map(c => c.id);
 
       const maxBarCount = Math.max(1, ...reportColumns.map(c => c.count));
       const iconBarsHtml = reportColumns.map(col => {
         const heightPx = col.count === 0 ? 4 : Math.max(14, Math.round((col.count / maxBarCount) * 120));
+        const capPct = col.count > 0 ? Math.min(100, Math.round((col.todayCount / col.count) * 100)) : 0;
         return `
           <div class="flex flex-col items-center justify-end gap-1.5 min-w-[34px]">
             <span class="text-xs font-extrabold" style="color:${col.color};">${col.count}</span>
-            <div class="w-4 rounded-t" style="height:${heightPx}px; border:1.5px solid ${col.color} !important; background:transparent;"></div>
-            ${col.badgeHtml}
+            <div class="report-bar-box relative w-4 rounded-t overflow-hidden" style="height:${heightPx}px; border:1.5px solid ${col.color} !important; background:transparent;">
+              ${capPct > 0 ? `
+                <div
+                  id="rep_cap_${col.id}"
+                  class="report-bar-cap w-full transition-all duration-300"
+                  style="height:${capPct}%; background: repeating-linear-gradient(-45deg, ${col.color}, ${col.color} 2.5px, transparent 2.5px, transparent 5px); border-bottom: 1.5px solid ${col.color} !important;"
+                ></div>
+              ` : ''}
+            </div>
+            <div onclick="animateReportColumnBadge('${col.id}')" class="cursor-pointer">
+              ${col.badgeHtml}
+            </div>
           </div>
         `;
       }).join('');
@@ -1509,7 +2556,7 @@
 
       const polylineStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
       const yScaleRows = [70, 60, 50, 40, 30, 20, 10].map(n => `
-        <div class="h-[22px] flex items-center justify-center text-[11px] font-bold text-gray-300 border-b border-[#27272a]">${n}</div>
+        <div class="report-chart-axis h-[22px] flex items-center justify-center text-[11px] font-bold text-gray-300" style="border-bottom: 1px solid #27272a !important;">${n}</div>
       `).join('');
 
       const svgNodes = coords.map(c => `
@@ -1518,27 +2565,27 @@
         <text x="${c.x.toFixed(1)}" y="${Math.max(12, c.y - 7).toFixed(1)}" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">${c.val}</text>
       `).join('');
 
-      const weekLabelsHtml = weekBucketsMeta.map(pt => `
-        <div class="flex-1 text-center text-[11px] font-bold text-gray-300 py-1 border-t border-r border-[#3f3f46] last:border-r-0">${pt.label}</div>
+      const weekLabelsHtml = weekBucketsMeta.map((pt, i) => `
+        <div class="report-week-cell flex-1 text-center text-[11px] font-bold text-gray-300 py-1" style="border-top: 1px solid #3f3f46 !important; ${i < weekBucketsMeta.length - 1 ? 'border-right: 1px solid #3f3f46 !important;' : ''}">${pt.label}</div>
       `).join('');
 
       const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0) + deltaCount;
       const negativeCount = ICONS.filter(i => i.points < 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
       const ratedTotal = positiveCount + negativeCount;
       const percent = ratedTotal > 0 ? Math.round((positiveCount / ratedTotal) * 100) : 0;
-      const redPercent = 100 - percent;
+      lastReportPercent = percent;
 
       document.getElementById('reportSketchCanvas').innerHTML = `
         <div class="flex flex-col gap-5 min-w-[680px]">
           <div class="flex items-end justify-between gap-4">
-            <div class="flex items-end gap-2 pb-1 border-b-2 border-[#3f3f46]">
+            <div class="report-bars-floor flex items-end gap-2 pb-1" style="border-bottom: 2px solid #3f3f46 !important;">
               ${iconBarsHtml}
             </div>
 
             <div class="flex flex-col flex-1 max-w-[360px]">
               <div class="text-[11px] font-semibold text-emerald-400 mb-1 text-right">Бытовые дела по неделям</div>
               <div class="flex items-stretch">
-                <div class="w-11 shrink-0 border-l-2 border-r-2 border-t-2 border-[#52525b] flex flex-col">
+                <div class="report-chart-axis w-11 shrink-0 flex flex-col" style="border-left: 2px solid #52525b !important; border-right: 2px solid #52525b !important; border-top: 2px solid #52525b !important;">
                   ${yScaleRows}
                 </div>
                 <div class="flex-1">
@@ -1548,22 +2595,38 @@
                   </svg>
                 </div>
               </div>
-              <div class="flex border-b-2 border-[#3f3f46]">
-                <div class="w-11 shrink-0 text-[10px] font-bold text-gray-400 flex items-center justify-center border-t border-r border-[#3f3f46]">недели</div>
+              <div class="report-week-cell flex" style="border-bottom: 2px solid #3f3f46 !important;">
+                <div class="report-week-cell w-11 shrink-0 text-[10px] font-bold text-gray-400 flex items-center justify-center" style="border-top: 1px solid #3f3f46 !important; border-right: 1px solid #3f3f46 !important;">недели</div>
                 ${weekLabelsHtml}
               </div>
             </div>
           </div>
 
-          <div class="flex flex-col items-center gap-1.5 pt-1">
-            <div class="w-full max-w-md h-7 border-2 border-[#52525b] rounded flex overflow-hidden">
-              <div style="width:${percent}%; background-color:#22c55e;" class="h-full transition-all"></div>
-              <div style="width:${redPercent}%; background-color:#ef4444;" class="h-full transition-all"></div>
+          <div class="flex flex-col items-center gap-1.5 pt-2 pb-1">
+            <div
+              id="reportSodaFlask"
+              onclick="onReportFlaskClick()"
+              role="button"
+              tabindex="0"
+              title="Нажми для звона пробирки"
+              class="relative w-full max-w-md h-8 rounded-lg cursor-pointer select-none overflow-visible"
+              style="background-color:#dc2626;"
+            >
+              <div
+                style="width:${percent}%; background: linear-gradient(90deg, #16a34a 0%, #22c55e 85%, #4ade80 100%);"
+                class="relative h-full rounded-l-lg ${percent >= 100 ? 'rounded-r-lg' : ''} transition-all duration-300 overflow-visible"
+              >
+                <div id="reportBubblesLayer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+              </div>
+              <div class="flask-glass-rim absolute inset-0 rounded-lg pointer-events-none" style="border: 1.5px solid #52525b !important;"></div>
             </div>
             <div class="text-base font-extrabold text-white">≈ ${percent}%</div>
           </div>
         </div>
       `;
+
+      renderSodaBubblesInFlask(percent);
+      applyFizzVolumeForPercent(percent, 0);
 
       document.getElementById('reportTotalScore').textContent = `${totalPts > 0 ? '+' + totalPts : totalPts} баллов`;
       document.getElementById('reportBreakdown').innerHTML = `
@@ -1648,6 +2711,10 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    window.addEventListener('load', () => {
+      appPasswordInput.focus();
+    });
 
     renderAll();
   </script>
