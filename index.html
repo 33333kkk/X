@@ -757,38 +757,20 @@
     // Звук трубы строго обрезан на 2.5с с плавным затуханием без наложения
     function playMetalPipeCapped(ctx, out) {
       const maxDur = 2.5;
-      let playedExternal = false;
-
-      try {
-        if (!window._metalPipeEl) {
-          window._metalPipeEl = new Audio('./metal-pipe.weba');
-          window._metalPipeEl.preload = 'auto';
-        }
-        window._metalPipeEl.volume = isMuted ? 0 : 0.95;
-        window._metalPipeEl.currentTime = 0;
-        const p = window._metalPipeEl.play();
-        if (p && typeof p.then === 'function') {
-          playedExternal = true;
-          p.catch(() => {
-            playedExternal = false;
-          });
-        }
-      } catch (e) {}
-
       const now = ctx.currentTime;
       const pipeGroupGain = ctx.createGain();
-      pipeGroupGain.gain.setValueAtTime(playedExternal ? 0.14 : 0.95, now);
-      pipeGroupGain.gain.setValueAtTime(playedExternal ? 0.14 : 0.95, now + 2.05);
+      pipeGroupGain.gain.setValueAtTime(1.15, now);
+      pipeGroupGain.gain.setValueAtTime(1.15, now + 2.05);
       pipeGroupGain.gain.exponentialRampToValueAtTime(0.0001, now + maxDur);
       pipeGroupGain.connect(out);
 
       const partials = [
-        { freq: 146.83, end: 141.0, type: 'triangle', dur: 2.45, vol: 0.38 },
-        { freq: 392.00, end: 378.0, type: 'square',   dur: 2.35, vol: 0.16 },
-        { freq: 659.25, end: 642.0, type: 'triangle', dur: 2.20, vol: 0.24 },
-        { freq: 1046.5, end: 1025., type: 'sine',     dur: 2.00, vol: 0.20 },
-        { freq: 1567.98, end: 1540, type: 'square',   dur: 1.50, vol: 0.10 },
-        { freq: 2217.46, end: 2180, type: 'sine',     dur: 1.15, vol: 0.11 }
+        { freq: 146.83, end: 141.0, type: 'triangle', dur: 2.45, vol: 0.42 },
+        { freq: 392.00, end: 378.0, type: 'square',   dur: 2.35, vol: 0.18 },
+        { freq: 659.25, end: 642.0, type: 'triangle', dur: 2.20, vol: 0.28 },
+        { freq: 1046.5, end: 1025., type: 'sine',     dur: 2.00, vol: 0.24 },
+        { freq: 1567.98, end: 1540, type: 'square',   dur: 1.50, vol: 0.12 },
+        { freq: 2217.46, end: 2180, type: 'sine',     dur: 1.15, vol: 0.14 }
       ];
 
       partials.forEach((p, idx) => {
@@ -814,10 +796,6 @@
 
       pipeStopTimer = setTimeout(() => {
         try {
-          if (window._metalPipeEl) {
-            window._metalPipeEl.pause();
-            window._metalPipeEl.currentTime = 0;
-          }
           pipeGroupGain.disconnect();
         } catch (e) {}
       }, maxDur * 1000);
@@ -834,61 +812,74 @@
 
         switch (iconId) {
           case 'brilliant':
-            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.30, vol: 0.34 });
-            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.05, duration: 0.30, vol: 0.34 });
-            playTone(ctx, out, { type: 'triangle', freq: 783.99, delay: 0.10, duration: 0.32, vol: 0.36 });
-            playTone(ctx, out, { type: 'sine',     freq: 1046.5, delay: 0.15, duration: 0.38, vol: 0.40 });
+            // !! Блестящее (+5): яркий фанфарный арпеджио-аккорд + высокий искрящийся перелив
+            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.34, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.05, duration: 0.34, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 783.99, delay: 0.10, duration: 0.36, vol: 0.40 });
+            playTone(ctx, out, { type: 'sine',     freq: 1046.5, delay: 0.15, duration: 0.44, vol: 0.44 });
+            playTone(ctx, out, { type: 'sine',     freq: 1567.98, delay: 0.21, duration: 0.42, vol: 0.26 });
             break;
           case 'great':
-            playTone(ctx, out, { type: 'triangle', freq: 587.33, endFreq: 620, delay: 0.00, duration: 0.16, vol: 0.38 });
-            playTone(ctx, out, { type: 'triangle', freq: 880.00, delay: 0.075, duration: 0.32, vol: 0.42 });
-            playTone(ctx, out, { type: 'sine',     freq: 1318.5, delay: 0.085, duration: 0.28, vol: 0.20 });
+            // ! Отличное (+4): мощный двойной взлёт вверх с ярким обертоном
+            playTone(ctx, out, { type: 'triangle', freq: 587.33, endFreq: 640, delay: 0.00, duration: 0.16, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 880.00, delay: 0.07, duration: 0.34, vol: 0.44 });
+            playTone(ctx, out, { type: 'sine',     freq: 1318.5, delay: 0.08, duration: 0.30, vol: 0.24 });
             break;
           case 'best':
-            playTone(ctx, out, { type: 'sine',     freq: 493.88, delay: 0.00, duration: 0.24, vol: 0.36 });
-            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.06, duration: 0.26, vol: 0.36 });
-            playTone(ctx, out, { type: 'sine',     freq: 987.77, delay: 0.12, duration: 0.36, vol: 0.38 });
+            // ★ Лучшее (+3): звёздный перезвон из трёх чистых нот
+            playTone(ctx, out, { type: 'sine',     freq: 493.88, delay: 0.00, duration: 0.24, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.06, duration: 0.28, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine',     freq: 987.77, delay: 0.12, duration: 0.38, vol: 0.42 });
             break;
           case 'good_book':
-            playTone(ctx, out, { type: 'sine',     freq: 380, endFreq: 680, delay: 0.00, duration: 0.12, vol: 0.38 });
-            playTone(ctx, out, { type: 'triangle', freq: 760, endFreq: 920, delay: 0.08, duration: 0.20, vol: 0.34 });
+            // 👍 Приятное (+3): весёлый «пузырёк» с подпрыгиванием вверх
+            playTone(ctx, out, { type: 'sine',     freq: 360, endFreq: 720, delay: 0.00, duration: 0.13, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 760, endFreq: 960, delay: 0.08, duration: 0.22, vol: 0.38 });
             break;
           case 'dubious_pos':
-            playTone(ctx, out, { type: 'triangle', freq: 440, endFreq: 660, delay: 0.00, duration: 0.14, vol: 0.36 });
-            playTone(ctx, out, { type: 'sine',     freq: 620, endFreq: 520, delay: 0.11, duration: 0.18, vol: 0.34 });
+            // !? Неоднозначное (+2): игривый скачок вверх и вопросительный откат
+            playTone(ctx, out, { type: 'triangle', freq: 440, endFreq: 680, delay: 0.00, duration: 0.14, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine',     freq: 640, endFreq: 500, delay: 0.11, duration: 0.20, vol: 0.36 });
             break;
           case 'ok':
-            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.18, vol: 0.38 });
-            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.07, duration: 0.28, vol: 0.40 });
+            // ✓ Верное (+1): звонкий двойной «динь-дон» в стиле Duolingo
+            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.18, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.07, duration: 0.30, vol: 0.44 });
             break;
           case 'book':
-            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 260, delay: 0.00, duration: 0.08, vol: 0.38, attack: 0.004 });
-            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 260, delay: 0.085, duration: 0.08, vol: 0.32, attack: 0.004 });
+            // ⏸ Банальное (0): двойной деревянный стук маримбы
+            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 250, delay: 0.00, duration: 0.08, vol: 0.40, attack: 0.004 });
+            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 250, delay: 0.085, duration: 0.08, vol: 0.34, attack: 0.004 });
             break;
           case 'forced':
-            playTone(ctx, out, { type: 'sine',     freq: 240, endFreq: 720, delay: 0.00, duration: 0.13, vol: 0.34 });
-            playTone(ctx, out, { type: 'triangle', freq: 540, endFreq: 480, delay: 0.10, duration: 0.12, vol: 0.32 });
+            // ➔ Вынужденный ход (0): быстрый свистящий пролёт
+            playTone(ctx, out, { type: 'sine',     freq: 220, endFreq: 760, delay: 0.00, duration: 0.14, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 560, endFreq: 480, delay: 0.10, duration: 0.13, vol: 0.34 });
             break;
           case 'dubious':
-            playTone(ctx, out, { type: 'triangle', freq: 466.16, endFreq: 392.00, delay: 0.00, duration: 0.16, vol: 0.36 });
-            playTone(ctx, out, { type: 'sawtooth', freq: 369.99, endFreq: 293.66, delay: 0.11, duration: 0.22, vol: 0.22 });
+            // ?! Сомнительно (-2): скептический скользящий тон вниз
+            playTone(ctx, out, { type: 'triangle', freq: 466.16, endFreq: 392.00, delay: 0.00, duration: 0.16, vol: 0.38 });
+            playTone(ctx, out, { type: 'sawtooth', freq: 369.99, endFreq: 280.00, delay: 0.11, duration: 0.24, vol: 0.26 });
             break;
           case 'mistake':
-            playTone(ctx, out, { type: 'sawtooth', freq: 220, endFreq: 155, delay: 0.00, duration: 0.16, vol: 0.32, attack: 0.005 });
-            playTone(ctx, out, { type: 'sawtooth', freq: 185, endFreq: 130, delay: 0.10, duration: 0.22, vol: 0.34, attack: 0.005 });
+            // ✕ Упущенный шанс (-2): глухой удар + резкий жужжащий отказ
+            playTone(ctx, out, { type: 'sawtooth', freq: 220, endFreq: 150, delay: 0.00, duration: 0.16, vol: 0.36, attack: 0.005 });
+            playTone(ctx, out, { type: 'sawtooth', freq: 185, endFreq: 125, delay: 0.10, duration: 0.24, vol: 0.38, attack: 0.005 });
             break;
           case 'miss':
-            playTone(ctx, out, { type: 'triangle', freq: 392.00, delay: 0.00, duration: 0.18, vol: 0.38 });
-            playTone(ctx, out, { type: 'triangle', freq: 311.13, endFreq: 261.63, delay: 0.11, duration: 0.28, vol: 0.38 });
+            // ? Слабое действие (-3): нисходящий минорный провал
+            playTone(ctx, out, { type: 'triangle', freq: 392.00, delay: 0.00, duration: 0.18, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 311.13, endFreq: 246.94, delay: 0.11, duration: 0.30, vol: 0.40 });
             break;
           case 'blunder':
             playMetalPipeCapped(ctx, out);
             break;
           case 'delta':
-            playTone(ctx, out, { type: 'sine', freq: 659.25,  delay: 0.00, duration: 0.38, vol: 0.34 });
-            playTone(ctx, out, { type: 'sine', freq: 987.77,  delay: 0.05, duration: 0.40, vol: 0.32 });
-            playTone(ctx, out, { type: 'sine', freq: 1318.51, delay: 0.10, duration: 0.45, vol: 0.34 });
-            playTone(ctx, out, { type: 'sine', freq: 1975.53, delay: 0.16, duration: 0.42, vol: 0.18 });
+            // δ Особая задача (+3): кристаллический перезвон с эхом
+            playTone(ctx, out, { type: 'sine', freq: 659.25,  delay: 0.00, duration: 0.40, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine', freq: 987.77,  delay: 0.05, duration: 0.42, vol: 0.36 });
+            playTone(ctx, out, { type: 'sine', freq: 1318.51, delay: 0.10, duration: 0.48, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine', freq: 1975.53, delay: 0.16, duration: 0.44, vol: 0.22 });
             break;
         }
       } catch (e) {}
