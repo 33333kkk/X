@@ -4,12 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Записи X</title>
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Записи X" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-black: #000000;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -18,16 +30,58 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #000000;
-      color: #ffffff;
+      background-color: var(--bg-black);
+      color: var(--text-primary);
       font-family: 'Montserrat Alternates', sans-serif;
-      font-size: 16px;
-      line-height: 1.45;
+      font-size: 17px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     input, select, textarea, button {
       font-family: 'Montserrat Alternates', sans-serif;
+      background-color: #000000;
+    }
+
+    .sidebar-panel {
+      background-color: #000000;
+      border-right: 1px solid #27272a;
+    }
+
+    .sidebar-frame {
+      background-color: #000000;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+    }
+
+    .sidebar-day-btn {
+      background-color: #000000;
+      border: 1px solid #1c1c1e;
+      border-radius: 10px;
+    }
+
+    .sidebar-day-btn.active {
+      background-color: #000000;
+      border: 1px solid #52525b;
+    }
+
+    .main-area,
+    .main-area *:not(.report-bar-box):not(.report-bar-cap):not(.report-chart-axis):not(.report-week-cell):not(.report-bars-floor):not(.flask-glass-rim),
+    .main-area *::before,
+    .main-area *::after {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    .frameless-block {
+      background-color: #000000;
+      padding: 10px 2px;
+    }
+
+    .content-area {
+      padding-left: 10px;
+      padding-right: 16px;
     }
 
     ::-webkit-scrollbar {
@@ -38,283 +92,358 @@
       background: #000000;
     }
     ::-webkit-scrollbar-thumb {
-      background: #27272a;
+      background: #1c1c1e;
       border-radius: 4px;
     }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2c2c30;
+    }
 
-    @keyframes badgePop {
-      0% { transform: scale(0.5) rotate(-14deg); filter: brightness(1.6); }
-      45% { transform: scale(1.28) rotate(6deg); filter: brightness(1.25); }
-      75% { transform: scale(0.95) rotate(-3deg); }
+    @keyframes animBrilliant {
+      0% { transform: scale(0.42) rotate(-18deg); filter: brightness(1.8); }
+      38% { transform: scale(1.36) rotate(8deg); filter: brightness(1.4); }
+      65% { transform: scale(0.92) rotate(-4deg); }
+      85% { transform: scale(1.08) rotate(2deg); }
       100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
     }
 
-    @keyframes rowAppear {
-      0% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    @keyframes animGreat {
+      0% { transform: scale(0.55) translateY(8px); }
+      45% { transform: scale(1.28) translateY(-7px); }
+      75% { transform: scale(0.95) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes animBest {
+      0% { transform: scale(0.5) rotate(-180deg); }
+      55% { transform: scale(1.25) rotate(12deg); }
+      80% { transform: scale(0.96) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes animThumb {
+      0% { transform: scale(0.6) rotate(16deg); }
+      45% { transform: scale(1.26) rotate(-14deg); }
+      75% { transform: scale(0.94) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes animDubiousPos {
+      0% { transform: scale(0.75) rotate(0deg); }
+      28% { transform: scale(1.2) rotate(-14deg); }
+      56% { transform: scale(1.12) rotate(12deg); }
+      80% { transform: scale(0.97) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes animOk {
+      0% { transform: scale(0.55); }
+      50% { transform: scale(1.26); }
+      78% { transform: scale(0.94); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes animBook {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.82); }
+      70% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes animForced {
+      0% { transform: translateX(-10px) scale(0.75); }
+      48% { transform: translateX(6px) scale(1.2); }
+      76% { transform: translateX(-2px) scale(0.97); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes animDubious {
+      0% { transform: translateX(0) rotate(0deg); }
+      22% { transform: translateX(-6px) rotate(-10deg); }
+      46% { transform: translateX(6px) rotate(10deg); }
+      70% { transform: translateX(-3px) rotate(-5deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes animMistake {
+      0% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-8px) scale(1.12); }
+      42% { transform: translateX(8px) scale(1.08); }
+      65% { transform: translateX(-5px) scale(1.02); }
+      85% { transform: translateX(3px); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes animMiss {
+      0% { transform: translateY(-7px) scale(1.1); }
+      35% { transform: translateY(7px) scale(0.88); }
+      65% { transform: translateY(-3px) scale(1.04); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes animBlunder {
+      0% { transform: scale(1.3) rotate(0deg); filter: brightness(1.6); }
+      16% { transform: translate(-9px, 3px) rotate(-12deg) scale(1.2); }
+      32% { transform: translate(9px, -3px) rotate(12deg) scale(1.18); }
+      48% { transform: translate(-7px, -2px) rotate(-9deg) scale(1.12); }
+      64% { transform: translate(6px, 2px) rotate(8deg) scale(1.06); }
+      82% { transform: translate(-3px, 0) rotate(-3deg); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+    }
+
+    @keyframes animDelta {
+      0% { transform: scale(0.55) translateY(6px); filter: brightness(1.5); }
+      45% { transform: scale(1.26) translateY(-7px); filter: brightness(1.3); }
+      75% { transform: scale(0.96) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+
+    @keyframes ringPulseStrong {
+      0% {
+        box-shadow: 0 0 0 0 var(--ring-color, rgba(255, 255, 255, 0.85)),
+                    0 0 20px 3px var(--ring-color, rgba(255, 255, 255, 0.55)) !important;
+      }
+      100% {
+        box-shadow: 0 0 0 22px rgba(0, 0, 0, 0),
+                    0 0 0 0 rgba(0, 0, 0, 0) !important;
+      }
+    }
+
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.1); }
+    }
+
+    @keyframes rowSlideIn {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      65% { opacity: 1; transform: translateY(2px) scale(1.01); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @keyframes sodaFlowRight {
-      0% {
-        transform: translate(0px, 0px) scale(0.45);
-        opacity: 0;
-      }
-      20% {
-        opacity: 0.92;
-        transform: translate(calc(var(--flow-x, 50px) * 0.25), var(--wobble-a, -3px)) scale(0.85);
-      }
-      75% {
-        opacity: 0.95;
-        transform: translate(calc(var(--flow-x, 50px) * 0.85), var(--wobble-b, 3px)) scale(1.05);
-      }
-      100% {
-        transform: translate(var(--flow-x, 50px), 0px) scale(0.35);
-        opacity: 0;
-      }
+    @keyframes capFlash {
+      0% { filter: brightness(2.1); transform: scaleY(1.14); }
+      50% { filter: brightness(1.4); transform: scaleY(0.95); }
+      100% { filter: brightness(1); transform: scaleY(1); }
     }
 
-    @keyframes rimBubblePulse {
-      0%, 100% { transform: translate(0px, 0px) scale(0.95); }
-      50% { transform: translate(var(--rx, 2px), var(--ry, -2px)) scale(1.1); }
+    @keyframes flaskClink {
+      0% { transform: scale(1); }
+      22% { transform: scale(1.018, 0.96); }
+      52% { transform: scale(0.992, 1.022); }
+      78% { transform: scale(1.005, 0.994); }
+      100% { transform: scale(1); }
     }
 
-    .anim-badge-pop {
-      animation: badgePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    @keyframes sodaBubbleFlowRight {
+      0% { transform: translate(0px, 0px) scale(0.42); opacity: 0; }
+      18% { opacity: var(--bubble-opacity, 0.92); transform: translate(calc(var(--flow-x, 60px) * 0.25), var(--wobble-mid, -3px)) scale(0.82); }
+      72% { opacity: var(--bubble-opacity, 0.95); transform: translate(calc(var(--flow-x, 60px) * 0.85), var(--wobble-end, 3px)) scale(1.06); }
+      100% { transform: translate(var(--flow-x, 60px), 0px) scale(0.35); opacity: 0; }
     }
 
-    .anim-row-in {
-      animation: rowAppear 0.28s ease-out forwards;
+    @keyframes meniscusPulse {
+      0%, 100% { transform: translate(0px, 0px) scale(0.96); }
+      50% { transform: translate(var(--rim-x, 2px), var(--rim-shift, 0px)) scale(1.1); }
+    }
+
+    .anim-brilliant   { animation: animBrilliant 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.65s ease-out forwards !important; }
+    .anim-great       { animation: animGreat 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.55s ease-out forwards !important; }
+    .anim-best        { animation: animBest 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.55s ease-out forwards !important; }
+    .anim-good_book   { animation: animThumb 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-dubious_pos { animation: animDubiousPos 0.5s ease-in-out forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-ok          { animation: animOk 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.48s ease-out forwards !important; }
+    .anim-book        { animation: animBook 0.36s ease-out forwards, ringPulseStrong 0.42s ease-out forwards !important; }
+    .anim-forced      { animation: animForced 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.48s ease-out forwards !important; }
+    .anim-dubious     { animation: animDubious 0.46s ease-in-out forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-mistake     { animation: animMistake 0.44s ease-in-out forwards, ringPulseStrong 0.52s ease-out forwards !important; }
+    .anim-miss        { animation: animMiss 0.46s ease-out forwards, ringPulseStrong 0.5s ease-out forwards !important; }
+    .anim-blunder     { animation: animBlunder 0.58s ease-in-out forwards, ringPulseStrong 0.7s ease-out forwards !important; }
+    .anim-delta       { animation: animDelta 0.54s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.62s ease-out forwards !important; }
+
+    .animate-row-in { animation: rowSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .cap-flash { animation: capFlash 0.48s ease-out forwards; }
+    .flask-clink-anim { animation: flaskClink 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .spark-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: sparkFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .soda-bubble {
       position: absolute;
       border-radius: 9999px;
       pointer-events: none;
-      animation: sodaFlowRight var(--dur, 2s) ease-in-out infinite;
+      transform-origin: center;
+      animation: sodaBubbleFlowRight var(--dur, 2.2s) ease-in-out infinite;
       animation-delay: var(--delay, 0s);
     }
 
-    .soda-rim-bubble {
+    .soda-meniscus-bubble {
       position: absolute;
       border-radius: 9999px;
       pointer-events: none;
-      animation: rimBubblePulse var(--dur, 1.9s) ease-in-out infinite;
+      animation: meniscusPulse var(--dur, 2.1s) ease-in-out infinite;
       animation-delay: var(--delay, 0s);
     }
   </style>
 </head>
 <body class="bg-black text-white min-h-screen flex flex-col md:flex-row">
 
-  <!-- Боковая панель -->
-  <aside class="w-full md:w-[250px] shrink-0 bg-black border-b md:border-b-0 md:border-r border-zinc-800 p-3 flex flex-col gap-3 select-none">
-    <div class="border border-zinc-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img
-          src="./icon-192.png"
-          alt="X"
-          class="w-8 h-8 rounded-full object-cover shrink-0"
-          onerror="this.style.display='none'"
-        />
+  <aside class="sidebar-panel w-full md:w-[244px] shrink-0 p-3 flex flex-col gap-3 select-none">
+    <div class="sidebar-frame flex items-center justify-between gap-2 px-3 py-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <img src="./icon-192.png" alt="X" class="w-8 h-8 rounded-full object-cover shrink-0" onerror="this.style.display='none'" />
         <span class="font-extrabold text-lg tracking-tight text-white truncate">Записи X</span>
       </div>
-      <span id="saveStateLabel" class="text-[11px] font-semibold text-emerald-400 shrink-0">Сохранено</span>
+      <span id="syncStatusLabel" class="text-[11px] font-semibold text-emerald-400">Локально</span>
     </div>
 
-    <!-- Звук и кнопка Сегодня -->
-    <div class="border border-zinc-800 rounded-xl p-1.5 grid grid-cols-2 gap-1.5">
-      <button
-        id="soundToggleBtn"
-        type="button"
-        onclick="toggleMute()"
-        class="py-1.5 px-2 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1 bg-black"
-      >
-        <span id="soundIcon">🔊</span>
-        <span id="soundLabel">Звук вкл</span>
+    <div class="sidebar-frame grid grid-cols-2 gap-1.5 p-1.5">
+      <button id="muteToggleBtn" type="button" onclick="toggleSoundMute()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1">
+        <span id="muteIcon">🔊</span>
+        <span id="muteLabel">Звук вкл</span>
       </button>
-      <button
-        type="button"
-        onclick="goToToday()"
-        class="py-1.5 px-2 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-sky-400 cursor-pointer flex items-center justify-center gap-1 bg-black"
-      >
-        <span>📅</span>
-        <span>Сегодня</span>
+      <button id="installShortcutBtn" type="button" onclick="handleInstallShortcut()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-sky-400 cursor-pointer flex items-center justify-center gap-1">
+        <span>📲</span>
+        <span>Ярлык</span>
       </button>
     </div>
 
-    <!-- Вкладки Дневник / Отчёт -->
-    <div class="border border-zinc-800 rounded-xl p-1 grid grid-cols-2 gap-1">
-      <button
-        id="tabDiaryBtn"
-        type="button"
-        onclick="switchTab('diary')"
-        class="py-2 px-2 rounded-lg text-sm font-extrabold text-white border border-zinc-600 bg-zinc-900 cursor-pointer"
-      >
+    <div class="sidebar-frame grid grid-cols-2 gap-1 p-1">
+      <button id="tabDiaryBtn" type="button" onclick="switchTab('diary')" class="py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] cursor-pointer">
         Дневник
       </button>
-      <button
-        id="tabReportBtn"
-        type="button"
-        onclick="switchTab('report')"
-        class="py-2 px-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white leading-tight cursor-pointer bg-black"
-      >
-        Отчёт
+      <button id="tabReportBtn" type="button" onclick="switchTab('report')" class="py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white leading-tight cursor-pointer">
+        Отчёт за месяц
       </button>
     </div>
 
-    <!-- Настройка бытовых дел -->
-    <button
-      type="button"
-      onclick="openRoutineModal()"
-      class="border border-zinc-800 hover:border-emerald-500/60 rounded-xl w-full text-left px-3 py-2.5 text-emerald-400 hover:text-emerald-300 text-sm font-bold flex items-center justify-between cursor-pointer bg-black"
-    >
+    <button type="button" onclick="openRoutineModal()" class="sidebar-frame w-full text-left px-3 py-2.5 text-emerald-400 hover:text-emerald-300 text-sm font-semibold flex items-center justify-between cursor-pointer">
       <span>Настройка бытовых дел</span>
       <span class="text-base leading-none">⚙</span>
     </button>
 
-    <!-- Выбор месяца -->
-    <div class="border border-zinc-800 rounded-xl flex items-center justify-between px-2.5 py-2 text-sm font-bold bg-black">
-      <button type="button" onclick="changeMonth(-1)" class="px-2 py-0.5 text-zinc-400 hover:text-white text-base cursor-pointer bg-black">&lt;</button>
+    <div class="sidebar-frame flex items-center justify-between px-2.5 py-2 text-sm font-bold">
+      <button type="button" onclick="changeMonth(-1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Предыдущий месяц">&lt;</button>
       <span id="currentMonthLabel" class="text-white">Декабрь 2026</span>
-      <button type="button" onclick="changeMonth(1)" class="px-2 py-0.5 text-zinc-400 hover:text-white text-base cursor-pointer bg-black">&gt;</button>
+      <button type="button" onclick="changeMonth(1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Следующий месяц">&gt;</button>
     </div>
 
-    <!-- Список дней месяца -->
-    <div id="daysList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-[45vh] pb-1 md:pb-0"></div>
+    <div id="daysList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-[48vh] pb-1 md:pb-0 pr-0.5"></div>
 
-    <!-- Экспорт / Импорт -->
-    <div class="border border-zinc-800 rounded-xl mt-auto p-1.5 flex gap-1.5 bg-black">
-      <button type="button" onclick="exportData()" class="flex-1 py-2 px-2 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer bg-black">
+    <div class="sidebar-frame mt-auto p-1.5 flex gap-1.5">
+      <button type="button" onclick="exportData()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
         Экспорт
       </button>
-      <button type="button" onclick="document.getElementById('importFileInput').click()" class="flex-1 py-2 px-2 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer bg-black">
+      <button type="button" onclick="document.getElementById('importFileInput').click()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
         Импорт
       </button>
       <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)" />
     </div>
   </aside>
 
-  <!-- Основной контент -->
-  <main class="flex-1 px-3 sm:px-6 py-4 max-w-5xl w-full mx-auto">
-    <!-- ВКЛАДКА ДНЕВНИК -->
-    <div id="diaryView" class="flex flex-col gap-5">
-      <!-- Шапка дня -->
-      <section class="border border-zinc-800 rounded-2xl p-4 flex flex-col gap-3 bg-black">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+  <main class="main-area flex-1 content-area py-3 max-w-5xl">
+    <div id="diaryView" class="flex flex-col gap-4">
+      <section class="frameless-block flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 id="selectedDateTitle" class="text-xl sm:text-2xl font-extrabold m-0 text-white">16 декабря 2026</h1>
-            <span id="dayStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-zinc-800 text-zinc-300">
+            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">16 декабря 2026</h1>
+            <span id="dayStatusBadge" class="text-xs font-semibold px-2.5 py-1 text-gray-400">
               Сегодня
             </span>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="dayScoreBadge" class="text-sm font-extrabold px-3 py-1 rounded-lg border border-zinc-800 text-white">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="dayScoreBadge" class="text-sm font-bold px-3 py-1 text-white">
               0 баллов
             </span>
+            <button type="button" onclick="recalcStats()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
+              ↻ Пересчитать статистику
+            </button>
           </div>
         </div>
 
-        <div id="selectedWeekday" class="text-sm font-medium text-zinc-400 -mt-1">Среда</div>
+        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Среда</div>
 
         <div class="flex flex-col sm:flex-row gap-2">
           <input
             id="customDayNameInput"
             type="text"
             placeholder="Особое название дня (например: Новый год)..."
-            class="flex-1 bg-black border border-zinc-800 focus:border-zinc-500 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none"
+            class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
             onkeydown="if(event.key==='Enter') saveCustomDayName()"
           />
-          <button
-            type="button"
-            onclick="saveCustomDayName()"
-            class="px-4 py-2 rounded-xl border border-zinc-800 hover:border-zinc-500 text-sm font-bold text-zinc-200 hover:text-white cursor-pointer bg-black"
-          >
+          <button type="button" onclick="saveCustomDayName()" class="px-4 py-2 text-sm font-semibold text-gray-200 hover:text-white cursor-pointer">
             Сохранить
           </button>
         </div>
       </section>
 
-      <!-- Бытовые задачи -->
-      <section class="border border-zinc-800 rounded-2xl p-4 flex flex-col gap-3 bg-black">
+      <section class="frameless-block flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
-            <h2 class="text-lg font-extrabold text-emerald-400 m-0">Бытовые задачи</h2>
-            <span id="routineProgressBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg border border-zinc-800 text-emerald-300">
-              0 / 0
-            </span>
+            <h2 class="text-lg font-bold text-emerald-400 m-0">Бытовые задачи</h2>
+            <span id="routineProgressBadge" class="text-xs font-extrabold text-emerald-300">0 / 0</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="openRoutineModalForCurrentDay()"
-              class="px-3 py-1 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer bg-black"
-            >
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="openRoutineModalForCurrentDay()" class="px-2.5 py-1 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
               Изменить список
             </button>
-            <span id="dayTypeBadge" class="px-2.5 py-1 rounded-lg border border-zinc-800 text-emerald-400 text-xs font-bold">
+            <span id="dayTypeBadge" class="px-2 py-1 text-emerald-400 text-xs font-semibold">
               Среда
             </span>
           </div>
         </div>
-
-        <div id="routineTasksContainer" class="flex flex-col gap-1.5 text-sm text-zinc-400"></div>
+        <div id="routineTasksContainer" class="flex flex-col gap-2 text-sm text-gray-400"></div>
       </section>
 
-      <!-- События и значки дня -->
-      <section class="border border-zinc-800 rounded-2xl p-4 flex flex-col gap-3 bg-black">
+      <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-extrabold text-amber-400 m-0">События и значки дня</h2>
-          <button
-            type="button"
-            onclick="toggleEventForm()"
-            class="px-3 py-1.5 rounded-xl border border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 text-xs font-bold cursor-pointer bg-black"
-          >
+          <h2 class="text-lg font-bold text-amber-400 m-0">События и значки дня</h2>
+          <button type="button" onclick="toggleEventForm()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
             + Добавить событие
           </button>
         </div>
 
-        <div id="addEventForm" class="hidden flex-col gap-3 pt-2 border-t border-zinc-900">
-          <div class="text-xs font-semibold text-zinc-300">1. Выберите значок оценки действия:</div>
-          <div id="iconsPickerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div id="addEventForm" class="hidden flex-col gap-3 pt-2">
+          <div class="text-xs font-semibold text-gray-300">1. Выберите значок оценки действия:</div>
+          <div id="iconsPickerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
 
           <div class="flex flex-col sm:flex-row gap-2 pt-1">
             <input
               id="eventDescInput"
               type="text"
               placeholder="Описание события..."
-              class="flex-1 bg-black border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 outline-none"
+              class="flex-1 bg-black px-3 py-2.5 text-sm text-white placeholder-gray-500"
               onkeydown="if(event.key==='Enter') addEvent()"
             />
-            <button
-              type="button"
-              onclick="addEvent()"
-              class="px-5 py-2.5 rounded-xl border border-amber-400/60 text-amber-300 hover:text-amber-200 text-sm font-extrabold cursor-pointer bg-black"
-            >
+            <button type="button" onclick="addEvent()" class="px-5 py-2.5 text-amber-300 hover:text-amber-200 text-sm font-bold cursor-pointer">
               Сохранить
             </button>
           </div>
         </div>
 
-        <div id="eventsListContainer" class="flex flex-col gap-2 text-sm text-zinc-400"></div>
+        <div id="eventsListContainer" class="flex flex-col gap-2 text-sm text-gray-400"></div>
       </section>
 
-      <!-- Особые задачи (δ) — только дела до сегодня или на сегодня -->
-      <section class="border border-zinc-800 rounded-2xl p-4 flex flex-col gap-3 bg-black">
+      <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span id="specialSectionBadge" class="inline-flex items-center justify-center"></span>
-            <h2 class="text-lg font-extrabold text-purple-400 m-0">Особые задачи</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg font-bold text-purple-400 m-0">Особые задачи</h2>
             <button
-              id="specialViewToggleBtn"
+              id="specialScopeToggleBtn"
               type="button"
-              onclick="toggleSpecialOverview()"
-              class="px-2.5 py-1 rounded-lg border border-purple-500/40 hover:border-purple-400 text-xs font-bold text-purple-300 hover:text-white cursor-pointer bg-black"
+              onclick="toggleSpecialScopeMode()"
+              class="px-2.5 py-1 rounded-lg border border-[#3f3f46] text-xs font-bold text-purple-300 hover:text-white cursor-pointer"
             >
-              До сегодня / Сегодня
+              До сегодня и сегодня
             </button>
-            <span class="text-xs font-semibold text-purple-300">+3 б.</span>
           </div>
+          <span class="text-xs font-semibold text-purple-300">+3 балла за выполнение</span>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -322,124 +451,719 @@
             id="specialTaskInput"
             type="text"
             placeholder="Вписать задачу на выбранный день..."
-            class="flex-1 bg-black border border-zinc-800 focus:border-purple-400 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none"
+            class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
             onkeydown="if(event.key==='Enter') addSpecialTask()"
           />
-          <button
-            type="button"
-            onclick="addSpecialTask()"
-            class="px-4 py-2 rounded-xl border border-purple-400/60 text-purple-300 hover:text-purple-200 text-sm font-bold cursor-pointer bg-black"
-          >
+          <button type="button" onclick="addSpecialTask()" class="px-4 py-2 text-purple-300 hover:text-purple-200 text-sm font-semibold cursor-pointer">
             Добавить
           </button>
         </div>
 
-        <div id="specialTasksContainer" class="flex flex-col gap-1.5 text-sm text-zinc-400"></div>
+        <div id="specialTasksContainer" class="flex flex-col gap-2 text-sm text-gray-400"></div>
       </section>
     </div>
 
-    <!-- ВКЛАДКА ОТЧЁТ -->
-    <div id="reportView" class="hidden flex-col gap-5">
-      <section class="border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 bg-black">
+    <div id="reportView" class="hidden flex-col gap-4">
+      <section class="frameless-block flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h1 id="reportTitle" class="text-xl sm:text-2xl font-extrabold m-0">Отчёт за месяц</h1>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              id="fizzToggleBtn"
-              type="button"
-              onclick="toggleFizz()"
-              class="px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-zinc-300 cursor-pointer bg-black"
-            >
-              🫧 Шипение
+          <h1 id="reportTitle" class="text-2xl font-extrabold m-0">Отчёт за месяц</h1>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="fizzToggleBtn" type="button" onclick="toggleSodaFizz()" class="px-2.5 py-1 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer">
+              🫧 Включить шипение
             </button>
-            <button
-              type="button"
-              onclick="triggerReportWave()"
-              class="px-3 py-1.5 rounded-lg border border-amber-500/50 text-xs font-bold text-amber-400 hover:text-amber-300 cursor-pointer bg-black"
-            >
+            <button type="button" onclick="triggerReportEntryWave()" class="px-2.5 py-1 text-xs font-bold text-amber-400 hover:text-amber-300 cursor-pointer">
               ▶ Волна дня
             </button>
-            <span id="reportTotalScore" class="text-sm font-extrabold px-3 py-1.5 rounded-lg border border-zinc-800">
+            <button id="restoreReportHiddenBtn" type="button" onclick="restoreHiddenReportItems()" class="hidden px-2.5 py-1 text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
+              Вернуть скрытые в отчёте
+            </button>
+            <span id="reportTotalScore" class="text-base font-bold px-3 py-1">
               0 баллов
             </span>
           </div>
         </div>
 
-        <div id="reportChartBox" class="w-full overflow-x-auto py-1"></div>
-        <div id="reportBreakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm border-t border-zinc-900 pt-3"></div>
+        <div id="reportSketchCanvas" class="w-full overflow-x-auto py-1"></div>
+
+        <div id="reportBreakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm"></div>
       </section>
 
-      <section class="border border-zinc-800 rounded-2xl p-4 flex flex-col gap-2.5 bg-black">
-        <h2 class="text-base sm:text-lg font-extrabold m-0">События и δ за месяц</h2>
+      <section class="frameless-block flex flex-col gap-2.5">
+        <h2 class="text-lg font-bold m-0">Хронология событий и δ за месяц</h2>
         <div id="reportEventsList" class="flex flex-col gap-2 text-sm"></div>
       </section>
     </div>
   </main>
 
-  <!-- Модальное окно настройки шаблонов бытовых дел -->
-  <div id="routineModal" class="hidden fixed inset-0 bg-black/90 z-50 items-center justify-center p-4">
-    <div class="bg-black w-full max-w-xl p-5 flex flex-col gap-4 border border-zinc-700 rounded-2xl">
+  <div id="routineModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
+    <div class="bg-black w-full max-w-xl p-5 flex flex-col gap-4 border border-[#27272a] rounded-xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold m-0 text-white">Бытовые дела по дням недели</h3>
-        <button type="button" onclick="closeRoutineModal()" class="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer bg-black">✕</button>
+        <h3 class="text-lg font-bold m-0 text-white">Настройка бытовых дел по дням</h3>
+        <button type="button" onclick="closeRoutineModal()" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer">✕</button>
       </div>
 
       <div id="weekdayTabs" class="grid grid-cols-7 gap-1.5"></div>
 
-      <div class="flex flex-wrap sm:flex-nowrap gap-2">
+      <div class="flex gap-2">
         <input
           id="newRoutineTaskInput"
           type="text"
-          placeholder="Название дела..."
-          class="flex-1 bg-black border border-zinc-800 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 outline-none"
+          placeholder="Название бытового дела для выбранного дня..."
+          class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
           onkeydown="if(event.key==='Enter') addRoutineTemplateTask()"
         />
-        <select
-          id="newRoutineTaskCountSelect"
-          class="bg-black border border-zinc-800 rounded-xl px-3 py-2 text-sm font-extrabold text-emerald-400 cursor-pointer outline-none"
-          title="Сколько квадратиков за день"
-        >
-          <option value="1">1×</option>
-          <option value="2">2×</option>
-          <option value="3">3×</option>
-          <option value="4">4×</option>
-        </select>
-        <button
-          type="button"
-          onclick="addRoutineTemplateTask()"
-          class="px-4 py-2 rounded-xl border border-emerald-500/60 text-emerald-400 hover:text-emerald-300 text-sm font-bold cursor-pointer bg-black"
-        >
+        <button type="button" onclick="addRoutineTemplateTask()" class="px-4 py-2 text-emerald-400 hover:text-emerald-300 text-sm font-semibold cursor-pointer">
           Добавить
         </button>
       </div>
 
-      <div id="routineTemplateList" class="flex flex-col gap-1.5 max-h-64 overflow-y-auto text-sm"></div>
+      <div id="routineTemplateList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto text-sm"></div>
     </div>
   </div>
 
-  <!-- Тост-уведомление -->
-  <div id="toastBox" class="hidden fixed bottom-4 right-4 bg-zinc-950 text-white text-xs font-bold px-3.5 py-2 z-50 border border-zinc-700 rounded-xl"></div>
+  <div id="shortcutModal" class="hidden fixed inset-0 bg-black/90 z-50 items-center justify-center p-4">
+    <div class="bg-black w-full max-w-sm p-5 flex flex-col gap-3 border border-[#27272a] rounded-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold m-0 text-white">Ярлык «Записи X»</h3>
+        <button type="button" onclick="closeShortcutModal()" class="text-gray-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-gray-300 leading-relaxed m-0">
+        Добавь приложение на главный экран, чтобы открывать его в один клик без адресной строки:
+      </p>
+      <ul class="text-xs text-gray-400 pl-4 m-0 flex flex-col gap-1.5">
+        <li><strong class="text-white">Android (Chrome):</strong> меню <strong class="text-white">⋮</strong> справа сверху → <strong class="text-emerald-400">«Добавить на гл. экран»</strong> или <strong class="text-emerald-400">«Установить»</strong>.</li>
+        <li><strong class="text-white">iPhone (Safari):</strong> кнопка <strong class="text-white">«Поделиться»</strong> снизу → <strong class="text-emerald-400">«На экран „Домой“»</strong>.</li>
+        <li><strong class="text-white">ПК (Chrome / Edge):</strong> значок установки в правой части адресной строки.</li>
+      </ul>
+      <button type="button" onclick="closeShortcutModal()" class="w-full py-2 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold cursor-pointer">
+        Понятно
+      </button>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="hidden fixed bottom-4 right-4 bg-black text-white text-xs font-semibold px-3.5 py-2 z-50 border border-[#27272a] rounded-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'zapisi_x_clean_v1';
-    const LEGACY_KEYS = ['zapisi_x_app_v4', 'zapisi_x_app_v3'];
+    const STORAGE_KEY = 'zapisi_x_app_v4';
+    const LEGACY_STORAGE_KEYS = ['zapisi_x_app_v3'];
+    let deferredInstallPrompt = null;
+    let showUpToSelectedDaySpecial = false;
+    let editingEventId = null;
 
-    const ICONS = [
-      { id: 'brilliant',   label: 'Блестящее',     type: 'text',  symbol: '!!', points: 5,  bgHex: '#2563eb', textHex: '#060c18' },
-      { id: 'great',       label: 'Отличное',      type: 'text',  symbol: '!',  points: 4,  bgHex: '#38bdf8', textHex: '#06141d' },
-      { id: 'best',        label: 'Лучшее',        type: 'text',  symbol: '★',  points: 3,  bgHex: '#22c55e', textHex: '#05150a' },
-      { id: 'good_book',   label: 'Приятное',      type: 'thumb', symbol: '',   points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
-      { id: 'dubious_pos', label: 'Неоднозначное', type: 'text',  symbol: '!?', points: 2,  bgHex: '#f59e0b', textHex: '#181002' },
-      { id: 'ok',          label: 'Верное',        type: 'check', symbol: '',   points: 1,  bgHex: '#10b981', textHex: '#041711' },
-      { id: 'book',        label: 'Банальное',     type: 'pause', symbol: '',   points: 0,  bgHex: '#71717a', textHex: '#101012' },
-      { id: 'forced',      label: 'Вынужденное',   type: 'arrow', symbol: '➔',  points: 0,  bgHex: '#86efac', textHex: '#06190e' },
-      { id: 'dubious',     label: 'Сомнительно',   type: 'text',  symbol: '?!', points: -2, bgHex: '#facc15', textHex: '#181302' },
-      { id: 'mistake',     label: 'Упущенный шанс',type: 'cross', symbol: '✕',  points: -2, bgHex: '#f87171', textHex: '#1d0707' },
-      { id: 'miss',        label: 'Слабое',        type: 'text',  symbol: '?',  points: -3, bgHex: '#eab308', textHex: '#171202' },
-      { id: 'blunder',     label: 'Ошибка',        type: 'text',  symbol: '??', points: -5, bgHex: '#dc2626', textHex: '#200505' }
+    function triggerHaptic(pattern = 18) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    let isMuted = false;
+    let isFizzPlaying = false;
+    let lastReportPercent = 0;
+    let waveTimers = [];
+    let fizzPulseTimer = null;
+
+    let audioCtx = null;
+    let masterGain = null;
+    let compressorNode = null;
+    let activeSoundNodes = [];
+    let pipeStopTimer = null;
+    let fizzNodes = null;
+    let fizzAudioEl = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        audioCtx = new AudioCtx();
+
+        compressorNode = audioCtx.createDynamicsCompressor();
+        compressorNode.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressorNode.knee.setValueAtTime(12, audioCtx.currentTime);
+        compressorNode.ratio.setValueAtTime(5, audioCtx.currentTime);
+        compressorNode.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        compressorNode.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.2, audioCtx.currentTime);
+
+        compressorNode.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (masterGain) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.2, audioCtx.currentTime);
+      }
+      return { ctx: audioCtx, out: compressorNode };
+    }
+
+    function stopPreviousBadgeSound() {
+      if (pipeStopTimer) {
+        clearTimeout(pipeStopTimer);
+        pipeStopTimer = null;
+      }
+      activeSoundNodes.forEach(({ osc, gain }) => {
+        try {
+          if (audioCtx && gain) {
+            gain.gain.cancelScheduledValues(audioCtx.currentTime);
+            gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.015);
+          }
+          if (osc) {
+            osc.stop(audioCtx ? audioCtx.currentTime + 0.05 : 0);
+          }
+        } catch (e) {}
+      });
+      activeSoundNodes = [];
+    }
+
+    function playTone(ctx, out, { type = 'triangle', freq = 440, endFreq = null, delay = 0, duration = 0.2, vol = 0.3, attack = 0.01 }) {
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+      osc.connect(gain);
+      gain.connect(out);
+      osc.start(t);
+      osc.stop(t + duration + 0.02);
+
+      activeSoundNodes.push({ osc, gain });
+    }
+
+    function playMetalPipeCapped(ctx, out) {
+      const maxDur = 2.5;
+      const now = ctx.currentTime;
+      const pipeGroupGain = ctx.createGain();
+      pipeGroupGain.gain.setValueAtTime(1.15, now);
+      pipeGroupGain.gain.setValueAtTime(1.15, now + 2.05);
+      pipeGroupGain.gain.exponentialRampToValueAtTime(0.0001, now + maxDur);
+      pipeGroupGain.connect(out);
+
+      const partials = [
+        { freq: 146.83, end: 141.0, type: 'triangle', dur: 2.45, vol: 0.42 },
+        { freq: 392.00, end: 378.0, type: 'square',   dur: 2.35, vol: 0.18 },
+        { freq: 659.25, end: 642.0, type: 'triangle', dur: 2.20, vol: 0.28 },
+        { freq: 1046.5, end: 1025., type: 'sine',     dur: 2.00, vol: 0.24 },
+        { freq: 1567.98, end: 1540, type: 'square',   dur: 1.50, vol: 0.12 },
+        { freq: 2217.46, end: 2180, type: 'sine',     dur: 1.15, vol: 0.14 }
+      ];
+
+      partials.forEach((p, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + idx * 0.005;
+
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(p.freq, t);
+        osc.frequency.exponentialRampToValueAtTime(p.end, t + p.dur);
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(p.vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + p.dur);
+
+        osc.connect(g);
+        g.connect(pipeGroupGain);
+        osc.start(t);
+        osc.stop(t + p.dur + 0.02);
+
+        activeSoundNodes.push({ osc, gain: pipeGroupGain });
+      });
+
+      pipeStopTimer = setTimeout(() => {
+        try {
+          pipeGroupGain.disconnect();
+        } catch (e) {}
+      }, maxDur * 1000);
+    }
+
+    function playBadgeSound(iconId) {
+      if (isMuted) return;
+      try {
+        const engine = initAudio();
+        if (!engine) return;
+        const { ctx, out } = engine;
+
+        stopPreviousBadgeSound();
+
+        switch (iconId) {
+          case 'brilliant':
+            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.34, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.05, duration: 0.34, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 783.99, delay: 0.10, duration: 0.36, vol: 0.40 });
+            playTone(ctx, out, { type: 'sine',     freq: 1046.5, delay: 0.15, duration: 0.44, vol: 0.44 });
+            playTone(ctx, out, { type: 'sine',     freq: 1567.98, delay: 0.21, duration: 0.42, vol: 0.26 });
+            break;
+          case 'great':
+            playTone(ctx, out, { type: 'triangle', freq: 587.33, endFreq: 640, delay: 0.00, duration: 0.16, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 880.00, delay: 0.07, duration: 0.34, vol: 0.44 });
+            playTone(ctx, out, { type: 'sine',     freq: 1318.5, delay: 0.08, duration: 0.30, vol: 0.24 });
+            break;
+          case 'best':
+            playTone(ctx, out, { type: 'sine',     freq: 493.88, delay: 0.00, duration: 0.24, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.06, duration: 0.28, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine',     freq: 987.77, delay: 0.12, duration: 0.38, vol: 0.42 });
+            break;
+          case 'good_book':
+            playTone(ctx, out, { type: 'sine',     freq: 360, endFreq: 720, delay: 0.00, duration: 0.13, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 760, endFreq: 960, delay: 0.08, duration: 0.22, vol: 0.38 });
+            break;
+          case 'dubious_pos':
+            playTone(ctx, out, { type: 'triangle', freq: 440, endFreq: 680, delay: 0.00, duration: 0.14, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine',     freq: 640, endFreq: 500, delay: 0.11, duration: 0.20, vol: 0.36 });
+            break;
+          case 'ok':
+            playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.18, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.07, duration: 0.30, vol: 0.44 });
+            break;
+          case 'book':
+            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 250, delay: 0.00, duration: 0.08, vol: 0.40, attack: 0.004 });
+            playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 250, delay: 0.085, duration: 0.08, vol: 0.34, attack: 0.004 });
+            break;
+          case 'forced':
+            playTone(ctx, out, { type: 'sine',     freq: 220, endFreq: 760, delay: 0.00, duration: 0.14, vol: 0.38 });
+            playTone(ctx, out, { type: 'triangle', freq: 560, endFreq: 480, delay: 0.10, duration: 0.13, vol: 0.34 });
+            break;
+          case 'dubious':
+            playTone(ctx, out, { type: 'triangle', freq: 466.16, endFreq: 392.00, delay: 0.00, duration: 0.16, vol: 0.38 });
+            playTone(ctx, out, { type: 'sawtooth', freq: 369.99, endFreq: 280.00, delay: 0.11, duration: 0.24, vol: 0.26 });
+            break;
+          case 'mistake':
+            playTone(ctx, out, { type: 'sawtooth', freq: 220, endFreq: 150, delay: 0.00, duration: 0.16, vol: 0.36, attack: 0.005 });
+            playTone(ctx, out, { type: 'sawtooth', freq: 185, endFreq: 125, delay: 0.10, duration: 0.24, vol: 0.38, attack: 0.005 });
+            break;
+          case 'miss':
+            playTone(ctx, out, { type: 'triangle', freq: 392.00, delay: 0.00, duration: 0.18, vol: 0.40 });
+            playTone(ctx, out, { type: 'triangle', freq: 311.13, endFreq: 246.94, delay: 0.11, duration: 0.30, vol: 0.40 });
+            break;
+          case 'blunder':
+            playMetalPipeCapped(ctx, out);
+            break;
+          case 'delta':
+            playTone(ctx, out, { type: 'sine', freq: 659.25,  delay: 0.00, duration: 0.40, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine', freq: 987.77,  delay: 0.05, duration: 0.42, vol: 0.36 });
+            playTone(ctx, out, { type: 'sine', freq: 1318.51, delay: 0.10, duration: 0.48, vol: 0.38 });
+            playTone(ctx, out, { type: 'sine', freq: 1975.53, delay: 0.16, duration: 0.44, vol: 0.22 });
+            break;
+        }
+      } catch (e) {}
+    }
+
+    function getFizzVolumeForPercent(percent = lastReportPercent, boostDelta = 0) {
+      const ratio = Math.max(0, Math.min(1, Number(percent) / 100));
+      const base = 0.07 + ratio * 0.42;
+      return Math.max(0.02, Math.min(0.68, base + boostDelta));
+    }
+
+    function applyFizzVolumeForPercent(percent = lastReportPercent, boostDelta = 0) {
+      const ratio = Math.max(0, Math.min(1, Number(percent) / 100));
+      const synthVol = getFizzVolumeForPercent(percent, boostDelta);
+      const audioFileVol = isMuted ? 0 : Math.max(0.04, Math.min(0.88, 0.12 + ratio * 0.65 + boostDelta * 0.7));
+
+      if (fizzAudioEl) {
+        fizzAudioEl.volume = isMuted ? 0 : audioFileVol;
+      }
+      if (fizzNodes && fizzNodes.fizzGain && audioCtx) {
+        fizzNodes.fizzGain.gain.setTargetAtTime(isMuted ? 0.0001 : synthVol, audioCtx.currentTime, 0.06);
+      }
+    }
+
+    function pulseFizzForPoints(points) {
+      if (!isFizzPlaying) return;
+      if (fizzPulseTimer) clearTimeout(fizzPulseTimer);
+      const delta = points > 0 ? 0.16 : points < 0 ? -0.14 : 0.03;
+      applyFizzVolumeForPercent(lastReportPercent, delta);
+      fizzPulseTimer = setTimeout(() => {
+        applyFizzVolumeForPercent(lastReportPercent, 0);
+      }, 360);
+    }
+
+    function startSodaFizzLoop() {
+      if (isFizzPlaying) return;
+
+      try {
+        if (!fizzAudioEl) {
+          fizzAudioEl = new Audio('./fizz.weba');
+          fizzAudioEl.preload = 'auto';
+        }
+        fizzAudioEl.volume = isMuted ? 0 : 0.45;
+        fizzAudioEl.currentTime = 0;
+        const p = fizzAudioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            fizzAudioEl._loopTimer = setInterval(() => {
+              if (!isFizzPlaying || !fizzAudioEl) return;
+              if (fizzAudioEl.currentTime >= 2.35) {
+                fizzAudioEl.currentTime = 0.05;
+              }
+            }, 80);
+          }).catch(() => {
+            fizzAudioEl = null;
+          });
+        }
+      } catch (e) {
+        fizzAudioEl = null;
+      }
+
+      const engine = initAudio();
+      if (!engine || fizzNodes) return;
+      const { ctx, out } = engine;
+
+      const sampleRate = ctx.sampleRate;
+      const length = Math.floor(sampleRate * 2.2);
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.006;
+      }
+
+      for (let b = 0; b < 42; b++) {
+        const startIdx = Math.floor(Math.random() * (length - sampleRate * 0.12));
+        const durSamples = Math.floor(sampleRate * (0.025 + Math.random() * 0.045));
+        const baseFreq = 320 + Math.random() * 780;
+        const amp = 0.05 + Math.random() * 0.08;
+
+        for (let j = 0; j < durSamples && (startIdx + j) < length; j++) {
+          const progress = j / durSamples;
+          const freq = baseFreq * (1 + progress * 1.15);
+          const env = Math.sin(progress * Math.PI);
+          const phase = (2 * Math.PI * freq * j) / sampleRate;
+          data[startIdx + j] += Math.sin(phase) * env * amp;
+        }
+      }
+
+      const noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.setValueAtTime(1450, ctx.currentTime);
+      lowpass.Q.setValueAtTime(1.8, ctx.currentTime);
+
+      const fizzGain = ctx.createGain();
+      const targetFizzVol = getFizzVolumeForPercent(lastReportPercent, 0);
+      fizzGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      fizzGain.gain.linearRampToValueAtTime(isMuted ? 0.0001 : targetFizzVol, ctx.currentTime + 0.25);
+
+      noiseSource.connect(lowpass);
+      lowpass.connect(fizzGain);
+      fizzGain.connect(out);
+      noiseSource.start();
+
+      fizzNodes = { noiseSource, fizzGain };
+      isFizzPlaying = true;
+      updateFizzButtonUI();
+    }
+
+    function stopSodaFizzLoop() {
+      if (fizzAudioEl) {
+        try {
+          if (fizzAudioEl._loopTimer) clearInterval(fizzAudioEl._loopTimer);
+          fizzAudioEl.pause();
+          fizzAudioEl.currentTime = 0;
+        } catch (e) {}
+      }
+
+      if (fizzNodes) {
+        try {
+          if (audioCtx) {
+            fizzNodes.fizzGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.06);
+          }
+          const nodesToStop = fizzNodes;
+          setTimeout(() => {
+            try {
+              nodesToStop.noiseSource.stop();
+              nodesToStop.noiseSource.disconnect();
+            } catch (e) {}
+          }, 150);
+        } catch (e) {}
+        fizzNodes = null;
+      }
+
+      isFizzPlaying = false;
+      updateFizzButtonUI();
+    }
+
+    function updateFizzButtonUI() {
+      const btn = document.getElementById('fizzToggleBtn');
+      if (!btn) return;
+      if (isFizzPlaying) {
+        btn.textContent = '🫧 Выключить шипение';
+        btn.className = 'px-2.5 py-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer';
+      } else {
+        btn.textContent = '🫧 Включить шипение';
+        btn.className = 'px-2.5 py-1 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer';
+      }
+    }
+
+    window.toggleSodaFizz = function() {
+      if (isFizzPlaying) stopSodaFizzLoop();
+      else startSodaFizzLoop();
+    };
+
+    function playGlassClinkSound() {
+      if (isMuted) return;
+      try {
+        if (!window._glassAudioEl) {
+          window._glassAudioEl = new Audio('./glass.weba');
+          window._glassAudioEl.preload = 'auto';
+        }
+        window._glassAudioEl.volume = 0.85;
+        window._glassAudioEl.currentTime = 0;
+        const p = window._glassAudioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+
+      try {
+        const engine = initAudio();
+        if (!engine) return;
+        const { ctx, out } = engine;
+        const now = ctx.currentTime;
+
+        [0, 0.055].forEach((offset, sIdx) => {
+          const scale = sIdx === 0 ? 1 : 0.45;
+          [
+            { f: 2093.0, dur: 0.36, vol: 0.24 * scale },
+            { f: 3135.96, dur: 0.28, vol: 0.19 * scale },
+            { f: 4698.63, dur: 0.18, vol: 0.14 * scale },
+            { f: 6271.93, dur: 0.11, vol: 0.08 * scale }
+          ].forEach(item => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(item.f, t);
+            osc.frequency.exponentialRampToValueAtTime(item.f * 0.994, t + item.dur);
+
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(item.vol, t + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + item.dur);
+
+            osc.connect(gain);
+            gain.connect(out);
+            osc.start(t);
+            osc.stop(t + item.dur + 0.02);
+          });
+        });
+      } catch (e) {}
+    }
+
+    function spawnParticles(containerEl, colorHex, count = 8) {
+      if (!containerEl) return;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'spark-dot';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+        const dist = 24 + Math.random() * 16;
+        dot.style.backgroundColor = colorHex;
+        dot.style.left = '15px';
+        dot.style.top = '15px';
+        dot.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--ty', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+        containerEl.appendChild(dot);
+        setTimeout(() => dot.remove(), 580);
+      }
+    }
+
+    const ALL_ANIM_CLASSES = [
+      'anim-brilliant', 'anim-great', 'anim-best', 'anim-good_book',
+      'anim-dubious_pos', 'anim-ok', 'anim-book', 'anim-forced',
+      'anim-dubious', 'anim-mistake', 'anim-miss', 'anim-blunder', 'anim-delta'
     ];
 
-    const DELTA_META = {
+    window.triggerBadgeFeedback = function(el, iconId, colorHex = '#ffffff') {
+      playBadgeSound(iconId);
+      triggerHaptic(iconId === 'blunder' ? [35, 30, 50] : 18);
+      if (el) {
+        el.style.setProperty('--ring-color', `${colorHex}cc`);
+        el.classList.remove(...ALL_ANIM_CLASSES);
+        void el.offsetWidth;
+        el.classList.add(`anim-${iconId}`);
+        if (['brilliant', 'great', 'best', 'delta', 'blunder'].includes(iconId)) {
+          spawnParticles(el, colorHex, 7);
+        }
+      }
+    };
+
+    window.toggleSoundMute = function() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('muteIcon');
+      const label = document.getElementById('muteLabel');
+      const btn = document.getElementById('muteToggleBtn');
+
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.2, audioCtx.currentTime);
+      }
+      applyFizzVolumeForPercent(lastReportPercent, 0);
+
+      if (isMuted) {
+        icon.textContent = '🔇';
+        label.textContent = 'Без звука';
+        btn.className = 'py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-gray-400 cursor-pointer flex items-center justify-center gap-1';
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = 'Звук вкл';
+        btn.className = 'py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1';
+      }
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.handleInstallShortcut = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        const modal = document.getElementById('shortcutModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    window.closeShortcutModal = function() {
+      const modal = document.getElementById('shortcutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function createEmptyWeekdayTemplates() {
+      return { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    }
+
+    function normalizeTitleKey(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function collapseRoutineList(rawList, dateKey = 'rt') {
+      if (!Array.isArray(rawList)) return [];
+      const result = [];
+      const indexByKey = new Map();
+
+      rawList.forEach((item, idx) => {
+        if (!item) return;
+        const isObj = typeof item === 'object';
+        const title = String(isObj ? (item.title || '') : item).trim();
+        if (!title) return;
+
+        const norm = normalizeTitleKey(title);
+        const itemCount = isObj ? Math.max(1, Math.min(8, Number(item.count) || (Array.isArray(item.checks) ? item.checks.length : 1))) : 1;
+        let itemChecks = [];
+        if (isObj && Array.isArray(item.checks)) {
+          itemChecks = item.checks.slice(0, itemCount).map(Boolean);
+          while (itemChecks.length < itemCount) itemChecks.push(false);
+        } else {
+          const singleDone = isObj ? Boolean(item.done) : false;
+          itemChecks = Array.from({ length: itemCount }, (_, i) => (i === 0 ? singleDone : false));
+        }
+
+        if (indexByKey.has(norm)) {
+          const existingIdx = indexByKey.get(norm);
+          const existing = result[existingIdx];
+          existing.count = Math.min(8, existing.count + itemCount);
+          existing.checks = existing.checks.concat(itemChecks).slice(0, existing.count);
+        } else {
+          const entry = {
+            id: (isObj && item.id) ? item.id : `rt_${dateKey}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            count: itemCount,
+            checks: itemChecks
+          };
+          indexByKey.set(norm, result.length);
+          result.push(entry);
+        }
+      });
+
+      return result;
+    }
+
+    function normalizeRoutineTemplates(rawTpl) {
+      const base = createEmptyWeekdayTemplates();
+      if (!rawTpl || typeof rawTpl !== 'object') return base;
+      for (let d = 0; d <= 6; d++) {
+        const arr = Array.isArray(rawTpl[d]) ? rawTpl[d] : (Array.isArray(rawTpl[String(d)]) ? rawTpl[String(d)] : []);
+        base[d] = collapseRoutineList(arr, `tpl_${d}`);
+      }
+      if (Array.isArray(rawTpl.weekday) && rawTpl.weekday.length > 0) {
+        [1, 2, 3, 4, 5].forEach(d => {
+          if (base[d].length === 0) base[d] = collapseRoutineList(rawTpl.weekday, `tpl_wd_${d}`);
+        });
+      }
+      if (Array.isArray(rawTpl.weekend) && rawTpl.weekend.length > 0) {
+        [0, 6].forEach(d => {
+          if (base[d].length === 0) base[d] = collapseRoutineList(rawTpl.weekend, `tpl_we_${d}`);
+        });
+      }
+      return base;
+    }
+
+    function normalizeSpecialTasks(rawTasks, fallbackDateKey = '') {
+      if (!Array.isArray(rawTasks)) return [];
+      return rawTasks
+        .filter(t => t && typeof t === 'object')
+        .map((t, idx) => {
+          const targetDate = t.targetDate || t.scheduledDate || t.completedDate || fallbackDateKey || null;
+          return {
+            id: t.id || `sp_${Date.now()}_${idx}`,
+            title: String(t.title || ''),
+            targetDate,
+            completedDate: t.completedDate || null
+          };
+        });
+    }
+
+    const INITIAL_EMBEDDED_DATA = {
+      updatedAt: 1797404884767,
+      routineTemplates: {
+        0: ['Сделать зарядку', 'Почистить зубы', 'Поиграть', 'Почитать', 'Покупаться', 'Выпить протеин', 'Посмотреть что нибудь', 'Сделать зарядку', 'Почистить зубы'],
+        1: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Сделать уроки', 'Слепая печать', 'Выпить протеин', 'Поиграть', 'Сделать зарядку', 'Почистить зубы'],
+        2: ['Порисовать', 'Почистить зубы', 'Сделать зарядку', 'Треня', 'Сделать уроки', 'Слепая печать', 'Выпить протеин', 'Посмотреть что нибудь', 'Сделать зарядку', 'Почистить зубы'],
+        3: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Сделать уроки', 'Слепая печать', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы'],
+        4: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Сделать уроки', 'Треня', 'Слепая печать', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы'],
+        5: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Поиграть', 'Почитать', 'Слепая печать', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы'],
+        6: ['Сделать зарядку', 'Почистить зубы', 'Зарядить все предметы', 'Сделать уроки', 'Поубираться', 'Треня', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы']
+      },
+      days: {
+        '2026-12-16': {
+          customName: '',
+          routineTasks: [],
+          events: []
+        }
+      },
+      specialTasks: [],
+      reportHiddenIds: []
+    };
+
+    const ICONS = [
+      { id: 'brilliant',   label: 'Блестящее действие',    type: 'text',  symbol: '!!', points: 5,  bgHex: '#2563eb', textHex: '#060c18' },
+      { id: 'great',       label: 'Отличное действие',     type: 'text',  symbol: '!',  points: 4,  bgHex: '#38bdf8', textHex: '#06141d' },
+      { id: 'best',        label: 'Лучшее действие',       type: 'text',  symbol: '★',  points: 3,  bgHex: '#22c55e', textHex: '#05150a' },
+      { id: 'good_book',   label: 'Приятное действие',     type: 'thumb', symbol: '',   points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
+      { id: 'dubious_pos', label: 'Неоднозначное действие', type: 'text', symbol: '!?', points: 2,  bgHex: '#f59e0b', textHex: '#181002' },
+      { id: 'ok',          label: 'Верное действие',       type: 'check', symbol: '',   points: 1,  bgHex: '#10b981', textHex: '#041711' },
+      { id: 'book',        label: 'Банальное действие',    type: 'pause', symbol: '',   points: 0,  bgHex: '#71717a', textHex: '#101012' },
+      { id: 'forced',      label: 'Вынужденный ход',       type: 'arrow', symbol: '➔',  points: 0,  bgHex: '#86efac', textHex: '#06190e' },
+      { id: 'dubious',     label: 'Сомнительно',           type: 'text',  symbol: '?!', points: -2, bgHex: '#facc15', textHex: '#181302' },
+      { id: 'mistake',     label: 'Упущенный шанс',        type: 'cross', symbol: '✕',  points: -2, bgHex: '#f87171', textHex: '#1d0707' },
+      { id: 'miss',        label: 'Слабое действие',       type: 'text',  symbol: '?',  points: -3, bgHex: '#eab308', textHex: '#171202' },
+      { id: 'blunder',     label: 'Большая ошибка',        type: 'text',  symbol: '??', points: -5, bgHex: '#dc2626', textHex: '#200505' }
+    ];
+
+    const DELTA_BADGE_META = {
       id: 'delta',
       label: 'Особая задача',
       points: 3,
@@ -461,431 +1185,270 @@
     ];
     const WEEKDAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
     const WEEKDAYS_SHORT_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-    const WEEKDAYS_ORDER = [1, 2, 3, 4, 5, 6, 0];
+    const WEEKDAYS_CHART_ORDER = [
+      { dayIndex: 1, label: 'ПОН' },
+      { dayIndex: 2, label: 'ВТОР' },
+      { dayIndex: 3, label: 'СР' },
+      { dayIndex: 4, label: 'ЧЕТВ' },
+      { dayIndex: 5, label: 'ПЯТ' },
+      { dayIndex: 6, label: 'СУББ' },
+      { dayIndex: 0, label: 'ВОСКР' }
+    ];
 
-    let isMuted = false;
-    let isFizzOn = false;
-    let lastReportPercent = 0;
-    let audioCtx = null;
-    let masterGain = null;
-    let fizzSource = null;
-    let fizzGain = null;
-    let waveTimers = [];
-
-    function ensureAudio() {
-      if (isMuted) return null;
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        audioCtx = new Ctx();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-        masterGain.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return { ctx: audioCtx, out: masterGain };
-    }
-
-    function tone(ctx, out, { type = 'triangle', freq = 440, endFreq = null, delay = 0, duration = 0.2, vol = 0.28 }) {
-      const t = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      if (endFreq !== null) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
-      }
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-      osc.connect(g);
-      g.connect(out);
-      osc.start(t);
-      osc.stop(t + duration + 0.02);
-    }
-
-    function playBadgeSound(iconId) {
-      const eng = ensureAudio();
-      if (!eng) return;
-      const { ctx, out } = eng;
-
-      if (iconId === 'brilliant') {
-        tone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.0, duration: 0.28, vol: 0.3 });
-        tone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.05, duration: 0.28, vol: 0.3 });
-        tone(ctx, out, { type: 'triangle', freq: 783.99, delay: 0.1, duration: 0.3, vol: 0.32 });
-        tone(ctx, out, { type: 'sine',     freq: 1046.5, delay: 0.15, duration: 0.36, vol: 0.35 });
-      } else if (iconId === 'great' || iconId === 'best' || iconId === 'delta') {
-        tone(ctx, out, { type: 'sine',     freq: 587.33, delay: 0.0, duration: 0.22, vol: 0.3 });
-        tone(ctx, out, { type: 'triangle', freq: 880.0,  delay: 0.07, duration: 0.3, vol: 0.32 });
-      } else if (iconId === 'good_book' || iconId === 'dubious_pos' || iconId === 'ok') {
-        tone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.0, duration: 0.16, vol: 0.3 });
-        tone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.06, duration: 0.24, vol: 0.3 });
-      } else if (iconId === 'book' || iconId === 'forced') {
-        tone(ctx, out, { type: 'sine', freq: 340, endFreq: 260, delay: 0.0, duration: 0.09, vol: 0.28 });
-      } else if (iconId === 'blunder') {
-        tone(ctx, out, { type: 'sawtooth', freq: 165, endFreq: 110, delay: 0.0, duration: 0.45, vol: 0.28 });
-        tone(ctx, out, { type: 'triangle', freq: 392, endFreq: 340, delay: 0.01, duration: 0.5, vol: 0.24 });
-      } else {
-        tone(ctx, out, { type: 'sawtooth', freq: 240, endFreq: 150, delay: 0.0, duration: 0.22, vol: 0.24 });
-      }
-    }
-
-    function playGlassSound() {
-      const eng = ensureAudio();
-      if (!eng) return;
-      const { ctx, out } = eng;
-      tone(ctx, out, { type: 'sine', freq: 2093, delay: 0.0, duration: 0.25, vol: 0.18 });
-      tone(ctx, out, { type: 'sine', freq: 3136, delay: 0.04, duration: 0.2, vol: 0.14 });
-    }
-
-    function startFizz() {
-      if (isFizzOn || isMuted) return;
-      const eng = ensureAudio();
-      if (!eng) return;
-      const { ctx, out } = eng;
-
-      const len = ctx.sampleRate * 2;
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        ch[i] = (Math.random() * 2 - 1) * 0.03;
-      }
-
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1200, ctx.currentTime);
-
-      const g = ctx.createGain();
-      const vol = 0.06 + (lastReportPercent / 100) * 0.28;
-      g.gain.setValueAtTime(vol, ctx.currentTime);
-
-      src.connect(filter);
-      filter.connect(g);
-      g.connect(out);
-      src.start();
-
-      fizzSource = src;
-      fizzGain = g;
-      isFizzOn = true;
-      updateFizzBtn();
-    }
-
-    function stopFizz() {
-      if (fizzSource) {
-        try { fizzSource.stop(); fizzSource.disconnect(); } catch (e) {}
-        fizzSource = null;
-      }
-      fizzGain = null;
-      isFizzOn = false;
-      updateFizzBtn();
-    }
-
-    function updateFizzBtn() {
-      const btn = document.getElementById('fizzToggleBtn');
-      if (!btn) return;
-      btn.textContent = isFizzOn ? '🫧 Выкл. шипение' : '🫧 Шипение';
-      btn.className = isFizzOn
-        ? 'px-3 py-1.5 rounded-lg border border-emerald-500 text-xs font-bold text-emerald-400 cursor-pointer bg-black'
-        : 'px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-zinc-300 cursor-pointer bg-black';
-    }
-
-    function toggleFizz() {
-      if (isFizzOn) stopFizz();
-      else startFizz();
-    }
-
-    function toggleMute() {
-      isMuted = !isMuted;
-      if (isMuted) stopFizz();
-      if (masterGain && audioCtx) {
-        masterGain.gain.setValueAtTime(isMuted ? 0 : 1.0, audioCtx.currentTime);
-      }
-      const icon = document.getElementById('soundIcon');
-      const label = document.getElementById('soundLabel');
-      const btn = document.getElementById('soundToggleBtn');
-      if (isMuted) {
-        icon.textContent = '🔇';
-        label.textContent = 'Тишина';
-        btn.className = 'py-1.5 px-2 rounded-lg border border-zinc-800 text-xs font-bold text-zinc-400 cursor-pointer flex items-center justify-center gap-1 bg-black';
-      } else {
-        icon.textContent = '🔊';
-        label.textContent = 'Звук вкл';
-        btn.className = 'py-1.5 px-2 rounded-lg border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1 bg-black';
-      }
-    }
-
-    function emptyTemplates() {
-      return { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
-    }
-
-    function normalizeTemplateList(raw) {
-      if (!Array.isArray(raw)) return [];
-      const map = new Map();
-      const out = [];
-      raw.forEach(item => {
-        let title = '';
-        let count = 1;
-        if (typeof item === 'string') {
-          title = item.trim();
-        } else if (item && typeof item === 'object') {
-          title = String(item.title || '').trim();
-          count = Math.max(1, Math.min(4, Number(item.count) || 1));
-        }
-        if (!title) return;
-        const key = title.toLowerCase();
-        if (map.has(key)) {
-          const ex = map.get(key);
-          ex.count = Math.min(4, ex.count + count);
-        } else {
-          const obj = { title, count };
-          map.set(key, obj);
-          out.push(obj);
-        }
+    function sanitizeDays(rawDays) {
+      const cleaned = {};
+      if (!rawDays || typeof rawDays !== 'object') return cleaned;
+      Object.keys(rawDays).forEach(k => {
+        const d = rawDays[k] || {};
+        const events = Array.isArray(d.events)
+          ? d.events.filter(ev => ev && ev.iconId !== 'surprise')
+          : [];
+        const routineTasks = collapseRoutineList(d.routineTasks || [], k);
+        cleaned[k] = {
+          customName: d.customName || '',
+          routineTasks,
+          events
+        };
       });
-      return out;
+      return cleaned;
     }
 
-    function normalizeTemplates(rawTpl) {
-      const base = emptyTemplates();
-      if (!rawTpl || typeof rawTpl !== 'object') return base;
-      for (let d = 0; d <= 6; d++) {
-        base[d] = normalizeTemplateList(rawTpl[d] ?? rawTpl[String(d)] ?? []);
-      }
-      return base;
-    }
-
-    function normalizeDayRoutine(rawTasks, dateKey) {
-      if (!Array.isArray(rawTasks)) return [];
-      const map = new Map();
-      const out = [];
-      rawTasks.forEach((t, i) => {
-        if (!t || typeof t !== 'object') return;
-        const title = String(t.title || '').trim();
-        if (!title) return;
-        let checks = Array.isArray(t.checks) && t.checks.length > 0
-          ? t.checks.map(Boolean)
-          : Array.from({ length: Math.max(1, Math.min(4, Number(t.count) || 1)) }, () => Boolean(t.done));
-        const key = title.toLowerCase();
-        if (map.has(key)) {
-          const ex = map.get(key);
-          ex.checks = ex.checks.concat(checks).slice(0, 4);
-        } else {
-          const obj = { id: t.id || `rt_${dateKey}_${i}`, title, checks };
-          map.set(key, obj);
-          out.push(obj);
-        }
-      });
-      return out;
-    }
-
-    function defaultState() {
-      return {
-        routineTemplates: {
-          1: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }, { title: 'Уроки', count: 1 }],
-          2: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }, { title: 'Уроки', count: 1 }],
-          3: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }, { title: 'Уроки', count: 1 }],
-          4: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }, { title: 'Уроки', count: 1 }],
-          5: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }],
-          6: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }],
-          0: [{ title: 'Почистить зубы', count: 2 }, { title: 'Сделать зарядку', count: 2 }]
-        },
-        days: {},
-        specialTasks: []
-      };
-    }
-
-    function loadState() {
-      const keys = [STORAGE_KEY, ...LEGACY_KEYS];
-      for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            const days = {};
-            if (parsed.days && typeof parsed.days === 'object') {
-              Object.keys(parsed.days).forEach(dk => {
-                const d = parsed.days[dk] || {};
-                days[dk] = {
-                  customName: String(d.customName || ''),
-                  routineTasks: normalizeDayRoutine(d.routineTasks, dk),
-                  events: Array.isArray(d.events) ? d.events.filter(e => e && e.desc) : []
-                };
-              });
+    function loadLocalState() {
+      try {
+        const keysToCheck = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
+        for (const key of keysToCheck) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.days) {
+              return {
+                updatedAt: Number(parsed.updatedAt) || 0,
+                routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
+                days: sanitizeDays(parsed.days),
+                specialTasks: normalizeSpecialTasks(parsed.specialTasks),
+                reportHiddenIds: Array.isArray(parsed.reportHiddenIds) ? parsed.reportHiddenIds : []
+              };
             }
-            return {
-              routineTemplates: normalizeTemplates(parsed.routineTemplates),
-              days,
-              specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : []
-            };
           }
-        } catch (e) {}
-      }
-      return defaultState();
+        }
+      } catch (e) {}
+      const def = JSON.parse(JSON.stringify(INITIAL_EMBEDDED_DATA));
+      def.routineTemplates = normalizeRoutineTemplates(def.routineTemplates);
+      return def;
     }
 
-    let state = loadState();
+    let state = loadLocalState();
     let currentDate = new Date();
     let viewYear = currentDate.getFullYear();
     let viewMonth = currentDate.getMonth();
     let selectedIconId = 'ok';
     let activeTplDayIndex = 1;
-    let editingEventId = null;
-    let editingEventIconId = 'ok';
-    let showSpecialOverview = false;
     let lastAddedEventId = null;
 
     function saveState() {
+      state.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const el = document.getElementById('saveStateLabel');
-        if (el) {
-          el.textContent = 'Сохранено';
-          el.className = 'text-[11px] font-semibold text-emerald-400 shrink-0';
-        }
       } catch (e) {
-        showToast('Ошибка сохранения');
+        console.error('Ошибка записи в localStorage:', e);
       }
     }
 
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
     }
 
-    function toDateKey(dt) {
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const d = String(dt.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    function toDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    function parseDateKey(key) {
-      const [y, m, d] = String(key).split('-').map(Number);
-      return new Date(y || 2026, (m || 1) - 1, d || 1);
+    function shiftDateKey(dateKey, deltaDays) {
+      const dt = parseDateKey(dateKey);
+      dt.setDate(dt.getDate() + deltaDays);
+      return toDateKey(dt);
     }
 
-    function ensureDay(dateKey, dateObj) {
+    function formatShortDateKey(dateKey) {
+      if (!dateKey) return '';
+      const dt = parseDateKey(dateKey);
+      return `${dt.getDate()} ${MONTHS_SHORT_RU[dt.getMonth()]}`;
+    }
+
+    function parseDateKey(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function buildRoutineTasksFromTemplate(wd, dateKey) {
+      const tpl = state.routineTemplates[wd] || [];
+      return tpl.map((item, i) => {
+        const cnt = Math.max(1, Math.min(8, Number(item.count) || 1));
+        return {
+          id: `rt_${dateKey}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+          title: item.title,
+          count: cnt,
+          checks: Array.from({ length: cnt }, () => false)
+        };
+      });
+    }
+
+    function ensureDayData(dateKey, dateObj) {
       if (!state.days[dateKey]) {
         const dt = dateObj || parseDateKey(dateKey);
-        const tpl = normalizeTemplateList(state.routineTemplates[dt.getDay()] || []);
+        const wd = dt.getDay();
         state.days[dateKey] = {
           customName: '',
-          routineTasks: tpl.map((item, idx) => ({
-            id: `rt_${dateKey}_${idx}`,
-            title: item.title,
-            checks: Array.from({ length: item.count }, () => false)
-          })),
+          routineTasks: buildRoutineTasksFromTemplate(wd, dateKey),
           events: []
         };
       } else {
-        state.days[dateKey].routineTasks = normalizeDayRoutine(state.days[dateKey].routineTasks, dateKey);
+        state.days[dateKey].routineTasks = collapseRoutineList(state.days[dateKey].routineTasks || [], dateKey);
+        if (!Array.isArray(state.days[dateKey].events)) {
+          state.days[dateKey].events = [];
+        }
       }
       return state.days[dateKey];
     }
 
-    function getIconMeta(iconId) {
-      if (iconId === 'delta') return DELTA_META;
-      return ICONS.find(i => i.id === iconId) || ICONS[5];
+    function countRoutineChecks(routineTasks) {
+      let done = 0;
+      let total = 0;
+      (routineTasks || []).forEach(t => {
+        const cnt = Math.max(1, Number(t.count) || (Array.isArray(t.checks) ? t.checks.length : 1));
+        total += cnt;
+        if (Array.isArray(t.checks)) {
+          for (let i = 0; i < cnt; i++) {
+            if (t.checks[i]) done++;
+          }
+        }
+      });
+      return { done, total };
     }
 
-    function fmtPts(pts) {
+    function getIconMeta(iconId) {
+      if (iconId === 'delta') return DELTA_BADGE_META;
+      return ICONS.find(item => item.id === iconId) || ICONS[5];
+    }
+
+    function formatPointsShort(pts) {
       return `${pts > 0 ? '+' + pts : pts} б.`;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderBadgeSymbol(meta, sizePx) {
-      const iconPx = sizePx <= 30 ? 14 : 18;
-      if (meta.type === 'thumb') {
-        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66a4.8 4.8 0 0 0-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/></svg>`;
-      }
-      if (meta.type === 'check') {
-        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-      }
-      if (meta.type === 'pause') {
-        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>`;
-      }
-      if (meta.type === 'arrow') {
-        return `<svg width="${iconPx + 1}" height="${iconPx + 1}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`;
-      }
-      if (meta.type === 'cross') {
-        return `<svg width="${iconPx + 1}" height="${iconPx + 1}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`;
-      }
-      return `<span style="font-size:${sizePx <= 30 ? 14 : 17}px; font-weight:900; line-height:1;">${escapeHtml(meta.symbol)}</span>`;
-    }
-
-    function renderRoundBadge(iconId, sizePx = 36, extraId = '', extraClass = '', clickable = true) {
-      if (iconId === 'delta') {
-        return `
-          <span
-            ${extraId ? `id="${extraId}"` : ''}
-            ${clickable ? `onclick="popBadge(this, 'delta')"` : ''}
-            class="${extraClass} rounded-full inline-flex items-center justify-center shrink-0 select-none ${clickable ? 'cursor-pointer' : ''}"
-            style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_META.bgHex}; color:${DELTA_META.textHex}; font-size:${sizePx <= 30 ? 15 : 18}px; font-weight:900; line-height:1;"
-          >δ</span>
-        `;
-      }
-      const meta = getIconMeta(iconId);
+    function renderRoundDelta(sizePx = 30, extraId = '', extraClass = '') {
+      const fontPx = sizePx <= 28 ? 16 : sizePx <= 32 ? 18 : 20;
+      const idAttr = extraId ? `id="${extraId}"` : '';
       return `
         <span
-          ${extraId ? `id="${extraId}"` : ''}
-          ${clickable ? `onclick="popBadge(this, '${meta.id}')"` : ''}
-          class="${extraClass} rounded-full inline-flex items-center justify-center shrink-0 select-none ${clickable ? 'cursor-pointer' : ''}"
-          style="width:${sizePx}px; height:${sizePx}px; background-color:${meta.bgHex}; color:${meta.textHex};"
+          ${idAttr}
+          onclick="triggerBadgeFeedback(this, 'delta', '${DELTA_BADGE_META.bgHex}')"
+          class="${extraClass} relative rounded-full inline-flex items-center justify-center shrink-0 select-none cursor-pointer"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex}; --ring-color:${DELTA_BADGE_META.bgHex}cc; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
+          title="${DELTA_BADGE_META.label} (+3 б.)"
+        >δ</span>
+      `;
+    }
+
+    function renderBadgeSymbol(meta, isSmall) {
+      const iconPx = isSmall ? 15 : 19;
+      if (meta.type === 'thumb') {
+        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66a4.8 4.8 0 0 0-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/></svg>`;
+      }
+      if (meta.type === 'check') {
+        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+      }
+      if (meta.type === 'pause') {
+        return `<svg width="${iconPx}" height="${iconPx}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>`;
+      }
+      if (meta.type === 'arrow') {
+        const arrowPx = isSmall ? 16 : 21;
+        return `<svg width="${arrowPx}" height="${arrowPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`;
+      }
+      if (meta.type === 'cross') {
+        const crossPx = isSmall ? 16 : 21;
+        return `<svg width="${crossPx}" height="${crossPx}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`;
+      }
+      const fontSize = isSmall ? '14px' : '17px';
+      return `<span style="font-size:${fontSize}; font-weight:900; line-height:1;">${escapeHtml(meta.symbol)}</span>`;
+    }
+
+    function renderRoundBadge(iconId, sizePx = 38, extraId = '', extraClass = '', clickable = true) {
+      if (iconId === 'delta') {
+        return renderRoundDelta(sizePx, extraId, extraClass);
+      }
+      const meta = getIconMeta(iconId);
+      const isSmall = sizePx <= 32;
+      const idAttr = extraId ? `id="${extraId}"` : '';
+      const clickAttr = clickable ? `onclick="triggerBadgeFeedback(this, '${escapeHtml(meta.id)}', '${meta.bgHex}')"` : '';
+      return `
+        <span
+          ${idAttr}
+          ${clickAttr}
+          class="${extraClass} relative rounded-full inline-flex items-center justify-center shrink-0 select-none ${clickable ? 'cursor-pointer' : ''}"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${meta.bgHex}; color:${meta.textHex}; --ring-color:${meta.bgHex}cc;"
+          title="${escapeHtml(meta.label)} (${formatPointsShort(meta.points)})"
         >
-          ${renderBadgeSymbol(meta, sizePx)}
+          ${renderBadgeSymbol(meta, isSmall)}
         </span>
       `;
     }
 
-    function popBadge(el, iconId) {
-      playBadgeSound(iconId);
-      if (!el) return;
-      el.classList.remove('anim-badge-pop');
-      void el.offsetWidth;
-      el.classList.add('anim-badge-pop');
-    }
-
     function calcDayPoints(dateKey) {
       const day = state.days[dateKey];
+      if (!day) return 0;
       let total = 0;
-      if (day && Array.isArray(day.events)) {
-        day.events.forEach(ev => {
-          total += getIconMeta(ev.iconId).points;
-        });
-      }
+      (day.events || []).forEach(ev => {
+        total += getIconMeta(ev.iconId).points;
+      });
       (state.specialTasks || []).forEach(st => {
-        if (st && st.completedDate === dateKey) total += 3;
+        if (st.completedDate === dateKey) total += 3;
       });
       return total;
     }
 
-    function goToToday() {
-      const now = new Date();
-      currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      viewYear = currentDate.getFullYear();
-      viewMonth = currentDate.getMonth();
-      renderAll();
-      showToast('Перешли на сегодня');
+    function getCalendarWeekBucketIndex(year, month, dayNum) {
+      const firstDayWd = new Date(year, month, 1).getDay();
+      const firstMondayOffset = firstDayWd === 0 ? 6 : firstDayWd - 1;
+      const weekIdx = Math.floor((firstMondayOffset + dayNum - 1) / 7);
+      return Math.min(4, weekIdx);
     }
 
-    function changeMonth(delta) {
+    window.switchTab = function(tab) {
+      const diaryView = document.getElementById('diaryView');
+      const reportView = document.getElementById('reportView');
+      const tabDiaryBtn = document.getElementById('tabDiaryBtn');
+      const tabReportBtn = document.getElementById('tabReportBtn');
+
+      if (tab === 'diary') {
+        waveTimers.forEach(t => clearTimeout(t));
+        stopSodaFizzLoop();
+        diaryView.classList.remove('hidden');
+        diaryView.classList.add('flex');
+        reportView.classList.add('hidden');
+        reportView.classList.remove('flex');
+        tabDiaryBtn.className = 'py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] cursor-pointer';
+        tabReportBtn.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white leading-tight cursor-pointer';
+      } else {
+        diaryView.classList.add('hidden');
+        diaryView.classList.remove('flex');
+        reportView.classList.remove('hidden');
+        reportView.classList.add('flex');
+        tabReportBtn.className = 'py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] leading-tight cursor-pointer';
+        tabDiaryBtn.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white cursor-pointer';
+        renderReport();
+        setTimeout(() => triggerReportEntryWave(), 140);
+      }
+    };
+
+    window.changeMonth = function(delta) {
       viewMonth += delta;
       if (viewMonth < 0) {
         viewMonth = 11;
@@ -895,39 +1458,14 @@
         viewYear++;
       }
       currentDate = new Date(viewYear, viewMonth, 1);
+      editingEventId = null;
       renderAll();
-    }
+    };
 
     function selectDay(y, m, d) {
       currentDate = new Date(y, m, d);
+      editingEventId = null;
       renderAll();
-    }
-
-    function switchTab(tab) {
-      const diaryEl = document.getElementById('diaryView');
-      const reportEl = document.getElementById('reportView');
-      const bDiary = document.getElementById('tabDiaryBtn');
-      const bReport = document.getElementById('tabReportBtn');
-
-      if (tab === 'diary') {
-        waveTimers.forEach(t => clearTimeout(t));
-        stopFizz();
-        diaryEl.classList.remove('hidden');
-        diaryEl.classList.add('flex');
-        reportEl.classList.add('hidden');
-        reportEl.classList.remove('flex');
-        bDiary.className = 'py-2 px-2 rounded-lg text-sm font-extrabold text-white border border-zinc-600 bg-zinc-900 cursor-pointer';
-        bReport.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white leading-tight cursor-pointer bg-black';
-      } else {
-        diaryEl.classList.add('hidden');
-        diaryEl.classList.remove('flex');
-        reportEl.classList.remove('hidden');
-        reportEl.classList.add('flex');
-        bReport.className = 'py-2 px-2 rounded-lg text-sm font-extrabold text-white border border-zinc-600 bg-zinc-900 leading-tight cursor-pointer';
-        bDiary.className = 'py-2 px-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white cursor-pointer bg-black';
-        renderReport();
-        setTimeout(() => triggerReportWave(), 120);
-      }
     }
 
     function renderDaysSidebar() {
@@ -935,257 +1473,248 @@
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       const container = document.getElementById('daysList');
       container.innerHTML = '';
+
       const selKey = toDateKey(currentDate);
-      const todayKey = toDateKey(new Date());
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dt = new Date(viewYear, viewMonth, d);
         const key = toDateKey(dt);
-        const isSel = key === selKey;
-        const isToday = key === todayKey;
+        const isSelected = key === selKey;
         const evCount = (state.days[key] && state.days[key].events) ? state.days[key].events.length : 0;
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.onclick = () => selectDay(viewYear, viewMonth, d);
-        btn.className = `shrink-0 md:w-full text-left px-3 py-2 rounded-xl border text-sm flex items-center justify-between gap-2 cursor-pointer ${
-          isSel
-            ? 'border-zinc-400 bg-zinc-900 text-white font-extrabold'
-            : 'border-zinc-900 bg-black text-zinc-400 hover:text-white hover:border-zinc-700'
+        btn.className = `sidebar-day-btn shrink-0 md:w-full text-left px-3 py-2 text-sm flex items-center justify-between gap-2 cursor-pointer ${
+          isSelected
+            ? 'active text-white font-extrabold'
+            : 'text-gray-400 hover:text-white'
         }`;
         btn.innerHTML = `
-          <span>${d} ${MONTHS_SHORT_RU[viewMonth]}${isToday ? ' <span class="text-[10px] text-emerald-400">•</span>' : ''}</span>
-          ${evCount > 0 ? `<span class="text-xs font-bold text-zinc-400">${evCount}</span>` : ''}
+          <span>${d} ${MONTHS_SHORT_RU[viewMonth]}</span>
+          ${evCount > 0 ? `<span class="text-xs font-semibold text-gray-500">${evCount}</span>` : ''}
         `;
         container.appendChild(btn);
       }
     }
 
     function renderDiary() {
-      document.getElementById('specialSectionBadge').innerHTML = renderRoundBadge('delta', 30, '', '', true);
+      document.getElementById('specialSectionBadge').innerHTML = renderRoundDelta(32);
 
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
+      const dayData = ensureDayData(key, currentDate);
       const todayKey = toDateKey(new Date());
       const wd = currentDate.getDay();
 
-      const baseTitle = `${currentDate.getDate()} ${MONTHS_GEN_RU[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+      const baseDateStr = `${currentDate.getDate()} ${MONTHS_GEN_RU[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
       document.getElementById('selectedDateTitle').textContent = dayData.customName
-        ? `${baseTitle} — ${dayData.customName}`
-        : baseTitle;
+        ? `${baseDateStr} - ${dayData.customName}`
+        : baseDateStr;
+
       document.getElementById('selectedWeekday').textContent = WEEKDAYS_RU[wd];
       document.getElementById('customDayNameInput').value = dayData.customName || '';
 
-      const statusBadge = document.getElementById('dayStatusBadge');
-      statusBadge.textContent = key === todayKey ? 'Сегодня' : (key < todayKey ? 'Прошедший день' : 'Будущий день');
+      const badge = document.getElementById('dayStatusBadge');
+      if (key === todayKey) {
+        badge.textContent = 'Сегодня';
+      } else if (key < todayKey) {
+        badge.textContent = 'Прошедший день';
+      } else {
+        badge.textContent = 'Будущий день';
+      }
 
       const pts = calcDayPoints(key);
       const scoreBadge = document.getElementById('dayScoreBadge');
       scoreBadge.textContent = `${pts > 0 ? '+' + pts : pts} баллов`;
-      scoreBadge.className = `text-sm font-extrabold px-3 py-1 rounded-lg border border-zinc-800 ${
-        pts > 0 ? 'text-emerald-400' : pts < 0 ? 'text-red-400' : 'text-zinc-200'
+      scoreBadge.className = `text-sm font-bold px-3 py-1 ${
+        pts > 0
+          ? 'text-emerald-400'
+          : pts < 0
+          ? 'text-red-400'
+          : 'text-gray-300'
       }`;
 
-      document.getElementById('dayTypeBadge').textContent = WEEKDAYS_RU[wd];
+      const dayTypeBadge = document.getElementById('dayTypeBadge');
+      dayTypeBadge.textContent = WEEKDAYS_RU[wd];
+      dayTypeBadge.className = 'px-2 py-1 text-emerald-400 text-xs font-semibold';
 
-      let totalSquares = 0;
-      let checkedSquares = 0;
-      dayData.routineTasks.forEach(t => {
-        const arr = Array.isArray(t.checks) ? t.checks : [Boolean(t.done)];
-        totalSquares += arr.length;
-        checkedSquares += arr.filter(Boolean).length;
-      });
+      const prog = countRoutineChecks(dayData.routineTasks);
       const progBadge = document.getElementById('routineProgressBadge');
-      progBadge.textContent = `${checkedSquares} / ${totalSquares}`;
-      progBadge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-lg border border-zinc-800 ${
-        totalSquares > 0 && checkedSquares === totalSquares ? 'text-emerald-400' : 'text-zinc-300'
-      }`;
+      progBadge.textContent = `${prog.done} / ${prog.total}`;
 
-      const rtBox = document.getElementById('routineTasksContainer');
-      rtBox.innerHTML = '';
-      if (dayData.routineTasks.length === 0) {
-        rtBox.innerHTML = `<div class="text-sm text-zinc-500 py-1">На ${WEEKDAYS_RU[wd].toLowerCase()} дел пока нет. Нажмите «Изменить список» или «Настройка бытовых дел».</div>`;
+      const rtContainer = document.getElementById('routineTasksContainer');
+      if (!dayData.routineTasks || dayData.routineTasks.length === 0) {
+        rtContainer.innerHTML = `<div class="text-sm text-gray-500">На ${WEEKDAYS_RU[wd].toLowerCase()} бытовых дел нет. Нажмите «Изменить список» выше, чтобы добавить дела.</div>`;
       } else {
+        rtContainer.innerHTML = '';
         dayData.routineTasks.forEach((task, idx) => {
-          const checks = Array.isArray(task.checks) ? task.checks : [Boolean(task.done)];
-          const allDone = checks.length > 0 && checks.every(Boolean);
+          const cnt = Math.max(1, Number(task.count) || 1);
+          const checks = Array.isArray(task.checks) ? task.checks : Array.from({ length: cnt }, () => false);
+          const allChecked = checks.slice(0, cnt).every(Boolean);
 
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 py-1.5 px-2 rounded-xl border border-zinc-900 bg-black';
-
-          const boxesHtml = checks.map((val, cIdx) => `
+          const boxesHtml = Array.from({ length: cnt }, (_, cIdx) => `
             <input
               type="checkbox"
-              ${val ? 'checked' : ''}
-              onchange="toggleRoutineSquare(${idx}, ${cIdx})"
+              ${checks[cIdx] ? 'checked' : ''}
+              onchange="toggleRoutineCheck(${idx}, ${cIdx})"
               class="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0"
-              title="Квадрат ${cIdx + 1} из ${checks.length}"
+              title="Отметка ${cIdx + 1} из ${cnt}"
             />
           `).join('');
 
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 py-1';
           row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="flex items-center gap-1.5 shrink-0">${boxesHtml}</div>
-              <span onclick="toggleRoutineSquare(${idx}, -1)" class="text-sm cursor-pointer ${allDone ? 'line-through text-zinc-500' : 'text-white'} break-words">
-                ${escapeHtml(task.title)}
-              </span>
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-1 shrink-0">${boxesHtml}</div>
+              <span class="text-sm ${allChecked ? 'line-through text-gray-500' : 'text-white'} break-words">${escapeHtml(task.title)}</span>
+              ${cnt > 1 ? `<span class="text-[11px] font-bold text-emerald-400 shrink-0">${cnt}×</span>` : ''}
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="moveRoutineInDay(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold rounded ${idx === 0 ? 'text-zinc-700' : 'text-zinc-400 hover:text-white cursor-pointer'}" title="Вверх">↑</button>
-              <button type="button" onclick="moveRoutineInDay(${idx}, 1)" ${idx === dayData.routineTasks.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold rounded ${idx === dayData.routineTasks.length - 1 ? 'text-zinc-700' : 'text-zinc-400 hover:text-white cursor-pointer'}" title="Вниз">↓</button>
-              <button type="button" onclick="deleteRoutineInDay(${idx})" class="px-1.5 py-0.5 text-xs font-semibold text-zinc-500 hover:text-red-400 cursor-pointer">✕</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="moveRoutineTaskInDay(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === 0 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}" title="Вверх">↑</button>
+              <button type="button" onclick="moveRoutineTaskInDay(${idx}, 1)" ${idx === dayData.routineTasks.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === dayData.routineTasks.length - 1 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}" title="Вниз">↓</button>
+              <button type="button" onclick="deleteRoutineTaskInDay(${idx})" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer ml-1">
+                Удалить
+              </button>
             </div>
           `;
-          rtBox.appendChild(row);
+          rtContainer.appendChild(row);
         });
       }
 
-      const evBox = document.getElementById('eventsListContainer');
-      evBox.innerHTML = '';
-      if (dayData.events.length === 0) {
-        evBox.innerHTML = `<div class="text-sm text-zinc-500 py-1">Событий за этот день пока нет.</div>`;
+      const evContainer = document.getElementById('eventsListContainer');
+      if (!dayData.events || dayData.events.length === 0) {
+        evContainer.innerHTML = `<div class="text-sm text-gray-500">Событий за этот день пока нет.</div>`;
       } else {
+        evContainer.innerHTML = '';
         dayData.events.forEach(ev => {
           const meta = getIconMeta(ev.iconId);
           const isJustAdded = ev.id === lastAddedEventId;
-          const isEditing = ev.id === editingEventId;
+          const isEditing = editingEventId === ev.id;
+          const item = document.createElement('div');
+          item.className = `${isJustAdded ? 'animate-row-in' : ''} flex flex-col gap-2 py-1.5`;
 
           if (isEditing) {
-            const editRow = document.createElement('div');
-            editRow.className = 'p-3 rounded-xl border border-amber-500/50 bg-zinc-950 flex flex-col gap-2.5';
-            const pickerMini = ICONS.map(ic => `
-              <button
-                type="button"
-                onclick="pickEditIcon('${ic.id}')"
-                class="flex items-center gap-1.5 px-2 py-1 rounded-lg border cursor-pointer ${
-                  ic.id === editingEventIconId ? 'border-amber-400 bg-zinc-900 text-white font-bold' : 'border-zinc-800 text-zinc-400 hover:text-white'
-                }"
-              >
-                ${renderRoundBadge(ic.id, 24, '', '', false)}
-                <span class="text-xs">${fmtPts(ic.points)}</span>
-              </button>
-            `).join('');
-
-            editRow.innerHTML = `
-              <div class="flex flex-wrap gap-1.5">${pickerMini}</div>
-              <div class="flex flex-col sm:flex-row gap-2">
+            const iconOptions = ICONS.map(ic =>
+              `<option value="${ic.id}" ${ic.id === ev.iconId ? 'selected' : ''}>${escapeHtml(ic.label)} (${formatPointsShort(ic.points)})</option>`
+            ).join('');
+            item.innerHTML = `
+              <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                <select id="editEventIcon_${escapeHtml(ev.id)}" class="border border-[#3f3f46] rounded-lg px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+                  ${iconOptions}
+                </select>
                 <input
-                  id="editEventInput"
+                  id="editEventDesc_${escapeHtml(ev.id)}"
                   type="text"
                   value="${escapeHtml(ev.desc)}"
-                  class="flex-1 bg-black border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
-                  onkeydown="if(event.key==='Enter') saveEditEvent('${escapeHtml(ev.id)}'); if(event.key==='Escape') cancelEditEvent();"
+                  class="flex-1 border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white"
+                  onkeydown="if(event.key==='Enter') saveEditEvent('${escapeHtml(ev.id)}')"
                 />
-                <div class="flex gap-2">
-                  <button type="button" onclick="saveEditEvent('${escapeHtml(ev.id)}')" class="px-3.5 py-2 rounded-xl border border-emerald-500/60 text-xs font-bold text-emerald-400 cursor-pointer bg-black">Сохранить</button>
-                  <button type="button" onclick="cancelEditEvent()" class="px-3.5 py-2 rounded-xl border border-zinc-800 text-xs font-semibold text-zinc-400 cursor-pointer bg-black">Отмена</button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="saveEditEvent('${escapeHtml(ev.id)}')" class="px-3 py-2 text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">Сохранить</button>
+                  <button type="button" onclick="cancelEditEvent()" class="px-2.5 py-2 text-xs font-semibold text-gray-400 hover:text-white cursor-pointer">Отмена</button>
                 </div>
               </div>
             `;
-            evBox.appendChild(editRow);
-            return;
-          }
-
-          const row = document.createElement('div');
-          row.className = `${isJustAdded ? 'anim-row-in' : ''} flex items-center justify-between gap-3 py-2 px-2.5 rounded-xl border border-zinc-900 bg-black`;
-          row.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-              ${renderRoundBadge(ev.iconId, 34, '', isJustAdded ? 'anim-badge-pop' : '', true)}
-              <div class="flex flex-col min-w-0">
-                <span class="text-sm sm:text-base text-white break-words">${escapeHtml(ev.desc)}</span>
-                <span class="text-xs font-semibold text-zinc-400">${escapeHtml(meta.label)} · ${fmtPts(meta.points)}</span>
+          } else {
+            item.innerHTML = `
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${renderRoundBadge(ev.iconId, 36, '', isJustAdded ? `anim-${ev.iconId}` : '', true)}
+                  <div class="flex flex-col min-w-0">
+                    <span class="text-base text-white break-words">${escapeHtml(ev.desc)}</span>
+                    <span class="text-xs font-semibold text-gray-400">${escapeHtml(meta.label)} · ${formatPointsShort(meta.points)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <button type="button" onclick="startEditEvent('${escapeHtml(ev.id)}')" class="text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
+                    Изм.
+                  </button>
+                  <button type="button" onclick="deleteEvent('${escapeHtml(ev.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
+                    Удалить
+                  </button>
+                </div>
               </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="startEditEvent('${escapeHtml(ev.id)}')" class="px-2 py-1 rounded-lg border border-zinc-800 hover:border-amber-400 text-xs font-bold text-amber-400 cursor-pointer bg-black">Изм.</button>
-              <button type="button" onclick="deleteEvent('${escapeHtml(ev.id)}')" class="px-2 py-1 rounded-lg border border-zinc-900 hover:border-red-500 text-xs font-semibold text-zinc-500 hover:text-red-400 cursor-pointer bg-black">Удалить</button>
-            </div>
-          `;
-          evBox.appendChild(row);
+            `;
+          }
+          evContainer.appendChild(item);
         });
         lastAddedEventId = null;
       }
 
-      // Особые задачи (δ): показываем и переносим только те дела, которые были до выбранного дня или назначены на выбранный день
-      const spBox = document.getElementById('specialTasksContainer');
-      spBox.innerHTML = '';
-      const tomorrowKey = toDateKey(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1));
-
-      const pastAndCurrentOpenTasks = (state.specialTasks || [])
-        .filter(st => st && !st.completedDate && String(st.targetDate || '') <= key)
-        .sort((a, b) => String(a.targetDate || '').localeCompare(String(b.targetDate || '')));
-
-      const pastOnlyCount = pastAndCurrentOpenTasks.filter(st => String(st.targetDate || '') < key).length;
-      const toggleBtn = document.getElementById('specialViewToggleBtn');
-      if (toggleBtn) {
-        toggleBtn.textContent = showSpecialOverview
-          ? '← Только выбранный день'
-          : `До этого дня / Сегодня (${pastAndCurrentOpenTasks.length}${pastOnlyCount > 0 ? ` · ${pastOnlyCount} до этого` : ''})`;
+      const scopeBtn = document.getElementById('specialScopeToggleBtn');
+      if (scopeBtn) {
+        scopeBtn.textContent = showUpToSelectedDaySpecial ? '← Только выбранный день' : 'До сегодня и сегодня';
       }
 
-      if (showSpecialOverview) {
-        if (pastAndCurrentOpenTasks.length === 0) {
-          spBox.innerHTML = `<div class="text-sm text-zinc-500 py-1">Невыполненных задач за предыдущие дни и на этот день нет.</div>`;
-        } else {
-          pastAndCurrentOpenTasks.forEach(st => {
-            const tDate = st.targetDate || key;
-            const isPast = tDate < key;
-            const dt = parseDateKey(tDate);
-            const dateLbl = `${dt.getDate()} ${MONTHS_SHORT_RU[dt.getMonth()]}`;
-
-            const row = document.createElement('div');
-            row.className = 'flex flex-wrap items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl border border-zinc-900 bg-black';
-            row.innerHTML = `
-              <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white min-w-0">
-                <input type="checkbox" onchange="toggleSpecialTask('${escapeHtml(st.id)}', '${key}')" class="w-4 h-4 accent-purple-500 cursor-pointer shrink-0" />
-                <span class="break-words">${escapeHtml(st.title)}</span>
-                <span class="text-xs font-bold shrink-0 ${isPast ? 'text-amber-400' : 'text-purple-300'}">[${isPast ? dateLbl : 'Сегодня'}]</span>
-              </label>
-              <div class="flex items-center gap-2 shrink-0">
-                ${tDate !== key ? `<button type="button" onclick="moveSpecialTask('${escapeHtml(st.id)}', '${key}')" class="px-2 py-0.5 rounded border border-zinc-800 text-xs font-bold text-emerald-400 cursor-pointer bg-black">На сегодня</button>` : ''}
-                <button type="button" onclick="moveSpecialTask('${escapeHtml(st.id)}', '${tomorrowKey}')" class="px-2 py-0.5 rounded border border-zinc-800 text-xs font-bold text-sky-400 cursor-pointer bg-black">Завтра →</button>
-                <button type="button" onclick="deleteSpecialTask('${escapeHtml(st.id)}')" class="text-xs text-zinc-500 hover:text-red-400 cursor-pointer bg-black">✕</button>
-              </div>
-            `;
-            spBox.appendChild(row);
-          });
-        }
-        return;
-      }
-
-      const daySpecial = (state.specialTasks || []).filter(st => {
+      const visibleSpecial = (state.specialTasks || []).filter(st => {
         if (!st) return false;
-        const dKey = st.targetDate || st.completedDate;
-        return dKey === key;
+        const assignedDate = st.targetDate || st.scheduledDate || st.completedDate;
+        if (showUpToSelectedDaySpecial) {
+          if (st.completedDate && st.completedDate !== key) return false;
+          if (!assignedDate) return true;
+          return assignedDate <= key;
+        }
+        if (assignedDate) {
+          return assignedDate === key;
+        }
+        return !st.completedDate || st.completedDate === key;
       });
 
-      if (daySpecial.length === 0) {
-        spBox.innerHTML = `<div class="text-sm text-zinc-500 py-1">Особых задач (δ) на этот день нет.</div>`;
+      const spContainer = document.getElementById('specialTasksContainer');
+      if (visibleSpecial.length === 0) {
+        spContainer.innerHTML = `<div class="text-sm text-gray-500">Особых задач (δ) на этот день нет.</div>`;
       } else {
-        daySpecial.forEach(st => {
+        spContainer.innerHTML = '';
+        visibleSpecial.forEach(st => {
           const doneHere = st.completedDate === key;
-          const canMoveToCurrent = !doneHere && String(st.targetDate || '') < key;
+          const assignedDate = st.targetDate || st.scheduledDate || null;
+          const isOverdue = !doneHere && assignedDate && assignedDate < key;
+          const isCurrent = !doneHere && assignedDate && assignedDate === key;
+          const nextDayKey = shiftDateKey(key, 1);
+
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl border border-zinc-900 bg-black';
+          row.className = 'flex flex-wrap items-center justify-between gap-2 py-1';
           row.innerHTML = `
             <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white min-w-0">
               <input type="checkbox" ${doneHere ? 'checked' : ''} onchange="toggleSpecialTask('${escapeHtml(st.id)}', '${key}')" class="w-4 h-4 accent-purple-500 cursor-pointer shrink-0" />
-              <span class="${doneHere ? 'line-through text-zinc-500' : 'text-white'} break-words">${escapeHtml(st.title)}</span>
+              <span class="${doneHere ? 'line-through text-gray-500' : 'break-words'}">${escapeHtml(st.title)}</span>
+              ${isOverdue ? `<span class="text-[11px] font-bold text-amber-400 shrink-0">[${escapeHtml(formatShortDateKey(assignedDate))}]</span>` : ''}
+              ${isCurrent ? `<span class="text-[11px] font-bold text-purple-300 shrink-0">[День]</span>` : ''}
             </label>
             <div class="flex items-center gap-2 shrink-0">
-              ${canMoveToCurrent ? `<button type="button" onclick="moveSpecialTask('${escapeHtml(st.id)}', '${key}')" class="px-2 py-0.5 rounded border border-zinc-800 text-xs font-bold text-emerald-400 cursor-pointer bg-black">На сегодня</button>` : ''}
-              ${!doneHere && String(st.targetDate || '') <= key ? `<button type="button" onclick="moveSpecialTask('${escapeHtml(st.id)}', '${tomorrowKey}')" class="px-2 py-0.5 rounded border border-zinc-800 text-xs font-bold text-sky-400 cursor-pointer bg-black">Завтра →</button>` : ''}
-              <button type="button" onclick="deleteSpecialTask('${escapeHtml(st.id)}')" class="text-xs text-zinc-500 hover:text-red-400 cursor-pointer bg-black">✕</button>
+              ${!doneHere && assignedDate && assignedDate !== key ? `<button type="button" onclick="moveSpecialTaskToDate('${escapeHtml(st.id)}', '${key}')" class="px-2 py-0.5 rounded border border-[#3f3f46] text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">Сюда</button>` : ''}
+              ${!doneHere ? `<button type="button" onclick="moveSpecialTaskToDate('${escapeHtml(st.id)}', '${nextDayKey}')" class="px-2 py-0.5 rounded border border-[#3f3f46] text-[11px] font-bold text-sky-400 hover:text-sky-300 cursor-pointer">След. день →</button>` : ''}
+              <button type="button" onclick="deleteSpecialTask('${escapeHtml(st.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
+                Удалить
+              </button>
             </div>
           `;
-          spBox.appendChild(row);
+          spContainer.appendChild(row);
         });
       }
     }
 
+    window.toggleSpecialScopeMode = function() {
+      showUpToSelectedDaySpecial = !showUpToSelectedDaySpecial;
+      renderDiary();
+    };
+
+    window.moveSpecialTaskToDate = function(taskId, newDateKey) {
+      const task = (state.specialTasks || []).find(t => t.id === taskId);
+      if (!task) return;
+      task.targetDate = newDateKey;
+      if (task.completedDate && task.completedDate !== newDateKey) {
+        task.completedDate = null;
+      }
+      saveState();
+      renderDiary();
+      showToast(`Перенесено на ${formatShortDateKey(newDateKey)}`);
+    };
+
     function renderIconsPicker() {
-      const grid = document.getElementById('iconsPickerGrid');
-      grid.innerHTML = '';
+      const picker = document.getElementById('iconsPickerGrid');
+      picker.innerHTML = '';
       ICONS.forEach(ic => {
         const active = ic.id === selectedIconId;
         const btn = document.createElement('button');
@@ -1193,26 +1722,26 @@
         btn.onclick = () => {
           selectedIconId = ic.id;
           renderIconsPicker();
-          popBadge(document.getElementById(`picker_b_${ic.id}`), ic.id);
+          const badgeSpan = document.getElementById(`picker_badge_${ic.id}`);
+          triggerBadgeFeedback(badgeSpan, ic.id, ic.bgHex);
         };
-        btn.className = `px-2.5 py-2 rounded-xl border flex items-center gap-2.5 text-left cursor-pointer bg-black ${
-          active ? 'border-amber-400 bg-zinc-950' : 'border-zinc-900 hover:border-zinc-700'
-        }`;
+        btn.className = 'px-2.5 py-2 bg-black flex items-center gap-3 text-left cursor-pointer';
+
         btn.innerHTML = `
-          ${renderRoundBadge(ic.id, 34, `picker_b_${ic.id}`, '', false)}
-          <div class="flex flex-col min-w-0 leading-tight">
-            <span class="text-xs ${active ? 'font-extrabold text-white' : 'font-semibold text-zinc-300'} truncate">${escapeHtml(ic.label)}</span>
-            <span class="text-xs font-bold text-zinc-400">${fmtPts(ic.points)}</span>
+          ${renderRoundBadge(ic.id, 38, `picker_badge_${ic.id}`, '', false)}
+          <div class="flex flex-col min-w-0 leading-snug">
+            <span class="text-xs sm:text-[13px] ${active ? 'font-extrabold text-white' : 'font-semibold text-gray-200'} truncate">${escapeHtml(ic.label)}</span>
+            <span class="text-xs font-semibold text-gray-400">${formatPointsShort(ic.points)}</span>
           </div>
         `;
-        grid.appendChild(btn);
+        picker.appendChild(btn);
       });
     }
 
-    function toggleEventForm() {
+    window.toggleEventForm = function() {
       const form = document.getElementById('addEventForm');
-      const open = form.classList.contains('hidden');
-      if (open) {
+      const isHidden = form.classList.contains('hidden');
+      if (isHidden) {
         form.classList.remove('hidden');
         form.classList.add('flex');
         renderIconsPicker();
@@ -1221,524 +1750,772 @@
         form.classList.add('hidden');
         form.classList.remove('flex');
       }
-    }
+    };
 
-    function addEvent() {
-      const inp = document.getElementById('eventDescInput');
-      const desc = inp.value.trim();
+    window.addEvent = function() {
+      const input = document.getElementById('eventDescInput');
+      const desc = input.value.trim();
       if (!desc) return;
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
-      const id = 'ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-      dayData.events.push({ id, iconId: selectedIconId, desc });
-      lastAddedEventId = id;
-      inp.value = '';
+      const dayData = ensureDayData(key, currentDate);
+      const newId = 'ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      dayData.events.push({
+        id: newId,
+        iconId: selectedIconId,
+        desc
+      });
+      lastAddedEventId = newId;
+      input.value = '';
       playBadgeSound(selectedIconId);
+      triggerHaptic(selectedIconId === 'blunder' ? [35, 30, 50] : 20);
       saveState();
       renderAll();
       showToast('Событие добавлено');
-    }
+    };
 
-    function deleteEvent(evId) {
-      const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
-      dayData.events = dayData.events.filter(e => e.id !== evId);
-      if (editingEventId === evId) editingEventId = null;
-      saveState();
-      renderAll();
-    }
+    window.startEditEvent = function(evId) {
+      editingEventId = evId;
+      renderDiary();
+    };
 
-    function startEditEvent(evId) {
+    window.cancelEditEvent = function() {
+      editingEventId = null;
+      renderDiary();
+    };
+
+    window.saveEditEvent = function(evId) {
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
-      const ev = dayData.events.find(e => e.id === evId);
+      const dayData = ensureDayData(key, currentDate);
+      const ev = (dayData.events || []).find(item => item.id === evId);
       if (!ev) return;
-      editingEventId = ev.id;
-      editingEventIconId = ev.iconId;
-      renderDiary();
-      setTimeout(() => {
-        const inp = document.getElementById('editEventInput');
-        if (inp) inp.focus();
-      }, 20);
-    }
 
-    function pickEditIcon(iconId) {
-      editingEventIconId = iconId;
-      playBadgeSound(iconId);
-      const val = document.getElementById('editEventInput')?.value;
-      renderDiary();
-      const inp = document.getElementById('editEventInput');
-      if (inp && typeof val === 'string') inp.value = val;
-    }
+      const descEl = document.getElementById(`editEventDesc_${evId}`);
+      const iconEl = document.getElementById(`editEventIcon_${evId}`);
+      const nextDesc = descEl ? descEl.value.trim() : ev.desc;
+      if (!nextDesc) return;
 
-    function saveEditEvent(evId) {
-      const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
-      const ev = dayData.events.find(e => e.id === evId);
-      const inp = document.getElementById('editEventInput');
-      if (ev && inp && inp.value.trim()) {
-        ev.desc = inp.value.trim();
-        ev.iconId = editingEventIconId;
-        playBadgeSound(ev.iconId);
+      ev.desc = nextDesc;
+      if (iconEl && iconEl.value) {
+        ev.iconId = iconEl.value;
       }
       editingEventId = null;
+      playBadgeSound(ev.iconId);
       saveState();
       renderAll();
       showToast('Событие обновлено');
-    }
+    };
 
-    function cancelEditEvent() {
-      editingEventId = null;
-      renderDiary();
-    }
-
-    function saveCustomDayName() {
+    window.deleteEvent = function(evId) {
+      if (editingEventId === evId) editingEventId = null;
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      dayData.events = dayData.events.filter(e => e.id !== evId);
+      saveState();
+      renderAll();
+    };
+
+    window.saveCustomDayName = function() {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
       dayData.customName = document.getElementById('customDayNameInput').value.trim();
       saveState();
       renderDiary();
       showToast('Название дня сохранено');
-    }
+    };
 
-    function toggleRoutineSquare(taskIdx, sqIdx) {
+    window.toggleRoutineCheck = function(taskIdx, checkIdx) {
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
+      const dayData = ensureDayData(key, currentDate);
       const task = dayData.routineTasks[taskIdx];
       if (!task) return;
-      if (!Array.isArray(task.checks)) task.checks = [Boolean(task.done)];
-
-      let checkedNow = false;
-      if (sqIdx === -1) {
-        const firstEmpty = task.checks.findIndex(v => !v);
-        if (firstEmpty !== -1) {
-          task.checks[firstEmpty] = true;
-          checkedNow = true;
-        } else {
-          task.checks = task.checks.map(() => false);
-        }
-      } else if (sqIdx >= 0 && sqIdx < task.checks.length) {
-        task.checks[sqIdx] = !task.checks[sqIdx];
-        checkedNow = task.checks[sqIdx];
+      const cnt = Math.max(1, Number(task.count) || 1);
+      if (!Array.isArray(task.checks)) task.checks = Array.from({ length: cnt }, () => false);
+      task.checks[checkIdx] = !task.checks[checkIdx];
+      if (task.checks[checkIdx]) {
+        playBadgeSound('ok');
+        triggerHaptic(14);
       }
-
-      if (checkedNow) playBadgeSound('ok');
       saveState();
       renderDiary();
-    }
+    };
 
-    function moveRoutineInDay(idx, dir) {
+    window.moveRoutineTaskInDay = function(idx, delta) {
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
-      const target = idx + dir;
-      if (target < 0 || target >= dayData.routineTasks.length) return;
-      const arr = dayData.routineTasks;
-      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      const dayData = ensureDayData(key, currentDate);
+      const list = dayData.routineTasks || [];
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
       saveState();
       renderDiary();
-    }
+    };
 
-    function deleteRoutineInDay(idx) {
+    window.deleteRoutineTaskInDay = function(idx) {
       const key = toDateKey(currentDate);
-      const dayData = ensureDay(key, currentDate);
-      if (!dayData.routineTasks[idx]) return;
+      const dayData = ensureDayData(key, currentDate);
+      const removed = dayData.routineTasks[idx];
+      if (!removed) return;
+
+      const titleKey = normalizeTitleKey(removed.title);
       dayData.routineTasks.splice(idx, 1);
+
+      const wd = currentDate.getDay();
+      const tpl = state.routineTemplates[wd] || [];
+      state.routineTemplates[wd] = tpl.filter(t => normalizeTitleKey(t.title) !== titleKey);
+
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > key) {
+          const otherDate = parseDateKey(otherKey);
+          if (otherDate.getDay() === wd && Array.isArray(state.days[otherKey].routineTasks)) {
+            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => normalizeTitleKey(t.title) !== titleKey);
+          }
+        }
+      });
+
       saveState();
       renderDiary();
-    }
+      showToast('Дело удалено (прошлые дни сохранены)');
+    };
 
-    function addSpecialTask() {
-      const inp = document.getElementById('specialTaskInput');
-      const title = inp.value.trim();
+    window.addSpecialTask = function() {
+      const input = document.getElementById('specialTaskInput');
+      const title = input.value.trim();
       if (!title) return;
-      const key = toDateKey(currentDate);
+
+      const selectedKey = toDateKey(currentDate);
+      const todayKey = toDateKey(new Date());
+      const isFutureDay = selectedKey > todayKey;
+
       state.specialTasks.push({
         id: 'sp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         title,
-        targetDate: key,
+        targetDate: selectedKey,
         completedDate: null
       });
-      inp.value = '';
+      input.value = '';
       saveState();
       renderDiary();
-      showToast('Задача добавлена');
-    }
+      if (isFutureDay) {
+        showToast(`Задача поставлена на ${currentDate.getDate()} ${MONTHS_GEN_RU[currentDate.getMonth()]}`);
+      } else {
+        showToast('Особая задача добавлена');
+      }
+    };
 
-    function toggleSpecialTask(id, dateKey) {
+    window.toggleSpecialTask = function(id, dateKey) {
       const task = state.specialTasks.find(t => t.id === id);
       if (!task) return;
       task.completedDate = task.completedDate === dateKey ? null : dateKey;
-      if (task.completedDate === dateKey) playBadgeSound('delta');
+      if (task.completedDate === dateKey) {
+        playBadgeSound('delta');
+        triggerHaptic([18, 22, 24]);
+      }
       saveState();
       renderAll();
-    }
+    };
 
-    function moveSpecialTask(id, nextDateKey) {
-      const task = state.specialTasks.find(t => t.id === id);
-      if (!task) return;
-      task.targetDate = nextDateKey;
-      task.completedDate = null;
-      const dt = parseDateKey(nextDateKey);
-      saveState();
-      renderAll();
-      showToast(`Перенесено на ${dt.getDate()} ${MONTHS_GEN_RU[dt.getMonth()]}`);
-    }
-
-    function deleteSpecialTask(id) {
+    window.deleteSpecialTask = function(id) {
       state.specialTasks = state.specialTasks.filter(t => t.id !== id);
       saveState();
       renderAll();
-    }
+    };
 
-    function toggleSpecialOverview() {
-      showSpecialOverview = !showSpecialOverview;
-      renderDiary();
-    }
+    window.hideInReportOnly = function(itemKey) {
+      if (!Array.isArray(state.reportHiddenIds)) {
+        state.reportHiddenIds = [];
+      }
+      if (!state.reportHiddenIds.includes(itemKey)) {
+        state.reportHiddenIds.push(itemKey);
+        saveState();
+        renderReport();
+        showToast('Убрано только из отчёта за месяц');
+      }
+    };
 
-    function openRoutineModal() {
+    window.restoreHiddenReportItems = function() {
+      state.reportHiddenIds = [];
+      saveState();
+      renderReport();
+      showToast('Все записи возвращены в отчёт');
+    };
+
+    window.recalcStats = function() {
+      saveState();
+      renderAll();
+      showToast('Статистика пересчитана');
+    };
+
+    window.openRoutineModal = function() {
       const modal = document.getElementById('routineModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       renderWeekdayTabs();
-      renderRoutineModalList();
-    }
+      renderRoutineModal();
+    };
 
-    function openRoutineModalForCurrentDay() {
+    window.openRoutineModalForCurrentDay = function() {
       activeTplDayIndex = currentDate.getDay();
       openRoutineModal();
-    }
+    };
 
-    function closeRoutineModal() {
+    window.closeRoutineModal = function() {
       const modal = document.getElementById('routineModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
+    };
 
-    function selectTplDay(wd) {
-      activeTplDayIndex = wd;
+    window.selectTplDay = function(dayIndex) {
+      activeTplDayIndex = dayIndex;
       renderWeekdayTabs();
-      renderRoutineModalList();
-    }
+      renderRoutineModal();
+    };
 
     function renderWeekdayTabs() {
-      const box = document.getElementById('weekdayTabs');
-      box.innerHTML = '';
-      WEEKDAYS_ORDER.forEach(wd => {
-        const active = wd === activeTplDayIndex;
+      const container = document.getElementById('weekdayTabs');
+      container.innerHTML = '';
+      WEEKDAYS_CHART_ORDER.forEach(item => {
+        const active = item.dayIndex === activeTplDayIndex;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => selectTplDay(wd);
-        btn.className = `py-2 px-1 rounded-lg border text-xs font-bold cursor-pointer bg-black ${
-          active ? 'border-emerald-400 text-emerald-400' : 'border-zinc-800 text-zinc-400 hover:text-white'
+        btn.onclick = () => selectTplDay(item.dayIndex);
+        btn.className = `py-2 px-1 rounded-lg text-xs font-bold cursor-pointer border ${
+          active
+            ? 'text-emerald-400 border-emerald-500'
+            : 'text-gray-400 hover:text-white border-[#27272a]'
         }`;
-        btn.textContent = WEEKDAYS_SHORT_RU[wd];
-        box.appendChild(btn);
+        btn.textContent = WEEKDAYS_SHORT_RU[item.dayIndex];
+        container.appendChild(btn);
       });
     }
 
-    function syncDayWithTemplate(dayObj, tplList) {
-      if (!dayObj || !Array.isArray(dayObj.routineTasks)) return;
-      const map = new Map(dayObj.routineTasks.map(t => [t.title.toLowerCase(), t]));
-      const nextList = [];
-      tplList.forEach((item, i) => {
-        const k = item.title.toLowerCase();
-        const ex = map.get(k);
-        if (ex) {
-          const oldC = Array.isArray(ex.checks) ? ex.checks : [Boolean(ex.done)];
-          nextList.push({
-            id: ex.id,
-            title: item.title,
-            checks: Array.from({ length: item.count }, (_, idx) => Boolean(oldC[idx]))
-          });
-          map.delete(k);
-        } else {
-          nextList.push({
-            id: `rt_${Date.now()}_${i}`,
-            title: item.title,
-            checks: Array.from({ length: item.count }, () => false)
-          });
-        }
-      });
-      map.forEach(left => nextList.push(left));
-      dayObj.routineTasks = nextList;
-    }
-
-    function applyTemplateChangesToDays(items) {
-      const selKey = toDateKey(currentDate);
-      if (currentDate.getDay() === activeTplDayIndex) {
-        syncDayWithTemplate(ensureDay(selKey, currentDate), items);
-      }
-      Object.keys(state.days).forEach(k => {
-        if (k > selKey && parseDateKey(k).getDay() === activeTplDayIndex) {
-          syncDayWithTemplate(ensureDay(k), items);
-        }
-      });
-    }
-
-    function renderRoutineModalList() {
-      const box = document.getElementById('routineTemplateList');
+    function renderRoutineModal() {
+      const list = document.getElementById('routineTemplateList');
       const items = state.routineTemplates[activeTplDayIndex] || [];
-      box.innerHTML = '';
+      list.innerHTML = '';
       if (items.length === 0) {
-        box.innerHTML = `<div class="text-zinc-500 text-sm">На этот день дел пока нет.</div>`;
+        list.innerHTML = `<div class="text-gray-500 text-sm">Пока нет дел на ${WEEKDAYS_RU[activeTplDayIndex].toLowerCase()}.</div>`;
         return;
       }
-      items.forEach((item, idx) => {
+      items.forEach((tplItem, idx) => {
+        const cnt = Math.max(1, Math.min(8, Number(tplItem.count) || 1));
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 py-1.5 px-2 rounded-xl border border-zinc-900 bg-black';
+        row.className = 'flex items-center justify-between gap-2 py-1.5';
         row.innerHTML = `
-          <span class="text-white truncate">${escapeHtml(item.title)}</span>
+          <span class="text-white truncate">${escapeHtml(tplItem.title)}</span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="cycleTplCount(${idx})" class="px-2 py-0.5 rounded border border-zinc-700 hover:border-emerald-400 text-xs font-extrabold text-emerald-400 cursor-pointer bg-black" title="Изменить число квадратиков">${item.count}×</button>
-            <button type="button" onclick="moveTplItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === 0 ? 'text-zinc-700' : 'text-zinc-400 hover:text-white cursor-pointer'} bg-black">↑</button>
-            <button type="button" onclick="moveTplItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === items.length - 1 ? 'text-zinc-700' : 'text-zinc-400 hover:text-white cursor-pointer'} bg-black">↓</button>
-            <button type="button" onclick="deleteTplItem(${idx})" class="px-1.5 py-0.5 text-xs font-semibold text-red-400 cursor-pointer bg-black">✕</button>
+            <button type="button" onclick="changeTemplateCount(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[#3f3f46] text-xs font-bold text-gray-300 hover:text-white cursor-pointer">−</button>
+            <span class="text-xs font-extrabold text-emerald-400 min-w-[24px] text-center">${cnt}×</span>
+            <button type="button" onclick="changeTemplateCount(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[#3f3f46] text-xs font-bold text-gray-300 hover:text-white cursor-pointer">+</button>
+            <button type="button" onclick="moveTemplateTask(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === 0 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}">↑</button>
+            <button type="button" onclick="moveTemplateTask(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === items.length - 1 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}">↓</button>
+            <button type="button" onclick="removeRoutineTemplateTask(${idx})" class="text-xs font-semibold text-red-400 hover:underline cursor-pointer ml-1">Удалить</button>
           </div>
         `;
-        box.appendChild(row);
+        list.appendChild(row);
       });
     }
 
-    function addRoutineTemplateTask() {
-      const inp = document.getElementById('newRoutineTaskInput');
-      const sel = document.getElementById('newRoutineTaskCountSelect');
-      const title = inp.value.trim();
-      const count = Math.max(1, Math.min(4, Number(sel.value) || 1));
-      if (!title) return;
-      if (!Array.isArray(state.routineTemplates[activeTplDayIndex])) {
-        state.routineTemplates[activeTplDayIndex] = [];
+    function syncRoutineTaskCountInDay(dayObj, titleKey, nextCount) {
+      if (!dayObj || !Array.isArray(dayObj.routineTasks)) return;
+      const existing = dayObj.routineTasks.find(t => normalizeTitleKey(t.title) === titleKey);
+      if (existing) {
+        const prevChecks = Array.isArray(existing.checks) ? existing.checks : [];
+        existing.count = nextCount;
+        existing.checks = Array.from({ length: nextCount }, (_, i) => Boolean(prevChecks[i]));
       }
-      const items = state.routineTemplates[activeTplDayIndex];
-      const ex = items.find(i => i.title.toLowerCase() === title.toLowerCase());
-      if (ex) {
-        ex.count = Math.min(4, Math.max(ex.count, count));
-      } else {
-        items.push({ title, count });
-      }
-      inp.value = '';
-      sel.value = '1';
-      applyTemplateChangesToDays(items);
-      saveState();
-      renderRoutineModalList();
-      renderDiary();
     }
 
-    function cycleTplCount(idx) {
+    window.changeTemplateCount = function(idx, delta) {
       const items = state.routineTemplates[activeTplDayIndex] || [];
       const item = items[idx];
       if (!item) return;
-      item.count = item.count >= 4 ? 1 : item.count + 1;
-      applyTemplateChangesToDays(items);
-      saveState();
-      renderRoutineModalList();
-      renderDiary();
-    }
+      const nextCount = Math.max(1, Math.min(8, (Number(item.count) || 1) + delta));
+      item.count = nextCount;
+      const titleKey = normalizeTitleKey(item.title);
+      const selKey = toDateKey(currentDate);
 
-    function moveTplItem(idx, dir) {
-      const items = state.routineTemplates[activeTplDayIndex] || [];
-      const target = idx + dir;
-      if (target < 0 || target >= items.length) return;
-      [items[idx], items[target]] = [items[target], items[idx]];
-      applyTemplateChangesToDays(items);
-      saveState();
-      renderRoutineModalList();
-      renderDiary();
-    }
+      if (currentDate.getDay() === activeTplDayIndex) {
+        syncRoutineTaskCountInDay(ensureDayData(selKey, currentDate), titleKey, nextCount);
+      }
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey && parseDateKey(otherKey).getDay() === activeTplDayIndex) {
+          syncRoutineTaskCountInDay(state.days[otherKey], titleKey, nextCount);
+        }
+      });
 
-    function deleteTplItem(idx) {
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    window.moveTemplateTask = function(idx, delta) {
       const items = state.routineTemplates[activeTplDayIndex] || [];
-      if (!items[idx]) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= items.length) return;
+      const temp = items[idx];
+      items[idx] = items[targetIdx];
+      items[targetIdx] = temp;
+
+      const selKey = toDateKey(currentDate);
+      if (currentDate.getDay() === activeTplDayIndex) {
+        const dObj = ensureDayData(selKey, currentDate);
+        dObj.routineTasks = buildRoutineTasksFromTemplate(activeTplDayIndex, selKey);
+      }
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey && parseDateKey(otherKey).getDay() === activeTplDayIndex) {
+          state.days[otherKey].routineTasks = buildRoutineTasksFromTemplate(activeTplDayIndex, otherKey);
+        }
+      });
+
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    window.addRoutineTemplateTask = function() {
+      const input = document.getElementById('newRoutineTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!Array.isArray(state.routineTemplates[activeTplDayIndex])) {
+        state.routineTemplates[activeTplDayIndex] = [];
+      }
+      const titleKey = normalizeTitleKey(val);
+      const existingTpl = state.routineTemplates[activeTplDayIndex].find(t => normalizeTitleKey(t.title) === titleKey);
+      if (existingTpl) {
+        existingTpl.count = Math.min(8, (Number(existingTpl.count) || 1) + 1);
+      } else {
+        state.routineTemplates[activeTplDayIndex].push({
+          id: `tpl_${activeTplDayIndex}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title: val,
+          count: 1
+        });
+      }
+
+      const selKey = toDateKey(currentDate);
+      if (currentDate.getDay() === activeTplDayIndex) {
+        const dayData = ensureDayData(selKey, currentDate);
+        dayData.routineTasks = collapseRoutineList(dayData.routineTasks.concat([{ title: val, count: 1 }]), selKey);
+      }
+
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey) {
+          const otherDate = parseDateKey(otherKey);
+          if (otherDate.getDay() === activeTplDayIndex) {
+            const dObj = ensureDayData(otherKey, otherDate);
+            dObj.routineTasks = collapseRoutineList(dObj.routineTasks.concat([{ title: val, count: 1 }]), otherKey);
+          }
+        }
+      });
+
+      input.value = '';
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    window.removeRoutineTemplateTask = function(idx) {
+      const items = state.routineTemplates[activeTplDayIndex] || [];
+      const removed = items[idx];
+      if (!removed) return;
+      const removedKey = normalizeTitleKey(removed.title);
       items.splice(idx, 1);
-      saveState();
-      renderRoutineModalList();
-    }
 
-    function renderSodaBubbles(percent) {
+      const selKey = toDateKey(currentDate);
+      if (currentDate.getDay() === activeTplDayIndex && state.days[selKey] && Array.isArray(state.days[selKey].routineTasks)) {
+        state.days[selKey].routineTasks = state.days[selKey].routineTasks.filter(t => normalizeTitleKey(t.title) !== removedKey);
+      }
+
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey) {
+          const otherDate = parseDateKey(otherKey);
+          if (otherDate.getDay() === activeTplDayIndex && state.days[otherKey] && Array.isArray(state.days[otherKey].routineTasks)) {
+            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => normalizeTitleKey(t.title) !== removedKey);
+          }
+        }
+      });
+
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    function renderSodaBubblesInFlask(percent) {
       const layer = document.getElementById('reportBubblesLayer');
       if (!layer) return;
       layer.innerHTML = '';
       if (percent <= 0) return;
 
       const ratio = Math.max(0.05, Math.min(1, percent / 100));
-      const colors = ['rgba(255,255,255,0.95)', '#bbf7d0', '#86efac', '#4ade80', '#15803d'];
-      const count = Math.max(2, Math.round(ratio * 22));
-      const boxW = layer.clientWidth || Math.max(36, Math.round(420 * ratio));
+      const palette = [
+        'rgba(255, 255, 255, 0.94)',
+        '#bbf7d0',
+        '#86efac',
+        '#4ade80',
+        '#15803d'
+      ];
 
-      for (let i = 0; i < count; i++) {
-        const b = document.createElement('span');
-        b.className = 'soda-bubble';
-        const size = 4 + Math.round(Math.random() * 6);
-        const leftPct = 3 + Math.random() * 58;
-        const startPx = (leftPct / 100) * boxW;
-        const flowPx = Math.max(10, Math.round((boxW - startPx - size) * (0.5 + ratio * 0.5)));
+      const streamCount = Math.max(2, Math.round(ratio * 24));
+      const flaskWidthPx = layer.clientWidth || Math.max(40, Math.round(448 * ratio));
 
-        b.style.width = `${size}px`;
-        b.style.height = `${size}px`;
-        b.style.left = `${leftPct.toFixed(1)}%`;
-        b.style.top = `${(-1 + Math.random() * 24).toFixed(1)}px`;
-        b.style.backgroundColor = colors[i % colors.length];
-        b.style.setProperty('--flow-x', `${flowPx}px`);
-        b.style.setProperty('--wobble-a', `${(Math.random() * 6 - 3).toFixed(1)}px`);
-        b.style.setProperty('--wobble-b', `${(Math.random() * 6 - 3).toFixed(1)}px`);
-        b.style.setProperty('--dur', `${(1.4 + Math.random() * 1.1).toFixed(2)}s`);
-        b.style.setProperty('--delay', `${(-Math.random() * 2).toFixed(2)}s`);
-        layer.appendChild(b);
+      for (let i = 0; i < streamCount; i++) {
+        const bubble = document.createElement('span');
+        bubble.className = 'soda-bubble';
+
+        const size = 4 + Math.round(Math.random() * (5 + ratio * 5));
+        const startLeftPct = 3 + Math.random() * 58;
+        const startPx = (startLeftPct / 100) * flaskWidthPx;
+        const remainingWidthPx = Math.max(10, flaskWidthPx - startPx - size * 0.6);
+        const topPx = -2 + Math.random() * 24;
+        const maxFlowPx = Math.max(10, Math.round(remainingWidthPx * (0.45 + ratio * 0.55)));
+        const flowX = Math.max(8, Math.round(maxFlowPx * (0.65 + Math.random() * 0.35)));
+        const wobbleMid = (Math.random() * 6 - 3).toFixed(1) + 'px';
+        const wobbleEnd = (Math.random() * 6 - 3).toFixed(1) + 'px';
+        const dur = (1.35 + Math.random() * 1.25).toFixed(2) + 's';
+        const delay = (-Math.random() * 2.4).toFixed(2) + 's';
+        const color = palette[i % palette.length];
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${startLeftPct.toFixed(1)}%`;
+        bubble.style.top = `${topPx.toFixed(1)}px`;
+        bubble.style.backgroundColor = color;
+        bubble.style.setProperty('--flow-x', `${flowX}px`);
+        bubble.style.setProperty('--wobble-mid', wobbleMid);
+        bubble.style.setProperty('--wobble-end', wobbleEnd);
+        bubble.style.setProperty('--dur', dur);
+        bubble.style.setProperty('--delay', delay);
+        bubble.style.setProperty('--bubble-opacity', color.startsWith('rgba') ? '0.96' : '0.88');
+
+        layer.appendChild(bubble);
       }
 
-      for (let m = 0; m < Math.max(3, Math.round(ratio * 8)); m++) {
-        const mb = document.createElement('span');
-        mb.className = 'soda-rim-bubble';
-        const s = 10 + Math.round(Math.random() * 4);
-        mb.style.width = `${s}px`;
-        mb.style.height = `${s}px`;
-        mb.style.right = `${-3 + (m % 3) * 2}px`;
-        mb.style.top = `${m * 3}px`;
-        mb.style.backgroundColor = m % 2 === 0 ? '#ffffff' : '#86efac';
-        mb.style.setProperty('--rx', '2px');
-        mb.style.setProperty('--ry', m < 4 ? '-3px' : '3px');
-        mb.style.setProperty('--dur', `${(1.7 + m * 0.15).toFixed(2)}s`);
-        mb.style.setProperty('--delay', `${(-m * 0.22).toFixed(2)}s`);
-        layer.appendChild(mb);
-      }
-    }
+      const meniscusBubbles = [
+        { right: '-4px',  top: '10px',    size: 13, color: '#ffffff', rimX: '2px',   shift: '-3px' },
+        { right: '3px',   top: '9px',     size: 12, color: '#bbf7d0', rimX: '1.5px', shift: '-2.5px' },
+        { right: '-5px',  top: '4px',     size: 14, color: '#ffffff', rimX: '2.5px', shift: '-3.5px' },
+        { right: '4px',   top: '4px',     size: 12, color: '#4ade80', rimX: '1px',   shift: '-3px' },
+        { right: '-4px',  top: '-1px',    size: 13, color: '#ffffff', rimX: '2px',   shift: '-3px' },
+        { right: '5px',   top: '0px',     size: 11, color: '#bbf7d0', rimX: '1.5px', shift: '-2.5px' },
+        { right: '-5px',  top: '12px',    size: 13, color: '#22c55e', rimX: '2px',   shift: '3px' },
+        { right: '3px',   top: '13px',    size: 12, color: '#86efac', rimX: '1.5px', shift: '3px' },
+        { right: '-4px',  bottom: '4px',  size: 14, color: '#4ade80', rimX: '2px',   shift: '3.5px' },
+        { right: '4px',   bottom: '4px',  size: 12, color: '#bbf7d0', rimX: '1.5px', shift: '3px' },
+        { right: '-4px',  bottom: '-1px', size: 13, color: '#22c55e', rimX: '2px',   shift: '3px' },
+        { right: '3px',   bottom: '0px',  size: 11, color: '#ffffff', rimX: '1px',   shift: '2.5px' }
+      ];
 
-    function onFlaskClick() {
-      playGlassSound();
-      const fl = document.getElementById('reportFlask');
-      if (fl) {
-        fl.classList.remove('anim-badge-pop');
-        void fl.offsetWidth;
-        fl.classList.add('anim-badge-pop');
-      }
-    }
-
-    let todayReportBadgeIds = [];
-
-    function triggerReportWave() {
-      waveTimers.forEach(t => clearTimeout(t));
-      waveTimers = [];
-      if (!isFizzOn && lastReportPercent > 0) startFizz();
-
-      todayReportBadgeIds.forEach((id, idx) => {
-        const tm = setTimeout(() => {
-          const el = document.getElementById(`rep_b_${id}`);
-          popBadge(el, id);
-        }, idx * 380);
-        waveTimers.push(tm);
+      const visibleMeniscusCount = Math.max(4, Math.round(ratio * meniscusBubbles.length));
+      meniscusBubbles.slice(0, visibleMeniscusCount).forEach((mb, idx) => {
+        const el = document.createElement('span');
+        el.className = 'soda-meniscus-bubble';
+        const scaledSize = Math.round(mb.size * (0.82 + ratio * 0.24));
+        el.style.width = `${scaledSize}px`;
+        el.style.height = `${scaledSize}px`;
+        el.style.right = mb.right;
+        if (mb.top) el.style.top = mb.top;
+        if (mb.bottom) el.style.bottom = mb.bottom;
+        el.style.backgroundColor = mb.color;
+        el.style.setProperty('--rim-x', mb.rimX);
+        el.style.setProperty('--rim-shift', mb.shift);
+        el.style.setProperty('--dur', `${(1.75 + idx * 0.18).toFixed(2)}s`);
+        el.style.setProperty('--delay', `${(-idx * 0.24).toFixed(2)}s`);
+        layer.appendChild(el);
       });
     }
+
+    window.onReportFlaskClick = function() {
+      playGlassClinkSound();
+      triggerHaptic(14);
+      const flask = document.getElementById('reportSodaFlask');
+      if (flask) {
+        flask.classList.remove('flask-clink-anim');
+        void flask.offsetWidth;
+        flask.classList.add('flask-clink-anim');
+      }
+    };
+
+    window.animateReportColumnBadge = function(colId) {
+      const meta = getIconMeta(colId);
+      const circleEl = document.getElementById(`rep_badge_${colId}`);
+      const capEl = document.getElementById(`rep_cap_${colId}`);
+      triggerBadgeFeedback(circleEl, colId, meta.bgHex);
+      pulseFizzForPoints(meta.points);
+      if (capEl) {
+        capEl.classList.remove('cap-flash');
+        void capEl.offsetWidth;
+        capEl.classList.add('cap-flash');
+      }
+    };
+
+    let currentTodayActiveColumnIds = [];
+
+    window.triggerReportEntryWave = function() {
+      waveTimers.forEach(t => clearTimeout(t));
+      waveTimers = [];
+
+      if (!isFizzPlaying && lastReportPercent > 0) {
+        startSodaFizzLoop();
+      }
+
+      if (currentTodayActiveColumnIds.length === 0) return;
+
+      currentTodayActiveColumnIds.forEach((colId, idx) => {
+        const timer = setTimeout(() => {
+          window.animateReportColumnBadge(colId);
+        }, idx * 420);
+        waveTimers.push(timer);
+      });
+    };
 
     function renderReport() {
       document.getElementById('reportTitle').textContent = `Отчёт за ${MONTHS_RU[viewMonth]} ${viewYear}`;
       const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
       const todayKey = toDateKey(new Date());
+      const hiddenSet = new Set(Array.isArray(state.reportHiddenIds) ? state.reportHiddenIds : []);
 
-      const counts = {};
-      const todayCounts = {};
-      ICONS.forEach(ic => { counts[ic.id] = 0; todayCounts[ic.id] = 0; });
+      const restoreBtn = document.getElementById('restoreReportHiddenBtn');
+      const monthHiddenCount = Array.from(hiddenSet).filter(k => k.includes(prefix)).length;
+      if (monthHiddenCount > 0) {
+        restoreBtn.classList.remove('hidden');
+        restoreBtn.textContent = `Вернуть скрытые (${monthHiddenCount})`;
+      } else {
+        restoreBtn.classList.add('hidden');
+      }
 
       let totalPts = 0;
       let totalEvents = 0;
       let posPts = 0;
       let negPts = 0;
-      let deltaDone = 0;
-      let todayDeltaDone = 0;
+      let deltaCount = 0;
+      let todayDeltaCount = 0;
+      let deltaPts = 0;
 
+      const iconCounts = {};
+      const todayIconCounts = {};
+      ICONS.forEach(ic => {
+        iconCounts[ic.id] = 0;
+        todayIconCounts[ic.id] = 0;
+      });
+
+      const weeklyRoutineDone = [0, 0, 0, 0, 0];
       const listEl = document.getElementById('reportEventsList');
       listEl.innerHTML = '';
 
-      Object.keys(state.days).filter(k => k.startsWith(prefix)).sort().forEach(k => {
-        const day = state.days[k];
-        const isToday = k === todayKey;
+      const sortedKeys = Object.keys(state.days).filter(k => k.startsWith(prefix)).sort();
+      sortedKeys.forEach(k => {
+        const dObj = state.days[k];
+        const dt = parseDateKey(k);
+        const dayNum = dt.getDate();
+        const bucketIdx = getCalendarWeekBucketIndex(viewYear, viewMonth, dayNum);
+        const isTodayRow = k === todayKey;
 
-        (day.events || []).forEach(ev => {
+        if (Array.isArray(dObj.routineTasks)) {
+          weeklyRoutineDone[bucketIdx] += countRoutineChecks(dObj.routineTasks).done;
+        }
+
+        const dayEvents = (dObj.events || []).filter(ev => {
+          if (!ev || ev.iconId === 'surprise') return false;
+          const reportItemKey = `ev:${k}:${ev.id}`;
+          return !hiddenSet.has(reportItemKey);
+        });
+
+        const dayDeltaTasks = (state.specialTasks || []).filter(st => {
+          if (!st || st.completedDate !== k) return false;
+          const reportItemKey = `sp:${k}:${st.id}`;
+          return !hiddenSet.has(reportItemKey);
+        });
+
+        const dDeltaPts = dayDeltaTasks.length * 3;
+        deltaCount += dayDeltaTasks.length;
+        if (isTodayRow) todayDeltaCount += dayDeltaTasks.length;
+        deltaPts += dDeltaPts;
+
+        let dEventsPts = 0;
+        dayEvents.forEach(ev => {
           totalEvents++;
           const meta = getIconMeta(ev.iconId);
-          counts[meta.id] = (counts[meta.id] || 0) + 1;
-          if (isToday) todayCounts[meta.id] = (todayCounts[meta.id] || 0) + 1;
-          totalPts += meta.points;
+          iconCounts[meta.id] = (iconCounts[meta.id] || 0) + 1;
+          if (isTodayRow) {
+            todayIconCounts[meta.id] = (todayIconCounts[meta.id] || 0) + 1;
+          }
+          dEventsPts += meta.points;
           if (meta.points > 0) posPts += meta.points;
           if (meta.points < 0) negPts += meta.points;
 
+          const reportItemKey = `ev:${k}:${ev.id}`;
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 py-1.5 px-2 rounded-xl border border-zinc-900 bg-black';
+          row.className = 'flex items-center justify-between gap-3 py-1.5';
           row.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xs text-zinc-500 shrink-0">${k}</span>
-              ${renderRoundBadge(ev.iconId, 30)}
-              <span class="text-sm text-white truncate">${escapeHtml(ev.desc)}</span>
+              <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
+              ${renderRoundBadge(ev.iconId, 32)}
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm text-white break-words">${escapeHtml(ev.desc)}</span>
+                <span class="text-xs text-gray-400">${escapeHtml(meta.label)}</span>
+              </div>
             </div>
-            <span class="text-xs font-bold shrink-0 ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-zinc-400'}">${fmtPts(meta.points)}</span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
+                ${formatPointsShort(meta.points)}
+              </span>
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+                Удалить
+              </button>
+            </div>
           `;
           listEl.appendChild(row);
         });
 
-        (state.specialTasks || []).filter(st => st && st.completedDate === k).forEach(st => {
-          deltaDone++;
-          if (isToday) todayDeltaDone++;
-          totalPts += 3;
-          posPts += 3;
-
+        dayDeltaTasks.forEach(st => {
+          const reportItemKey = `sp:${k}:${st.id}`;
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 py-1.5 px-2 rounded-xl border border-zinc-900 bg-black';
+          row.className = 'flex items-center justify-between gap-3 py-1.5';
           row.innerHTML = `
             <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xs text-zinc-500 shrink-0">${k}</span>
-              ${renderRoundBadge('delta', 30)}
-              <span class="text-sm text-white truncate">${escapeHtml(st.title)}</span>
+              <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
+              ${renderRoundDelta(32)}
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm text-white break-words">${escapeHtml(st.title)}</span>
+                <span class="text-xs text-purple-300">Особая задача (δ)</span>
+              </div>
             </div>
-            <span class="text-xs font-bold text-purple-300 shrink-0">+3 б.</span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold text-purple-300">+3 б.</span>
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+                Удалить
+              </button>
+            </div>
           `;
           listEl.appendChild(row);
         });
+
+        const dayTotal = dEventsPts + dDeltaPts;
+        totalPts += dayTotal;
       });
 
       if (!listEl.innerHTML) {
-        listEl.innerHTML = '<div class="text-zinc-500">За этот месяц событий пока нет.</div>';
+        listEl.innerHTML = '<div class="text-gray-500">За этот месяц событий пока нет.</div>';
       }
 
-      const cols = [
-        ...ICONS.map(ic => ({ id: ic.id, c: counts[ic.id] || 0, t: todayCounts[ic.id] || 0, color: ic.bgHex })),
-        { id: 'delta', c: deltaDone, t: todayDeltaDone, color: DELTA_META.bgHex }
+      const reportColumns = [
+        ...ICONS.map(ic => ({
+          id: ic.id,
+          count: iconCounts[ic.id] || 0,
+          todayCount: todayIconCounts[ic.id] || 0,
+          color: ic.bgHex,
+          badgeHtml: renderRoundBadge(ic.id, 28, `rep_badge_${ic.id}`, '', false)
+        })),
+        {
+          id: 'delta',
+          count: deltaCount,
+          todayCount: todayDeltaCount,
+          color: DELTA_BADGE_META.bgHex,
+          badgeHtml: renderRoundDelta(28, 'rep_badge_delta', '')
+        }
       ];
-      todayReportBadgeIds = cols.filter(x => x.t > 0).map(x => x.id);
 
-      const maxC = Math.max(1, ...cols.map(x => x.c));
-      const barsHtml = cols.map(x => {
-        const h = x.c === 0 ? 4 : Math.max(14, Math.round((x.c / maxC) * 110));
-        const capPct = x.c > 0 ? Math.min(100, Math.round((x.t / x.c) * 100)) : 0;
+      currentTodayActiveColumnIds = reportColumns
+        .filter(c => c.todayCount > 0)
+        .map(c => c.id);
+
+      const maxBarCount = Math.max(1, ...reportColumns.map(c => c.count));
+      const iconBarsHtml = reportColumns.map(col => {
+        const heightPx = col.count === 0 ? 4 : Math.max(14, Math.round((col.count / maxBarCount) * 120));
+        const capPct = col.count > 0 ? Math.min(100, Math.round((col.todayCount / col.count) * 100)) : 0;
         return `
           <div class="flex flex-col items-center justify-end gap-1.5 min-w-[34px]">
-            <span class="text-xs font-extrabold" style="color:${x.color};">${x.c}</span>
-            <div class="w-4 rounded-t overflow-hidden flex flex-col justify-end" style="height:${h}px; border:1.5px solid ${x.color};">
-              ${capPct > 0 ? `<div style="height:${capPct}%; background: repeating-linear-gradient(-45deg, ${x.color}, ${x.color} 2.5px, transparent 2.5px, transparent 5px);"></div>` : ''}
+            <span class="text-xs font-extrabold" style="color:${col.color};">${col.count}</span>
+            <div class="report-bar-box flex flex-col justify-start relative w-4 rounded-t overflow-hidden" style="height:${heightPx}px; border:1.5px solid ${col.color} !important; background:transparent;">
+              ${capPct > 0 ? `
+                <div
+                  id="rep_cap_${col.id}"
+                  class="report-bar-cap w-full shrink-0 transition-all duration-300"
+                  style="height:${capPct}%; background: repeating-linear-gradient(-45deg, ${col.color}, ${col.color} 2.5px, transparent 2.5px, transparent 5px); border-bottom: 1.5px solid ${col.color} !important;"
+                ></div>
+              ` : ''}
             </div>
-            <div onclick="popBadge(document.getElementById('rep_b_${x.id}'), '${x.id}')" class="cursor-pointer">
-              ${renderRoundBadge(x.id, 28, `rep_b_${x.id}`, '', false)}
+            <div onclick="animateReportColumnBadge('${col.id}')" class="cursor-pointer">
+              ${col.badgeHtml}
             </div>
           </div>
         `;
       }).join('');
 
-      const posCount = ICONS.filter(i => i.points > 0).reduce((s, i) => s + (counts[i.id] || 0), 0) + deltaDone;
-      const negCount = ICONS.filter(i => i.points < 0).reduce((s, i) => s + (counts[i.id] || 0), 0);
-      const rated = posCount + negCount;
-      const percent = rated > 0 ? Math.round((posCount / rated) * 100) : 0;
+      const weekBucketsMeta = [
+        { label: '1', val: weeklyRoutineDone[0] },
+        { label: '2', val: weeklyRoutineDone[1] },
+        { label: '3', val: weeklyRoutineDone[2] },
+        { label: '4', val: weeklyRoutineDone[3] },
+        { label: '4,5', val: weeklyRoutineDone[4] }
+      ];
+
+      const chartW = 280;
+      const chartH = 154;
+      const stepX = chartW / weekBucketsMeta.length;
+      const coords = weekBucketsMeta.map((pt, i) => {
+        const x = i * stepX + stepX / 2;
+        const clampedVal = Math.max(0, Math.min(70, pt.val));
+        const y = chartH - (clampedVal / 70) * (chartH - 22) - 8;
+        return { ...pt, x, y };
+      });
+
+      const polylineStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const yScaleRows = [70, 60, 50, 40, 30, 20, 10].map(n => `
+        <div class="report-chart-axis h-[22px] flex items-center justify-center text-[11px] font-bold text-gray-300" style="border-bottom: 1px solid #27272a !important;">${n}</div>
+      `).join('');
+
+      const svgNodes = coords.map(c => `
+        <line x1="${c.x.toFixed(1)}" y1="6" x2="${c.x.toFixed(1)}" y2="${chartH - 4}" stroke="#1f1f23" stroke-width="1" stroke-dasharray="2,2" />
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#22c55e" />
+        <text x="${c.x.toFixed(1)}" y="${Math.max(12, c.y - 7).toFixed(1)}" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800">${c.val}</text>
+      `).join('');
+
+      const weekLabelsHtml = weekBucketsMeta.map((pt, i) => `
+        <div class="report-week-cell flex-1 text-center text-[11px] font-bold text-gray-300 py-1" style="border-top: 1px solid #3f3f46 !important; ${i < weekBucketsMeta.length - 1 ? 'border-right: 1px solid #3f3f46 !important;' : ''}">${pt.label}</div>
+      `).join('');
+
+      const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0) + deltaCount;
+      const negativeCount = ICONS.filter(i => i.points < 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
+      const ratedTotal = positiveCount + negativeCount;
+      const percent = ratedTotal > 0 ? Math.round((positiveCount / ratedTotal) * 100) : 0;
       lastReportPercent = percent;
 
-      if (fizzGain && audioCtx) {
-        fizzGain.gain.setTargetAtTime(isMuted ? 0 : 0.06 + (percent / 100) * 0.28, audioCtx.currentTime, 0.05);
-      }
+      document.getElementById('reportSketchCanvas').innerHTML = `
+        <div class="flex flex-col gap-5 min-w-[680px]">
+          <div class="flex items-end justify-between gap-4">
+            <div class="report-bars-floor flex items-end gap-2 pb-1" style="border-bottom: 2px solid #3f3f46 !important;">
+              ${iconBarsHtml}
+            </div>
 
-      document.getElementById('reportChartBox').innerHTML = `
-        <div class="flex flex-col gap-5 min-w-[540px]">
-          <div class="flex items-end gap-2 pb-1.5 border-b-2 border-zinc-700">${barsHtml}</div>
-          <div class="flex flex-col items-center gap-1.5 pt-1">
+            <div class="flex flex-col flex-1 max-w-[360px]">
+              <div class="text-[11px] font-semibold text-emerald-400 mb-1 text-right">Бытовые дела по неделям</div>
+              <div class="flex items-stretch">
+                <div class="report-chart-axis w-11 shrink-0 flex flex-col" style="border-left: 2px solid #52525b !important; border-right: 2px solid #52525b !important; border-top: 2px solid #52525b !important;">
+                  ${yScaleRows}
+                </div>
+                <div class="flex-1">
+                  <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-[154px] block">
+                    ${svgNodes}
+                    <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${polylineStr}" />
+                  </svg>
+                </div>
+              </div>
+              <div class="report-week-cell flex" style="border-bottom: 2px solid #3f3f46 !important;">
+                <div class="report-week-cell w-11 shrink-0 text-[10px] font-bold text-gray-400 flex items-center justify-center" style="border-top: 1px solid #3f3f46 !important; border-right: 1px solid #3f3f46 !important;">недели</div>
+                ${weekLabelsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5 pt-2 pb-1">
             <div
-              id="reportFlask"
-              onclick="onFlaskClick()"
+              id="reportSodaFlask"
+              onclick="onReportFlaskClick()"
               role="button"
               tabindex="0"
+              title="Нажми для звона пробирки"
               class="relative w-full max-w-md h-8 rounded-lg cursor-pointer select-none overflow-visible"
               style="background-color:#dc2626;"
             >
@@ -1748,61 +2525,84 @@
               >
                 <div id="reportBubblesLayer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
               </div>
-              <div class="absolute inset-0 rounded-lg pointer-events-none border border-zinc-500"></div>
+              <div class="flask-glass-rim absolute inset-0 rounded-lg pointer-events-none" style="border: 1.5px solid #52525b !important;"></div>
             </div>
             <div class="text-base font-extrabold text-white">≈ ${percent}%</div>
           </div>
         </div>
       `;
-      renderSodaBubbles(percent);
+
+      renderSodaBubblesInFlask(percent);
+      applyFizzVolumeForPercent(percent, 0);
 
       document.getElementById('reportTotalScore').textContent = `${totalPts > 0 ? '+' + totalPts : totalPts} баллов`;
       document.getElementById('reportBreakdown').innerHTML = `
-        <div><div class="text-xs text-zinc-400">Событий</div><div class="text-lg font-extrabold text-white">${totalEvents}</div></div>
-        <div><div class="text-xs text-zinc-400">Задачи (δ)</div><div class="text-lg font-extrabold text-purple-400">${deltaDone} (+${deltaDone * 3})</div></div>
-        <div><div class="text-xs text-zinc-400">Плюсы</div><div class="text-lg font-extrabold text-emerald-400">+${posPts}</div></div>
-        <div><div class="text-xs text-zinc-400">Минусы</div><div class="text-lg font-extrabold text-red-400">${negPts}</div></div>
-        <div><div class="text-xs text-zinc-400">Итог</div><div class="text-lg font-extrabold text-white">${totalPts > 0 ? '+' + totalPts : totalPts}</div></div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Всего событий</div>
+          <div class="text-lg font-extrabold text-white mt-0.5">${totalEvents}</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Особые задачи (δ)</div>
+          <div class="text-lg font-extrabold text-purple-400 mt-0.5">${deltaCount} (${deltaPts >= 0 ? '+' + deltaPts : deltaPts})</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Набрано плюсов</div>
+          <div class="text-lg font-extrabold text-emerald-400 mt-0.5">+${posPts}</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Потеряно минусов</div>
+          <div class="text-lg font-extrabold text-red-400 mt-0.5">${negPts}</div>
+        </div>
+        <div class="py-2">
+          <div class="text-xs text-gray-400">Итог за месяц</div>
+          <div class="text-lg font-extrabold text-white mt-0.5">${totalPts > 0 ? '+' + totalPts : totalPts}</div>
+        </div>
       `;
     }
 
-    function exportData() {
+    window.exportData = function() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `zapisi_x_${toDateKey(new Date())}.json`;
+      a.download = `zapisi_x_backup_${toDateKey(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Файл сохранён');
-    }
+      showToast('Резервная копия скачана');
+    };
 
-    function importData(ev) {
-      const file = ev.target.files[0];
+    window.importData = function(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && typeof parsed === 'object') {
+          if (parsed && parsed.days) {
             state = {
-              routineTemplates: normalizeTemplates(parsed.routineTemplates),
-              days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
-              specialTasks: Array.isArray(parsed.specialTasks) ? parsed.specialTasks : []
+              updatedAt: Number(parsed.updatedAt) || Date.now(),
+              routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
+              days: sanitizeDays(parsed.days),
+              specialTasks: normalizeSpecialTasks(parsed.specialTasks),
+              reportHiddenIds: Array.isArray(parsed.reportHiddenIds) ? parsed.reportHiddenIds : []
             };
-            Object.keys(state.days).forEach(k => {
-              state.days[k].routineTasks = normalizeDayRoutine(state.days[k].routineTasks, k);
-              state.days[k].events = Array.isArray(state.days[k].events) ? state.days[k].events : [];
-            });
             saveState();
             renderAll();
-            showToast('Данные загружены');
+            showToast('Данные успешно загружены');
           }
         } catch (err) {
-          showToast('Ошибка файла');
+          showToast('Ошибка чтения файла');
         }
       };
       reader.readAsText(file);
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function renderAll() {
@@ -1811,6 +2611,12 @@
       if (!document.getElementById('reportView').classList.contains('hidden')) {
         renderReport();
       }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
     renderAll();
