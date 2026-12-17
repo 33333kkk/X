@@ -99,7 +99,6 @@
       background: #2c2c30;
     }
 
-    /* Уникальные анимации для каждого из 13 значков */
     @keyframes animBrilliant {
       0% { transform: scale(0.42) rotate(-18deg); filter: brightness(1.8); }
       38% { transform: scale(1.36) rotate(8deg); filter: brightness(1.4); }
@@ -236,35 +235,15 @@
     }
 
     @keyframes sodaBubbleFlowRight {
-      0% {
-        transform: translate(0px, 0px) scale(0.42);
-        opacity: 0;
-      }
-      18% {
-        opacity: var(--bubble-opacity, 0.92);
-        transform: translate(calc(var(--flow-x, 60px) * 0.25), var(--wobble-mid, -3px)) scale(0.82);
-      }
-      72% {
-        opacity: var(--bubble-opacity, 0.95);
-        transform: translate(calc(var(--flow-x, 60px) * 0.85), var(--wobble-end, 3px)) scale(1.06);
-      }
-      100% {
-        transform: translate(var(--flow-x, 60px), 0px) scale(0.35);
-        opacity: 0;
-      }
+      0% { transform: translate(0px, 0px) scale(0.42); opacity: 0; }
+      18% { opacity: var(--bubble-opacity, 0.92); transform: translate(calc(var(--flow-x, 60px) * 0.25), var(--wobble-mid, -3px)) scale(0.82); }
+      72% { opacity: var(--bubble-opacity, 0.95); transform: translate(calc(var(--flow-x, 60px) * 0.85), var(--wobble-end, 3px)) scale(1.06); }
+      100% { transform: translate(var(--flow-x, 60px), 0px) scale(0.35); opacity: 0; }
     }
 
     @keyframes meniscusPulse {
       0%, 100% { transform: translate(0px, 0px) scale(0.96); }
       50% { transform: translate(var(--rim-x, 2px), var(--rim-shift, 0px)) scale(1.1); }
-    }
-
-    @keyframes lockShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      45% { transform: translateX(8px); }
-      70% { transform: translateX(-5px); }
-      90% { transform: translateX(4px); }
     }
 
     .anim-brilliant   { animation: animBrilliant 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, ringPulseStrong 0.65s ease-out forwards !important; }
@@ -284,7 +263,6 @@
     .animate-row-in { animation: rowSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .cap-flash { animation: capFlash 0.48s ease-out forwards; }
     .flask-clink-anim { animation: flaskClink 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-    .lock-shake { animation: lockShake 0.36s ease-in-out; }
 
     .spark-dot {
       position: absolute;
@@ -315,66 +293,15 @@
 </head>
 <body class="bg-black text-white min-h-screen flex flex-col md:flex-row">
 
-  <!-- Экран блокировки по паролю (33333kkk) -->
-  <div id="passwordGate" class="fixed inset-0 bg-black z-[60] flex items-center justify-center p-4">
-    <div id="passwordCard" class="w-full max-w-sm border border-[#27272a] rounded-2xl p-6 flex flex-col items-center text-center gap-4 bg-black">
-      <img src="./icon-192.png" alt="Записи X" class="w-16 h-16 rounded-full object-cover" onerror="this.style.display='none'" />
-      <div class="flex flex-col gap-1">
-        <h1 class="text-xl font-extrabold text-white m-0">Записи X</h1>
-        <p class="text-xs text-gray-400 m-0">Введите пароль для входа в приложение</p>
-      </div>
-      <div class="w-full flex flex-col gap-2">
-        <input
-          id="appPasswordInput"
-          type="password"
-          autocomplete="off"
-          placeholder="Пароль..."
-          class="w-full py-2.5 px-4 rounded-xl border border-[#3f3f46] focus:border-emerald-400 outline-none text-center text-base font-extrabold tracking-widest text-white placeholder-gray-500"
-        />
-        <span id="passwordGateHint" class="text-[11px] text-gray-500 min-h-[16px]">
-          Откроется автоматически при верном вводе
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Экран входа в аккаунт Google -->
-  <div id="authGate" class="hidden fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm border border-[#27272a] rounded-xl p-6 flex flex-col items-center text-center gap-4">
-      <img src="./icon-192.png" alt="Записи X" class="w-16 h-16 rounded-full object-cover" />
-      <div class="flex flex-col gap-1">
-        <h1 class="text-xl font-extrabold text-white m-0">Записи X</h1>
-        <p class="text-xs text-gray-400 m-0">Войдите через Google, чтобы открыть свои записи</p>
-      </div>
-      <button id="googleLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-lg border border-[#3f3f46] hover:border-white text-sm font-bold text-white cursor-pointer">
-        Войти через Google
-      </button>
-      <div id="authErrorMsg" class="text-xs text-red-400 hidden"></div>
-    </div>
-  </div>
-
   <aside class="sidebar-panel w-full md:w-[244px] shrink-0 p-3 flex flex-col gap-3 select-none">
-    <div class="sidebar-frame flex flex-wrap items-center justify-between gap-1.5 px-3 py-2 min-w-0">
+    <div class="sidebar-frame flex items-center justify-between gap-2 px-3 py-2 min-w-0">
       <div class="flex items-center gap-2 min-w-0">
-        <img src="./icon-192.png" alt="X" class="w-8 h-8 rounded-full object-cover shrink-0" />
+        <img src="./icon-192.png" alt="X" class="w-8 h-8 rounded-full object-cover shrink-0" onerror="this.style.display='none'" />
         <span class="font-extrabold text-lg tracking-tight text-white truncate">Записи X</span>
       </div>
-      <span id="syncStatusLabel" class="text-[11px] font-semibold text-gray-400 break-words leading-tight">Локально (кэш)</span>
+      <span id="syncStatusLabel" class="text-[11px] font-semibold text-emerald-400">Локально</span>
     </div>
 
-    <div class="sidebar-frame flex items-center justify-between gap-2 px-3 py-2 text-xs min-w-0">
-      <span id="userEmailLabel" class="text-gray-400 truncate">Аккаунт</span>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="lockScreenBtn" type="button" onclick="lockAppScreen()" class="text-gray-300 hover:text-amber-400 font-semibold cursor-pointer" title="Заблокировать паролем">
-          🔒
-        </button>
-        <button id="logoutBtn" type="button" class="text-gray-300 hover:text-red-400 font-semibold cursor-pointer">
-          Выйти
-        </button>
-      </div>
-    </div>
-
-    <!-- Звук и ярлык -->
     <div class="sidebar-frame grid grid-cols-2 gap-1.5 p-1.5">
       <button id="muteToggleBtn" type="button" onclick="toggleSoundMute()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-emerald-400 cursor-pointer flex items-center justify-center gap-1">
         <span id="muteIcon">🔊</span>
@@ -387,32 +314,32 @@
     </div>
 
     <div class="sidebar-frame grid grid-cols-2 gap-1 p-1">
-      <button id="tabDiaryBtn" onclick="switchTab('diary')" class="py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] cursor-pointer">
+      <button id="tabDiaryBtn" type="button" onclick="switchTab('diary')" class="py-2 px-2 rounded-lg text-sm font-bold text-white border border-[#3f3f46] cursor-pointer">
         Дневник
       </button>
-      <button id="tabReportBtn" onclick="switchTab('report')" class="py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white leading-tight cursor-pointer">
+      <button id="tabReportBtn" type="button" onclick="switchTab('report')" class="py-2 px-2 rounded-lg text-sm font-semibold text-gray-400 hover:text-white leading-tight cursor-pointer">
         Отчёт за месяц
       </button>
     </div>
 
-    <button onclick="openRoutineModal()" class="sidebar-frame w-full text-left px-3 py-2.5 text-emerald-400 hover:text-emerald-300 text-sm font-semibold flex items-center justify-between cursor-pointer">
+    <button type="button" onclick="openRoutineModal()" class="sidebar-frame w-full text-left px-3 py-2.5 text-emerald-400 hover:text-emerald-300 text-sm font-semibold flex items-center justify-between cursor-pointer">
       <span>Настройка бытовых дел</span>
       <span class="text-base leading-none">⚙</span>
     </button>
 
     <div class="sidebar-frame flex items-center justify-between px-2.5 py-2 text-sm font-bold">
-      <button onclick="changeMonth(-1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Предыдущий месяц">&lt;</button>
+      <button type="button" onclick="changeMonth(-1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Предыдущий месяц">&lt;</button>
       <span id="currentMonthLabel" class="text-white">Декабрь 2026</span>
-      <button onclick="changeMonth(1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Следующий месяц">&gt;</button>
+      <button type="button" onclick="changeMonth(1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Следующий месяц">&gt;</button>
     </div>
 
     <div id="daysList" class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:max-h-[48vh] pb-1 md:pb-0 pr-0.5"></div>
 
     <div class="sidebar-frame mt-auto p-1.5 flex gap-1.5">
-      <button onclick="exportData()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
+      <button type="button" onclick="exportData()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
         Экспорт
       </button>
-      <button onclick="document.getElementById('importFileInput').click()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
+      <button type="button" onclick="document.getElementById('importFileInput').click()" class="flex-1 py-2 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
         Импорт
       </button>
       <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)" />
@@ -424,7 +351,7 @@
       <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">8 декабря 2026</h1>
+            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">16 декабря 2026</h1>
             <span id="dayStatusBadge" class="text-xs font-semibold px-2.5 py-1 text-gray-400">
               Сегодня
             </span>
@@ -433,13 +360,13 @@
             <span id="dayScoreBadge" class="text-sm font-bold px-3 py-1 text-white">
               0 баллов
             </span>
-            <button onclick="recalcStats()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
+            <button type="button" onclick="recalcStats()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
               ↻ Пересчитать статистику
             </button>
           </div>
         </div>
 
-        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Вторник</div>
+        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Среда</div>
 
         <div class="flex flex-col sm:flex-row gap-2">
           <input
@@ -449,7 +376,7 @@
             class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
             onkeydown="if(event.key==='Enter') saveCustomDayName()"
           />
-          <button onclick="saveCustomDayName()" class="px-4 py-2 text-sm font-semibold text-gray-200 hover:text-white cursor-pointer">
+          <button type="button" onclick="saveCustomDayName()" class="px-4 py-2 text-sm font-semibold text-gray-200 hover:text-white cursor-pointer">
             Сохранить
           </button>
         </div>
@@ -457,13 +384,16 @@
 
       <section class="frameless-block flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-emerald-400 m-0">Бытовые задачи</h2>
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-lg font-bold text-emerald-400 m-0">Бытовые задачи</h2>
+            <span id="routineProgressBadge" class="text-xs font-extrabold text-emerald-300">0 / 0</span>
+          </div>
           <div class="flex items-center gap-3">
-            <button onclick="openRoutineModalForCurrentDay()" class="px-2.5 py-1 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
+            <button type="button" onclick="openRoutineModalForCurrentDay()" class="px-2.5 py-1 text-xs font-semibold text-gray-300 hover:text-white cursor-pointer">
               Изменить список
             </button>
             <span id="dayTypeBadge" class="px-2 py-1 text-emerald-400 text-xs font-semibold">
-              Вторник
+              Среда
             </span>
           </div>
         </div>
@@ -473,7 +403,7 @@
       <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-bold text-amber-400 m-0">События и значки дня</h2>
-          <button onclick="toggleEventForm()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
+          <button type="button" onclick="toggleEventForm()" class="px-3 py-1.5 text-amber-400 hover:text-amber-300 text-sm font-semibold cursor-pointer">
             + Добавить событие
           </button>
         </div>
@@ -490,7 +420,7 @@
               class="flex-1 bg-black px-3 py-2.5 text-sm text-white placeholder-gray-500"
               onkeydown="if(event.key==='Enter') addEvent()"
             />
-            <button onclick="addEvent()" class="px-5 py-2.5 text-amber-300 hover:text-amber-200 text-sm font-bold cursor-pointer">
+            <button type="button" onclick="addEvent()" class="px-5 py-2.5 text-amber-300 hover:text-amber-200 text-sm font-bold cursor-pointer">
               Сохранить
             </button>
           </div>
@@ -504,6 +434,14 @@
           <div class="flex items-center gap-2.5">
             <span id="specialSectionBadge" class="inline-flex items-center justify-center"></span>
             <h2 class="text-lg font-bold text-purple-400 m-0">Особые задачи</h2>
+            <button
+              id="specialScopeToggleBtn"
+              type="button"
+              onclick="toggleSpecialScopeMode()"
+              class="px-2.5 py-1 rounded-lg border border-[#3f3f46] text-xs font-bold text-purple-300 hover:text-white cursor-pointer"
+            >
+              До сегодня и сегодня
+            </button>
           </div>
           <span class="text-xs font-semibold text-purple-300">+3 балла за выполнение</span>
         </div>
@@ -516,7 +454,7 @@
             class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
             onkeydown="if(event.key==='Enter') addSpecialTask()"
           />
-          <button onclick="addSpecialTask()" class="px-4 py-2 text-purple-300 hover:text-purple-200 text-sm font-semibold cursor-pointer">
+          <button type="button" onclick="addSpecialTask()" class="px-4 py-2 text-purple-300 hover:text-purple-200 text-sm font-semibold cursor-pointer">
             Добавить
           </button>
         </div>
@@ -533,10 +471,10 @@
             <button id="fizzToggleBtn" type="button" onclick="toggleSodaFizz()" class="px-2.5 py-1 text-xs font-bold text-zinc-300 hover:text-white cursor-pointer">
               🫧 Включить шипение
             </button>
-            <button onclick="triggerReportEntryWave()" class="px-2.5 py-1 text-xs font-bold text-amber-400 hover:text-amber-300 cursor-pointer">
+            <button type="button" onclick="triggerReportEntryWave()" class="px-2.5 py-1 text-xs font-bold text-amber-400 hover:text-amber-300 cursor-pointer">
               ▶ Волна дня
             </button>
-            <button id="restoreReportHiddenBtn" onclick="restoreHiddenReportItems()" class="hidden px-2.5 py-1 text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
+            <button id="restoreReportHiddenBtn" type="button" onclick="restoreHiddenReportItems()" class="hidden px-2.5 py-1 text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
               Вернуть скрытые в отчёте
             </button>
             <span id="reportTotalScore" class="text-base font-bold px-3 py-1">
@@ -557,12 +495,11 @@
     </div>
   </main>
 
-  <!-- Модальное окно настройки бытовых дел -->
   <div id="routineModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
     <div class="bg-black w-full max-w-xl p-5 flex flex-col gap-4 border border-[#27272a] rounded-xl">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold m-0 text-white">Настройка бытовых дел по дням</h3>
-        <button onclick="closeRoutineModal()" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer">✕</button>
+        <button type="button" onclick="closeRoutineModal()" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer">✕</button>
       </div>
 
       <div id="weekdayTabs" class="grid grid-cols-7 gap-1.5"></div>
@@ -575,7 +512,7 @@
           class="flex-1 bg-black px-3 py-2 text-sm text-white placeholder-gray-500"
           onkeydown="if(event.key==='Enter') addRoutineTemplateTask()"
         />
-        <button onclick="addRoutineTemplateTask()" class="px-4 py-2 text-emerald-400 hover:text-emerald-300 text-sm font-semibold cursor-pointer">
+        <button type="button" onclick="addRoutineTemplateTask()" class="px-4 py-2 text-emerald-400 hover:text-emerald-300 text-sm font-semibold cursor-pointer">
           Добавить
         </button>
       </div>
@@ -584,12 +521,11 @@
     </div>
   </div>
 
-  <!-- Модальное окно подсказки установки ярлыка -->
   <div id="shortcutModal" class="hidden fixed inset-0 bg-black/90 z-50 items-center justify-center p-4">
     <div class="bg-black w-full max-w-sm p-5 flex flex-col gap-3 border border-[#27272a] rounded-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold m-0 text-white">Ярлык «Записи X»</h3>
-        <button onclick="closeShortcutModal()" class="text-gray-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+        <button type="button" onclick="closeShortcutModal()" class="text-gray-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-gray-300 leading-relaxed m-0">
         Добавь приложение на главный экран, чтобы открывать его в один клик без адресной строки:
@@ -599,7 +535,7 @@
         <li><strong class="text-white">iPhone (Safari):</strong> кнопка <strong class="text-white">«Поделиться»</strong> снизу → <strong class="text-emerald-400">«На экран „Домой“»</strong>.</li>
         <li><strong class="text-white">ПК (Chrome / Edge):</strong> значок установки в правой части адресной строки.</li>
       </ul>
-      <button onclick="closeShortcutModal()" class="w-full py-2 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold cursor-pointer">
+      <button type="button" onclick="closeShortcutModal()" class="w-full py-2 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold cursor-pointer">
         Понятно
       </button>
     </div>
@@ -607,63 +543,19 @@
 
   <div id="toastMsg" class="hidden fixed bottom-4 right-4 bg-black text-white text-xs font-semibold px-3.5 py-2 z-50 border border-[#27272a] rounded-lg"></div>
 
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-    import {
-      initializeFirestore,
-      persistentLocalCache,
-      persistentMultipleTabManager,
-      doc,
-      setDoc,
-      onSnapshot
-    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDGes_jPfqfsYetDgh5a1997XkoaVvXVsU",
-      authDomain: "x-zapisi.firebaseapp.com",
-      projectId: "x-zapisi",
-      storageBucket: "x-zapisi.firebasestorage.app",
-      messagingSenderId: "990431642864",
-      appId: "1:990431642864:web:4d722736abb3cb6d6aee35",
-      measurementId: "G-M2GPGX16M9"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const googleProvider = new GoogleAuthProvider();
-    const db = initializeFirestore(app, {
-      localCache: persistentLocalCache({
-        tabManager: persistentMultipleTabManager()
-      })
-    });
-
-    const APP_PASSWORD = '33333kkk';
+  <script>
     const STORAGE_KEY = 'zapisi_x_app_v4';
     const LEGACY_STORAGE_KEYS = ['zapisi_x_app_v3'];
-    let currentUser = null;
-    let userDocRef = null;
-    let unsubscribeDoc = null;
-    let isRemoteUpdate = false;
-    let isPasswordUnlocked = false;
     let deferredInstallPrompt = null;
+    let showUpToSelectedDaySpecial = false;
+    let editingEventId = null;
 
-    // Вибрация на смартфоне
     function triggerHaptic(pattern = 18) {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate(pattern);
-        }
+        if (navigator.vibrate) navigator.vibrate(pattern);
       } catch (e) {}
     }
 
-    // Аудиодвижок: все 13 значков, обрезанная труба 2.5с, шипение пробирки и звон стекла
     let isMuted = false;
     let isFizzPlaying = false;
     let lastReportPercent = 0;
@@ -711,12 +603,6 @@
         clearTimeout(pipeStopTimer);
         pipeStopTimer = null;
       }
-      if (window._metalPipeEl) {
-        try {
-          window._metalPipeEl.pause();
-          window._metalPipeEl.currentTime = 0;
-        } catch (e) {}
-      }
       activeSoundNodes.forEach(({ osc, gain }) => {
         try {
           if (audioCtx && gain) {
@@ -754,7 +640,6 @@
       activeSoundNodes.push({ osc, gain });
     }
 
-    // Звук трубы строго обрезан на 2.5с с плавным затуханием без наложения
     function playMetalPipeCapped(ctx, out) {
       const maxDur = 2.5;
       const now = ctx.currentTime;
@@ -812,7 +697,6 @@
 
         switch (iconId) {
           case 'brilliant':
-            // !! Блестящее (+5): яркий фанфарный арпеджио-аккорд + высокий искрящийся перелив
             playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.34, vol: 0.38 });
             playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.05, duration: 0.34, vol: 0.38 });
             playTone(ctx, out, { type: 'triangle', freq: 783.99, delay: 0.10, duration: 0.36, vol: 0.40 });
@@ -820,54 +704,44 @@
             playTone(ctx, out, { type: 'sine',     freq: 1567.98, delay: 0.21, duration: 0.42, vol: 0.26 });
             break;
           case 'great':
-            // ! Отличное (+4): мощный двойной взлёт вверх с ярким обертоном
             playTone(ctx, out, { type: 'triangle', freq: 587.33, endFreq: 640, delay: 0.00, duration: 0.16, vol: 0.40 });
             playTone(ctx, out, { type: 'triangle', freq: 880.00, delay: 0.07, duration: 0.34, vol: 0.44 });
             playTone(ctx, out, { type: 'sine',     freq: 1318.5, delay: 0.08, duration: 0.30, vol: 0.24 });
             break;
           case 'best':
-            // ★ Лучшее (+3): звёздный перезвон из трёх чистых нот
             playTone(ctx, out, { type: 'sine',     freq: 493.88, delay: 0.00, duration: 0.24, vol: 0.38 });
             playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.06, duration: 0.28, vol: 0.38 });
             playTone(ctx, out, { type: 'sine',     freq: 987.77, delay: 0.12, duration: 0.38, vol: 0.42 });
             break;
           case 'good_book':
-            // 👍 Приятное (+3): весёлый «пузырёк» с подпрыгиванием вверх
             playTone(ctx, out, { type: 'sine',     freq: 360, endFreq: 720, delay: 0.00, duration: 0.13, vol: 0.40 });
             playTone(ctx, out, { type: 'triangle', freq: 760, endFreq: 960, delay: 0.08, duration: 0.22, vol: 0.38 });
             break;
           case 'dubious_pos':
-            // !? Неоднозначное (+2): игривый скачок вверх и вопросительный откат
             playTone(ctx, out, { type: 'triangle', freq: 440, endFreq: 680, delay: 0.00, duration: 0.14, vol: 0.38 });
             playTone(ctx, out, { type: 'sine',     freq: 640, endFreq: 500, delay: 0.11, duration: 0.20, vol: 0.36 });
             break;
           case 'ok':
-            // ✓ Верное (+1): звонкий двойной «динь-дон» в стиле Duolingo
             playTone(ctx, out, { type: 'triangle', freq: 523.25, delay: 0.00, duration: 0.18, vol: 0.40 });
             playTone(ctx, out, { type: 'triangle', freq: 659.25, delay: 0.07, duration: 0.30, vol: 0.44 });
             break;
           case 'book':
-            // ⏸ Банальное (0): двойной деревянный стук маримбы
             playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 250, delay: 0.00, duration: 0.08, vol: 0.40, attack: 0.004 });
             playTone(ctx, out, { type: 'sine', freq: 340, endFreq: 250, delay: 0.085, duration: 0.08, vol: 0.34, attack: 0.004 });
             break;
           case 'forced':
-            // ➔ Вынужденный ход (0): быстрый свистящий пролёт
             playTone(ctx, out, { type: 'sine',     freq: 220, endFreq: 760, delay: 0.00, duration: 0.14, vol: 0.38 });
             playTone(ctx, out, { type: 'triangle', freq: 560, endFreq: 480, delay: 0.10, duration: 0.13, vol: 0.34 });
             break;
           case 'dubious':
-            // ?! Сомнительно (-2): скептический скользящий тон вниз
             playTone(ctx, out, { type: 'triangle', freq: 466.16, endFreq: 392.00, delay: 0.00, duration: 0.16, vol: 0.38 });
             playTone(ctx, out, { type: 'sawtooth', freq: 369.99, endFreq: 280.00, delay: 0.11, duration: 0.24, vol: 0.26 });
             break;
           case 'mistake':
-            // ✕ Упущенный шанс (-2): глухой удар + резкий жужжащий отказ
             playTone(ctx, out, { type: 'sawtooth', freq: 220, endFreq: 150, delay: 0.00, duration: 0.16, vol: 0.36, attack: 0.005 });
             playTone(ctx, out, { type: 'sawtooth', freq: 185, endFreq: 125, delay: 0.10, duration: 0.24, vol: 0.38, attack: 0.005 });
             break;
           case 'miss':
-            // ? Слабое действие (-3): нисходящий минорный провал
             playTone(ctx, out, { type: 'triangle', freq: 392.00, delay: 0.00, duration: 0.18, vol: 0.40 });
             playTone(ctx, out, { type: 'triangle', freq: 311.13, endFreq: 246.94, delay: 0.11, duration: 0.30, vol: 0.40 });
             break;
@@ -875,7 +749,6 @@
             playMetalPipeCapped(ctx, out);
             break;
           case 'delta':
-            // δ Особая задача (+3): кристаллический перезвон с эхом
             playTone(ctx, out, { type: 'sine', freq: 659.25,  delay: 0.00, duration: 0.40, vol: 0.38 });
             playTone(ctx, out, { type: 'sine', freq: 987.77,  delay: 0.05, duration: 0.42, vol: 0.36 });
             playTone(ctx, out, { type: 'sine', freq: 1318.51, delay: 0.10, duration: 0.48, vol: 0.38 });
@@ -885,7 +758,6 @@
       } catch (e) {}
     }
 
-    // Громкость фонового шипения зависит от процентов и реагирует на волну значков
     function getFizzVolumeForPercent(percent = lastReportPercent, boostDelta = 0) {
       const ratio = Math.max(0, Math.min(1, Number(percent) / 100));
       const base = 0.07 + ratio * 0.42;
@@ -1146,60 +1018,6 @@
       }
     };
 
-    // Логика пароля 33333kkk
-    const passwordGateEl = document.getElementById('passwordGate');
-    const appPasswordInput = document.getElementById('appPasswordInput');
-
-    function syncGateVisibility() {
-      const authGate = document.getElementById('authGate');
-      if (!isPasswordUnlocked) {
-        passwordGateEl.classList.remove('hidden');
-        authGate.classList.add('hidden');
-        return;
-      }
-      passwordGateEl.classList.add('hidden');
-      if (!currentUser) {
-        authGate.classList.remove('hidden');
-      } else {
-        authGate.classList.add('hidden');
-      }
-    }
-
-    window.lockAppScreen = function() {
-      isPasswordUnlocked = false;
-      waveTimers.forEach(t => clearTimeout(t));
-      stopSodaFizzLoop();
-      appPasswordInput.value = '';
-      syncGateVisibility();
-      setTimeout(() => appPasswordInput.focus(), 50);
-    };
-
-    appPasswordInput.addEventListener('input', () => {
-      const val = appPasswordInput.value;
-      if (val === APP_PASSWORD) {
-        initAudio();
-        triggerHaptic([15, 25, 20]);
-        isPasswordUnlocked = true;
-        appPasswordInput.value = '';
-        syncGateVisibility();
-      } else if (val.length >= APP_PASSWORD.length) {
-        const card = document.getElementById('passwordCard');
-        const hint = document.getElementById('passwordGateHint');
-        triggerHaptic([40, 30, 40]);
-        card.classList.remove('lock-shake');
-        void card.offsetWidth;
-        card.classList.add('lock-shake');
-        hint.textContent = 'Неверный пароль';
-        hint.className = 'text-[11px] text-red-400 font-bold min-h-[16px]';
-        setTimeout(() => {
-          appPasswordInput.value = '';
-          hint.textContent = 'Откроется автоматически при верном вводе';
-          hint.className = 'text-[11px] text-gray-500 min-h-[16px]';
-        }, 550);
-      }
-    });
-
-    // Установка ярлыка PWA
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -1224,35 +1042,70 @@
     };
 
     function createEmptyWeekdayTemplates() {
-      return {
-        0: [],
-        1: [],
-        2: [],
-        3: [],
-        4: [],
-        5: [],
-        6: []
-      };
+      return { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    }
+
+    function normalizeTitleKey(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function collapseRoutineList(rawList, dateKey = 'rt') {
+      if (!Array.isArray(rawList)) return [];
+      const result = [];
+      const indexByKey = new Map();
+
+      rawList.forEach((item, idx) => {
+        if (!item) return;
+        const isObj = typeof item === 'object';
+        const title = String(isObj ? (item.title || '') : item).trim();
+        if (!title) return;
+
+        const norm = normalizeTitleKey(title);
+        const itemCount = isObj ? Math.max(1, Math.min(8, Number(item.count) || (Array.isArray(item.checks) ? item.checks.length : 1))) : 1;
+        let itemChecks = [];
+        if (isObj && Array.isArray(item.checks)) {
+          itemChecks = item.checks.slice(0, itemCount).map(Boolean);
+          while (itemChecks.length < itemCount) itemChecks.push(false);
+        } else {
+          const singleDone = isObj ? Boolean(item.done) : false;
+          itemChecks = Array.from({ length: itemCount }, (_, i) => (i === 0 ? singleDone : false));
+        }
+
+        if (indexByKey.has(norm)) {
+          const existingIdx = indexByKey.get(norm);
+          const existing = result[existingIdx];
+          existing.count = Math.min(8, existing.count + itemCount);
+          existing.checks = existing.checks.concat(itemChecks).slice(0, existing.count);
+        } else {
+          const entry = {
+            id: (isObj && item.id) ? item.id : `rt_${dateKey}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            count: itemCount,
+            checks: itemChecks
+          };
+          indexByKey.set(norm, result.length);
+          result.push(entry);
+        }
+      });
+
+      return result;
     }
 
     function normalizeRoutineTemplates(rawTpl) {
       const base = createEmptyWeekdayTemplates();
       if (!rawTpl || typeof rawTpl !== 'object') return base;
       for (let d = 0; d <= 6; d++) {
-        if (Array.isArray(rawTpl[d])) {
-          base[d] = [...rawTpl[d]];
-        } else if (Array.isArray(rawTpl[String(d)])) {
-          base[d] = [...rawTpl[String(d)]];
-        }
+        const arr = Array.isArray(rawTpl[d]) ? rawTpl[d] : (Array.isArray(rawTpl[String(d)]) ? rawTpl[String(d)] : []);
+        base[d] = collapseRoutineList(arr, `tpl_${d}`);
       }
       if (Array.isArray(rawTpl.weekday) && rawTpl.weekday.length > 0) {
         [1, 2, 3, 4, 5].forEach(d => {
-          if (base[d].length === 0) base[d] = [...rawTpl.weekday];
+          if (base[d].length === 0) base[d] = collapseRoutineList(rawTpl.weekday, `tpl_wd_${d}`);
         });
       }
       if (Array.isArray(rawTpl.weekend) && rawTpl.weekend.length > 0) {
         [0, 6].forEach(d => {
-          if (base[d].length === 0) base[d] = [...rawTpl.weekend];
+          if (base[d].length === 0) base[d] = collapseRoutineList(rawTpl.weekend, `tpl_we_${d}`);
         });
       }
       return base;
@@ -1273,339 +1126,26 @@
         });
     }
 
-    // Встроенные стартовые данные из твоего актуального бэкапа
     const INITIAL_EMBEDDED_DATA = {
-      "updatedAt": 1797277330856,
-      "routineTemplates": {
-        "0": ["протеин", "сделать зарядку", "сделать зарядку", "уроки", "почистил зубы", "почистил зубы", "порисовал", "слепая печать", "посмотреть что-то"],
-        "1": ["Почистить зубы", "Порисовать", "Сделать зарядку", "Сделать уроки", "Выпить протеин", "Почистить зубы", "Сделать зарядку", "Поиграть", "слепая печать"],
-        "2": ["Почистить зубы", "Порисовать", "Сходить на треню", "Сделать уроки", "Выпить протеин", "Почистить зубы", "Сделать зарядку", "Сделать зарядку", "слепая печать", "посмотреть что-то"],
-        "3": ["Почистить зубы", "Порисовать", "Поиграть", "Уроки", "Почистить зубы", "Сделать зарядку", "Сделать зарядку", "Выпить протеин", "слепая печать"],
-        "4": ["протеин", "почистить зубы", "сделать зарядку", "треня", "порисовать", "почистить зубы", "сделать зарядку", "слепая печать", "посмотрел с мамой"],
-        "5": ["Протеин", "Сделать зарядку", "Сделать зарядку", "Порисовать", "Поиграть", "Почистить зубы", "Почистить зубы", "Слепая печать", "посмотрел с мамой"],
-        "6": ["Зарядил все предметы", "протеин", "посмотрел с мамой", "сделал зарядку", "почистил зубы", "поиграл", "слепая печать", "сделал зарядку", "почистил зубы", "треня"]
+      updatedAt: 1797404884767,
+      routineTemplates: {
+        0: ['Сделать зарядку', 'Почистить зубы', 'Поиграть', 'Почитать', 'Покупаться', 'Выпить протеин', 'Посмотреть что нибудь', 'Сделать зарядку', 'Почистить зубы'],
+        1: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Сделать уроки', 'Слепая печать', 'Выпить протеин', 'Поиграть', 'Сделать зарядку', 'Почистить зубы'],
+        2: ['Порисовать', 'Почистить зубы', 'Сделать зарядку', 'Треня', 'Сделать уроки', 'Слепая печать', 'Выпить протеин', 'Посмотреть что нибудь', 'Сделать зарядку', 'Почистить зубы'],
+        3: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Сделать уроки', 'Слепая печать', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы'],
+        4: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Сделать уроки', 'Треня', 'Слепая печать', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы'],
+        5: ['Порисовать', 'Сделать зарядку', 'Почистить зубы', 'Поиграть', 'Почитать', 'Слепая печать', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы'],
+        6: ['Сделать зарядку', 'Почистить зубы', 'Зарядить все предметы', 'Сделать уроки', 'Поубираться', 'Треня', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы']
       },
-      "days": {
-        "2026-12-14": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-14_1796767270507_wfba", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-14_1796767275171_gccy", "title": "Порисовать", "done": true },
-            { "id": "rt_2026-12-14_1796767284987_1ey2", "title": "Сделать зарядку", "done": true },
-            { "id": "rt_2026-12-14_1796767292422_brch", "title": "Сделать уроки", "done": false },
-            { "id": "rt_2026-12-14_1796767302208_y0fp", "title": "Выпить протеин", "done": false },
-            { "id": "rt_2026-12-14_1796767335822_k4vi", "title": "Поиграть", "done": false },
-            { "id": "rt_2026-12-14_1796936917406_y52v", "title": "слепая печать", "done": false }
-          ],
-          "events": []
-        },
-        "2026-11-22": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796579370679", "desc": "посмотрел все папины видео", "iconId": "good_book" },
-            { "id": "ev_1796801688949_78", "iconId": "good_book", "desc": "Сырный суп" }
-          ]
-        },
-        "2026-11-29": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "desc": "прошёл второе длс к думу", "id": "ev_1796579802356", "iconId": "great" },
-            { "desc": "покупался", "iconId": "book", "id": "ev_1796579854509" },
-            { "id": "ev_1796579907455", "iconId": "forced", "desc": "мы должны были пойти в школу, но сразу после этого был прилёт" },
-            { "id": "ev_1796802225064_623", "iconId": "ok", "desc": "Дорисовал А6" },
-            { "iconId": "mistake", "desc": "не сделал все уроки на выходных", "id": "ev_1796802257667_803" }
-          ]
-        },
-        "2026-12-06": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796579380015", "iconId": "good_book", "desc": "посмотрел все папины видео" },
-            { "desc": "Кинул дум ну или прошёл по своему", "iconId": "dubious_pos", "id": "ev_1796767426376_10" },
-            { "desc": "В среднем плохие выходные", "iconId": "blunder", "id": "ev_1796802831600_867" }
-          ]
-        },
-        "2026-12-01": { "customName": "Ничего", "routineTasks": [], "events": [] },
-        "2026-12-05": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "iconId": "blunder", "id": "ev_1796802746402_57", "desc": "Забыл сменку" },
-            { "iconId": "best", "desc": "Поел фондан", "id": "ev_1796802785181_642" }
-          ]
-        },
-        "2026-12-02": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796802571369_598", "iconId": "blunder", "desc": "Потерял краску U2" },
-            { "id": "ev_1796802625326_775", "desc": "Дорисовал U3", "iconId": "ok" },
-            { "id": "ev_1796802637895_29", "iconId": "great", "desc": "Прошёл дум орда мод" }
-          ]
-        },
-        "2026-12-10": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-10_1796936758188_j9an", "title": "протеин", "done": false },
-            { "id": "rt_2026-12-10_1796936767870_123g", "title": "почистить зубы", "done": true },
-            { "id": "rt_2026-12-10_1796936774892_4fd5", "title": "сделать зарядку", "done": true },
-            { "id": "rt_2026-12-10_1796936777222_sqvt", "title": "треня", "done": true },
-            { "id": "rt_2026-12-10_1796936783028_6k44", "title": "порисовать", "done": false },
-            { "id": "rt_2026-12-10_1796936791881_6vf2", "title": "почистить зубы", "done": true },
-            { "id": "rt_2026-12-10_1796936798967_1q08", "title": "сделать зарядку", "done": true },
-            { "id": "rt_2026-12-10_1796936830788_b1l6", "title": "слепая печать", "done": true },
-            { "id": "rt_2026-12-10_1796936870540_0eh5", "title": "поиграть", "done": true },
-            { "id": "rt_2026-12-10_1797155645144_dgwl", "title": "посмотрел с мамой", "done": true }
-          ],
-          "events": [
-            { "id": "ev_1796936994094_814", "desc": "делал прес неправильно", "iconId": "blunder" },
-            { "id": "ev_1796998344017_75", "iconId": "miss", "desc": "обжог язык" }
-          ]
-        },
-        "2026-12-11": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-11_1797059681512_7kfb", "title": "Протеин", "done": true },
-            { "id": "rt_2026-12-11_1797059688054_jp2f", "title": "Сделать зарядку", "done": false },
-            { "id": "rt_2026-12-11_1797059691992_h1m7", "title": "Сделать зарядку", "done": false },
-            { "id": "rt_2026-12-11_1797059723839_rl36", "title": "Порисовать", "done": true },
-            { "id": "rt_2026-12-11_1797059728508_bbh2", "title": "Поиграть", "done": true },
-            { "id": "rt_2026-12-11_1797059737843_wb0k", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-11_1797059744156_j357", "title": "Почистить зубы", "done": false },
-            { "id": "rt_2026-12-11_1797059772751_3jwf", "title": "Слепая печать", "done": true },
-            { "id": "rt_2026-12-11_1797155595578_syoq", "title": "посмотрел с мамой", "done": true }
-          ],
-          "events": [
-            { "iconId": "mistake", "id": "ev_1796998392153_122", "desc": "уранил макароны" },
-            { "desc": "Приготовил желешку", "id": "ev_1797059639022_412", "iconId": "ok" },
-            { "id": "ev_1797061411122_645", "desc": "Дорисовал U3", "iconId": "good_book" }
-          ]
-        },
-        "2026-12-07": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-07_1796767270505_b3t5", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-07_1796767275170_p1z7", "title": "Порисовать", "done": true },
-            { "id": "rt_2026-12-07_1796767284986_xv2o", "title": "Сделать зарядку", "done": true },
-            { "id": "rt_2026-12-07_1796767292422_cxsb", "title": "Сделать уроки", "done": true },
-            { "id": "rt_2026-12-07_1796767302208_4rh1", "title": "Выпить протеин", "done": true },
-            { "id": "rt_2026-12-07_1796767316088_kjsy", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-07_1796767331788_vran", "title": "Сделать зарядку", "done": true },
-            { "id": "rt_2026-12-07_1796767335822_zul2", "title": "Поиграть", "done": true },
-            { "id": "rt_2026-12-07_1796936917406_q8ie", "title": "слепая печать", "done": true }
-          ],
-          "events": [
-            { "id": "ev_1796802881413_431", "iconId": "best", "desc": "Решил проблему с краской" },
-            { "id": "ev_1796802942539_655", "desc": "Мало поиграл", "iconId": "dubious" }
-          ]
-        },
-        "2026-11-30": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796580118847", "desc": "пережрал", "iconId": "mistake" },
-            { "id": "ev_1796802330186_538", "desc": "Дорисовал G1", "iconId": "ok" },
-            { "desc": "Перешёл в хром", "id": "ev_1796802399530_814", "iconId": "best" }
-          ]
-        },
-        "2026-12-03": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "iconId": "brilliant", "id": "ev_1796802691594_279", "desc": "Посетил новый спортзал" },
-            { "desc": "Не сделал биологию", "iconId": "forced", "id": "ev_1796802714628_273" }
-          ]
-        },
-        "2026-11-20": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796801506471_405", "desc": "Покупался", "iconId": "dubious" },
-            { "iconId": "mistake", "desc": "Не сделал тест по физике", "id": "ev_1796801540078_246" }
-          ]
-        },
-        "2026-12-08": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-08_1796766255233_p5wn", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-08_1796766267766_we57", "title": "Порисовать", "done": false },
-            { "id": "rt_2026-12-08_1796766277632_kkib", "title": "Сходить на треню", "done": true },
-            { "id": "rt_2026-12-08_1796766284634_g5p6", "title": "Сделать уроки", "done": true },
-            { "id": "rt_2026-12-08_1796766379485_vnyw", "title": "Выпить протеин", "done": false },
-            { "id": "rt_2026-12-08_1796766390931_ixs4", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-08_1796766401792_ntwc", "title": "Сделать зарядку", "done": true },
-            { "id": "rt_2026-12-08_1796766403598_t3mw", "title": "Сделать зарядку", "done": false },
-            { "id": "rt_2026-12-08_1796766486344_kjnc", "title": "Поиграть", "done": false },
-            { "id": "rt_2026-12-08_1796936938997_tcsu", "title": "слепая печать", "done": true }
-          ],
-          "events": [
-            { "iconId": "miss", "id": "ev_1796802994238_106", "desc": "Поздно лёг спать" },
-            { "desc": "Доделал приложение", "id": "ev_1796803008704_392", "iconId": "brilliant" },
-            { "id": "ev_1796803066062_850", "iconId": "great", "desc": "Вес 53 что меня удивило если посмотреть на моё питание" },
-            { "desc": "Заморозил абонемент", "iconId": "good_book", "id": "ev_1796803094483_87" },
-            { "desc": "забыл сделать одно упражнение", "iconId": "mistake", "id": "ev_1796845713577_450" }
-          ]
-        },
-        "2026-11-27": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "desc": "собрание самоврядування", "id": "ev_1796579688486", "iconId": "ok" },
-            { "id": "ev_1796801942797_311", "iconId": "miss", "desc": "взял ирину футболку (ктож знал что она фанатка гагарина)" }
-          ]
-        },
-        "2026-12-09": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-09_1796801267702_0qtx", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-09_1796801320750_b0bu", "title": "Порисовать", "done": true },
-            { "id": "rt_2026-12-09_1796801325086_y67x", "title": "Поиграть", "done": true },
-            { "id": "rt_2026-12-09_1796801328244_koyb", "title": "Уроки", "done": true },
-            { "id": "rt_2026-12-09_1796801335400_jpk3", "title": "Почистить зубы", "done": true },
-            { "id": "rt_2026-12-09_1796801351323_dl5m", "title": "Сделать зарядку", "done": true },
-            { "id": "rt_2026-12-09_1796801353702_5d7b", "title": "Сделать зарядку", "done": true },
-            { "id": "rt_2026-12-09_1796801421411_6pht", "title": "Выпить протеин", "done": false },
-            { "id": "rt_2026-12-09_1796936954662_isto", "title": "слепая печать", "done": true }
-          ],
-          "events": [
-            { "id": "ev_1796886892731_509", "desc": "довольно много поиграл с 41 до 75 проц ФЕЗ", "iconId": "good_book" },
-            { "id": "ev_1796886954220_229", "iconId": "dubious_pos", "desc": "попробовал написать лабу по физике наполовину в тетради а второю половину в вёрде" }
-          ]
-        },
-        "2026-11-26": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796801902346_684", "iconId": "best", "desc": "Начал учить быструю печать" }
-          ]
-        },
-        "2026-11-25": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796579492104", "desc": "покушал фруктов", "iconId": "ok" },
-            { "id": "ev_1796801855270_149", "desc": "Фан клуб вани", "iconId": "ok" }
-          ]
-        },
-        "2026-11-21": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796801603543_943", "desc": "Посмотрел с мамой много епизодов", "iconId": "ok" },
-            { "id": "ev_1796801672180_542", "desc": "Не сделал ничего полезного и не пошел на треню", "iconId": "blunder" }
-          ]
-        },
-        "2026-11-28": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "desc": "Вес 51,5 я думаю это ненадолго", "iconId": "good_book", "id": "ev_1796802196323_384" }
-          ]
-        },
-        "2026-11-24": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "iconId": "great", "desc": "прошёл первое длс к думу", "id": "ev_1796579466072" }
-          ]
-        },
-        "2026-12-13": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-13_1797183044178_9r19", "title": "протеин", "done": false },
-            { "id": "rt_2026-12-13_1797183059926_ahbp", "title": "сделать зарядку", "done": true },
-            { "id": "rt_2026-12-13_1797183080353_owkd", "title": "поиграть", "done": true },
-            { "id": "rt_2026-12-13_1797183086693_xb5x", "title": "сделать зарядку", "done": true },
-            { "id": "rt_2026-12-13_1797183089681_8mgp", "title": "уроки", "done": true },
-            { "id": "rt_2026-12-13_1797183139533_ts3e", "title": "почистил зубы", "done": true },
-            { "id": "rt_2026-12-13_1797183145259_9oq0", "title": "почистил зубы", "done": true },
-            { "id": "rt_2026-12-13_1797183152991_vw23", "title": "порисовал", "done": false },
-            { "id": "rt_2026-12-13_1797183183559_su7k", "title": "слепая печать", "done": true }
-          ],
-          "events": [
-            { "id": "ev_1797180469906_832", "desc": "PUKEY GODDESS SHOT TRICK", "iconId": "good_book" },
-            { "id": "ev_1797180477167_121", "desc": "снег поубирал", "iconId": "ok" }
-          ]
-        },
-        "2026-11-23": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "iconId": "brilliant", "id": "ev_1796579408567", "desc": "фоточелендж по физике" },
-            { "id": "ev_1796801735001_292", "iconId": "ok", "desc": "Дорисовал А5" }
-          ]
-        },
-        "2026-12-12": {
-          "customName": "",
-          "routineTasks": [
-            { "id": "rt_2026-12-12_1797093443460_0smg", "title": "Зарядил все предметы", "done": true },
-            { "id": "rt_2026-12-12_1797155500323_ve1c", "title": "протеин", "done": false },
-            { "id": "rt_2026-12-12_1797155507695_t3i2", "title": "посмотрел с мамой", "done": true },
-            { "id": "rt_2026-12-12_1797155515330_3p6p", "title": "сделал зарядку", "done": true },
-            { "id": "rt_2026-12-12_1797155522185_ktyc", "title": "почистил зубы", "done": true },
-            { "id": "rt_2026-12-12_1797155525919_qjbg", "title": "поиграл", "done": true },
-            { "id": "rt_2026-12-12_1797155531099_rbkr", "title": "слепая печать", "done": false },
-            { "id": "rt_2026-12-12_1797155544195_zzh2", "title": "сделал зарядку", "done": true },
-            { "id": "rt_2026-12-12_1797155573407_4chc", "title": "почистил зубы", "done": true },
-            { "id": "rt_2026-12-12_1797155577218_6ndo", "title": "треня", "done": true }
-          ],
-          "events": [
-            { "id": "ev_1797075366624_358", "iconId": "forced", "desc": "поубирал с утра из за того что была поломка на линии" },
-            { "id": "ev_1797155781585_55", "desc": "дима не пришёл на треню", "iconId": "book" },
-            { "id": "ev_1797155820058_479", "desc": "не поел фондан", "iconId": "mistake" }
-          ]
-        },
-        "2026-11-19": {
-          "customName": "",
-          "routineTasks": [],
-          "events": [
-            { "id": "ev_1796579176013", "desc": "помог дедушке с бойлером", "iconId": "ok" }
-          ]
-        },
-        "2026-12-04": { "customName": "Ничего", "routineTasks": [], "events": [] }
+      days: {
+        '2026-12-16': {
+          customName: '',
+          routineTasks: [],
+          events: []
+        }
       },
-      "specialTasks": [
-        { "id": "sp_1796766200378", "title": "Алиса хотела показать свои рекки", "targetDate": "2026-12-09", "completedDate": "2026-12-11" },
-        { "id": "sp_1796802120059", "title": "Посмотреть все даты день рождений родителей и друзей", "targetDate": "2026-12-10", "completedDate": "2026-12-11" },
-        { "id": "sp_1796802143681", "title": "Посмотреть видео папы", "targetDate": "2026-12-10", "completedDate": "2026-12-10" },
-        { "id": "sp_1796936700250", "title": "написать тренировки на месяц вперёд", "targetDate": "2026-12-12", "completedDate": "2026-12-12" },
-        { "id": "sp_1797001171476", "title": "астерикс и эликсир молодости", "targetDate": "2026-12-16", "completedDate": null },
-        { "id": "sp_1797001289472", "title": "удалить прошлый календарь", "targetDate": "2026-12-11", "completedDate": "2026-12-11" },
-        { "id": "sp_1797001386608", "title": "у алисы др 3 июля", "targetDate": "2027-06-27", "completedDate": null },
-        { "id": "sp_1797001415264", "title": "у папы др 25 сентября", "targetDate": "2027-09-18", "completedDate": null },
-        { "id": "sp_1797001463401", "title": "у мамы др 29", "targetDate": "2027-01-20", "completedDate": null },
-        { "id": "sp_1797001550180", "title": "у димы др 18 сделать песню про гугарчика", "targetDate": "2027-02-12", "completedDate": null },
-        { "id": "sp_1797001853464", "title": "у деда др 1 марта", "targetDate": "2027-02-23", "completedDate": null },
-        { "id": "sp_1797002001680", "title": "у бабушки др 3 августа", "targetDate": "2027-07-27", "completedDate": null },
-        { "id": "sp_1797060104769", "title": "Найти шапку", "targetDate": "2026-12-12", "completedDate": "2026-12-12" },
-        { "id": "sp_1797074718611_404", "title": "Посмотреть картины по ковбой бибоп", "targetDate": "2026-12-12", "completedDate": "2026-12-12" },
-        { "id": "sp_1797075072460_65", "title": "у мишы и маши др 25 июля", "targetDate": "2027-07-20", "completedDate": null },
-        { "id": "sp_1797075116436_955", "title": "у иры др 8 марта", "targetDate": "2027-03-02", "completedDate": null },
-        { "id": "sp_1797075226990_480", "title": "29 мая у димы др", "targetDate": "2027-05-22", "completedDate": null },
-        { "id": "sp_1797075292175_710", "title": "у дениса др 20 октября", "targetDate": "2027-10-20", "completedDate": null },
-        { "id": "sp_1797079194677_647", "title": "почистить комп", "targetDate": "2026-12-19", "completedDate": null },
-        { "id": "sp_1797155353540_450", "title": "почитать хитонер", "targetDate": "2026-12-13", "completedDate": null },
-        { "id": "sp_1797155358749_141", "title": "Делать каждый день по одному дополнительному делу из списка", "targetDate": "2026-12-13", "completedDate": null },
-        { "id": "sp_1797155367365_647", "title": "немного обновить приложение", "targetDate": "2026-12-13", "completedDate": null },
-        { "id": "sp_1797155374365_361", "title": "Переложить батончик в рюкзак", "targetDate": "2026-12-13", "completedDate": "2026-12-13" },
-        { "id": "sp_1797155389269_101", "title": "Обновить список в Вайбере", "targetDate": "2026-12-13", "completedDate": "2026-12-13" },
-        { "id": "sp_1797180625661_736", "title": "сделать какао", "targetDate": "2026-12-13", "completedDate": "2026-12-13" },
-        { "id": "sp_1797185141845_851", "title": "Нагружает ли мышка комп. Нет", "targetDate": "2026-12-13", "completedDate": "2026-12-13" },
-        { "id": "sp_1797186034587_135", "title": "поменять аккаунт на компе", "targetDate": "2026-12-13", "completedDate": null },
-        { "id": "sp_1797274514092_432", "title": "почитать хитонер", "targetDate": "2026-12-14", "completedDate": null },
-        { "id": "sp_1797274529579_32", "title": "Делать каждый день по одному дополнительному делу из списка", "targetDate": "2026-12-14", "completedDate": null },
-        { "id": "sp_1797274544266_31", "title": "поменять аккаунт на компе", "targetDate": "2026-12-14", "completedDate": null },
-        { "id": "sp_1797274628033_46", "title": "Обновить приложение а именно анимации звуковые эффекты пароль и ярлык", "targetDate": "2026-12-14", "completedDate": null },
-        { "id": "sp_1797274654714_66", "title": "поиграть с димой в майн", "targetDate": "2026-12-25", "completedDate": null },
-        { "id": "sp_1797274693639_646", "title": "Доделать историю обновлений и конечную версию преложения", "targetDate": "2026-12-25", "completedDate": null },
-        { "id": "sp_1797274767067_657", "title": "Поставить бытовые дела в правильном порядке", "targetDate": "2026-12-14", "completedDate": null },
-        { "id": "sp_1797277330855_528", "title": "Может сменим музыку майна на что то другое или типа того", "targetDate": "2026-12-20", "completedDate": null }
-      ],
-      "reportHiddenIds": [
-        "sp:2026-12-03:sp_1796666900056"
-      ]
+      specialTasks: [],
+      reportHiddenIds: []
     };
 
     const ICONS = [
@@ -1663,13 +1203,7 @@
         const events = Array.isArray(d.events)
           ? d.events.filter(ev => ev && ev.iconId !== 'surprise')
           : [];
-        const routineTasks = Array.isArray(d.routineTasks)
-          ? d.routineTasks.map((t, idx) => ({
-              id: t.id || `rt_${k}_${idx}`,
-              title: t.title || '',
-              done: Boolean(t.done)
-            }))
-          : [];
+        const routineTasks = collapseRoutineList(d.routineTasks || [], k);
         cleaned[k] = {
           customName: d.customName || '',
           routineTasks,
@@ -1698,7 +1232,9 @@
           }
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(INITIAL_EMBEDDED_DATA));
+      const def = JSON.parse(JSON.stringify(INITIAL_EMBEDDED_DATA));
+      def.routineTemplates = normalizeRoutineTemplates(def.routineTemplates);
+      return def;
     }
 
     let state = loadLocalState();
@@ -1709,123 +1245,12 @@
     let activeTplDayIndex = 1;
     let lastAddedEventId = null;
 
-    function setSyncLabel(text, colorClass) {
-      const el = document.getElementById('syncStatusLabel');
-      if (!el) return;
-      el.textContent = text;
-      el.className = `text-[11px] font-semibold break-words leading-tight ${colorClass}`;
-    }
-
-    function showAuthError(msg) {
-      const el = document.getElementById('authErrorMsg');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    }
-
-    document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-      document.getElementById('authErrorMsg').classList.add('hidden');
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        showAuthError('Не удалось войти через Google. Проверьте настройки входа в Firebase.');
-      }
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      if (unsubscribeDoc) {
-        unsubscribeDoc();
-        unsubscribeDoc = null;
-      }
-      userDocRef = null;
-      await signOut(auth);
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      const emailEl = document.getElementById('userEmailLabel');
-
-      if (!user) {
-        emailEl.textContent = 'Не выполнен вход';
-        setSyncLabel('Закрыто', 'text-gray-400');
-        syncGateVisibility();
-        return;
-      }
-
-      syncGateVisibility();
-      emailEl.textContent = user.email || 'Аккаунт';
-      userDocRef = doc(db, 'users', user.uid, 'zapisi_x', 'main_user_data');
-
-      if (unsubscribeDoc) {
-        unsubscribeDoc();
-      }
-
-      unsubscribeDoc = onSnapshot(userDocRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (data && data.days) {
-            const remoteUpdatedAt = Number(data.updatedAt) || 0;
-            const localUpdatedAt = Number(state.updatedAt) || 0;
-
-            if (remoteUpdatedAt >= localUpdatedAt || localUpdatedAt === 0) {
-              isRemoteUpdate = true;
-              state = {
-                updatedAt: remoteUpdatedAt,
-                routineTemplates: normalizeRoutineTemplates(data.routineTemplates),
-                days: sanitizeDays(data.days),
-                specialTasks: normalizeSpecialTasks(data.specialTasks),
-                reportHiddenIds: Array.isArray(data.reportHiddenIds) ? data.reportHiddenIds : []
-              };
-              try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              } catch (e) {}
-              renderAll();
-              isRemoteUpdate = false;
-            }
-            setSyncLabel(snap.metadata.fromCache ? 'Локально (кэш)' : 'Синхронизировано', snap.metadata.fromCache ? 'text-amber-400' : 'text-emerald-400');
-          }
-        } else {
-          const stamp = Date.now();
-          state.updatedAt = stamp;
-          setDoc(userDocRef, {
-            routineTemplates: state.routineTemplates,
-            days: state.days,
-            specialTasks: state.specialTasks,
-            reportHiddenIds: state.reportHiddenIds,
-            updatedAt: stamp
-          }).catch((err) => {
-            console.error('Ошибка первичной записи в Firestore:', err);
-          });
-        }
-      }, (err) => {
-        console.error('Ошибка подписки Firestore:', err);
-        setSyncLabel('Ошибка сети', 'text-red-400');
-      });
-    });
-
-    async function saveState() {
-      if (!isRemoteUpdate) {
-        state.updatedAt = Date.now();
-      }
+    function saveState() {
+      state.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.error('Ошибка записи в localStorage:', e);
-      }
-      if (isRemoteUpdate || !userDocRef) return;
-      try {
-        setSyncLabel('Сохранение...', 'text-amber-400');
-        await setDoc(userDocRef, {
-          routineTemplates: state.routineTemplates,
-          days: state.days,
-          specialTasks: state.specialTasks,
-          reportHiddenIds: state.reportHiddenIds || [],
-          updatedAt: state.updatedAt
-        }, { merge: true });
-        setSyncLabel('Синхронизировано', 'text-emerald-400');
-      } catch (e) {
-        console.error('Ошибка сохранения в Firestore:', e);
-        setSyncLabel('Локально (кэш)', 'text-amber-400');
       }
     }
 
@@ -1846,25 +1271,67 @@
       return `${y}-${m}-${day}`;
     }
 
+    function shiftDateKey(dateKey, deltaDays) {
+      const dt = parseDateKey(dateKey);
+      dt.setDate(dt.getDate() + deltaDays);
+      return toDateKey(dt);
+    }
+
+    function formatShortDateKey(dateKey) {
+      if (!dateKey) return '';
+      const dt = parseDateKey(dateKey);
+      return `${dt.getDate()} ${MONTHS_SHORT_RU[dt.getMonth()]}`;
+    }
+
     function parseDateKey(dateKey) {
       const [y, m, d] = dateKey.split('-').map(Number);
       return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function buildRoutineTasksFromTemplate(wd, dateKey) {
+      const tpl = state.routineTemplates[wd] || [];
+      return tpl.map((item, i) => {
+        const cnt = Math.max(1, Math.min(8, Number(item.count) || 1));
+        return {
+          id: `rt_${dateKey}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+          title: item.title,
+          count: cnt,
+          checks: Array.from({ length: cnt }, () => false)
+        };
+      });
     }
 
     function ensureDayData(dateKey, dateObj) {
       if (!state.days[dateKey]) {
         const dt = dateObj || parseDateKey(dateKey);
         const wd = dt.getDay();
-        const tpl = state.routineTemplates[wd] || [];
         state.days[dateKey] = {
           customName: '',
-          routineTasks: tpl.map((t, i) => ({ id: `rt_${dateKey}_${i}`, title: t, done: false })),
+          routineTasks: buildRoutineTasksFromTemplate(wd, dateKey),
           events: []
         };
-      } else if (!Array.isArray(state.days[dateKey].routineTasks)) {
-        state.days[dateKey].routineTasks = [];
+      } else {
+        state.days[dateKey].routineTasks = collapseRoutineList(state.days[dateKey].routineTasks || [], dateKey);
+        if (!Array.isArray(state.days[dateKey].events)) {
+          state.days[dateKey].events = [];
+        }
       }
       return state.days[dateKey];
+    }
+
+    function countRoutineChecks(routineTasks) {
+      let done = 0;
+      let total = 0;
+      (routineTasks || []).forEach(t => {
+        const cnt = Math.max(1, Number(t.count) || (Array.isArray(t.checks) ? t.checks.length : 1));
+        total += cnt;
+        if (Array.isArray(t.checks)) {
+          for (let i = 0; i < cnt; i++) {
+            if (t.checks[i]) done++;
+          }
+        }
+      });
+      return { done, total };
     }
 
     function getIconMeta(iconId) {
@@ -1991,11 +1458,13 @@
         viewYear++;
       }
       currentDate = new Date(viewYear, viewMonth, 1);
+      editingEventId = null;
       renderAll();
     };
 
     function selectDay(y, m, d) {
       currentDate = new Date(y, m, d);
+      editingEventId = null;
       renderAll();
     }
 
@@ -2069,22 +1538,45 @@
       dayTypeBadge.textContent = WEEKDAYS_RU[wd];
       dayTypeBadge.className = 'px-2 py-1 text-emerald-400 text-xs font-semibold';
 
+      const prog = countRoutineChecks(dayData.routineTasks);
+      const progBadge = document.getElementById('routineProgressBadge');
+      progBadge.textContent = `${prog.done} / ${prog.total}`;
+
       const rtContainer = document.getElementById('routineTasksContainer');
       if (!dayData.routineTasks || dayData.routineTasks.length === 0) {
         rtContainer.innerHTML = `<div class="text-sm text-gray-500">На ${WEEKDAYS_RU[wd].toLowerCase()} бытовых дел нет. Нажмите «Изменить список» выше, чтобы добавить дела.</div>`;
       } else {
         rtContainer.innerHTML = '';
         dayData.routineTasks.forEach((task, idx) => {
+          const cnt = Math.max(1, Number(task.count) || 1);
+          const checks = Array.isArray(task.checks) ? task.checks : Array.from({ length: cnt }, () => false);
+          const allChecked = checks.slice(0, cnt).every(Boolean);
+
+          const boxesHtml = Array.from({ length: cnt }, (_, cIdx) => `
+            <input
+              type="checkbox"
+              ${checks[cIdx] ? 'checked' : ''}
+              onchange="toggleRoutineCheck(${idx}, ${cIdx})"
+              class="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0"
+              title="Отметка ${cIdx + 1} из ${cnt}"
+            />
+          `).join('');
+
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 py-1';
+          row.className = 'flex items-center justify-between gap-2 py-1';
           row.innerHTML = `
-            <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white min-w-0">
-              <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleRoutineTask(${idx})" class="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0" />
-              <span class="${task.done ? 'line-through text-gray-500' : 'break-words'}">${escapeHtml(task.title)}</span>
-            </label>
-            <button onclick="deleteRoutineTaskInDay(${idx})" class="text-xs font-semibold text-gray-500 hover:text-red-400 shrink-0 cursor-pointer">
-              Удалить
-            </button>
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-1 shrink-0">${boxesHtml}</div>
+              <span class="text-sm ${allChecked ? 'line-through text-gray-500' : 'text-white'} break-words">${escapeHtml(task.title)}</span>
+              ${cnt > 1 ? `<span class="text-[11px] font-bold text-emerald-400 shrink-0">${cnt}×</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="moveRoutineTaskInDay(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === 0 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}" title="Вверх">↑</button>
+              <button type="button" onclick="moveRoutineTaskInDay(${idx}, 1)" ${idx === dayData.routineTasks.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === dayData.routineTasks.length - 1 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}" title="Вниз">↓</button>
+              <button type="button" onclick="deleteRoutineTaskInDay(${idx})" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer ml-1">
+                Удалить
+              </button>
+            </div>
           `;
           rtContainer.appendChild(row);
         });
@@ -2098,56 +1590,127 @@
         dayData.events.forEach(ev => {
           const meta = getIconMeta(ev.iconId);
           const isJustAdded = ev.id === lastAddedEventId;
+          const isEditing = editingEventId === ev.id;
           const item = document.createElement('div');
-          item.className = `${isJustAdded ? 'animate-row-in' : ''} flex items-center justify-between gap-3 py-1.5`;
-          item.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-              ${renderRoundBadge(ev.iconId, 36, '', isJustAdded ? `anim-${ev.iconId}` : '', true)}
-              <div class="flex flex-col min-w-0">
-                <span class="text-base text-white break-words">${escapeHtml(ev.desc)}</span>
-                <span class="text-xs font-semibold text-gray-400">${escapeHtml(meta.label)} · ${formatPointsShort(meta.points)}</span>
+          item.className = `${isJustAdded ? 'animate-row-in' : ''} flex flex-col gap-2 py-1.5`;
+
+          if (isEditing) {
+            const iconOptions = ICONS.map(ic =>
+              `<option value="${ic.id}" ${ic.id === ev.iconId ? 'selected' : ''}>${escapeHtml(ic.label)} (${formatPointsShort(ic.points)})</option>`
+            ).join('');
+            item.innerHTML = `
+              <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                <select id="editEventIcon_${escapeHtml(ev.id)}" class="border border-[#3f3f46] rounded-lg px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+                  ${iconOptions}
+                </select>
+                <input
+                  id="editEventDesc_${escapeHtml(ev.id)}"
+                  type="text"
+                  value="${escapeHtml(ev.desc)}"
+                  class="flex-1 border border-[#3f3f46] rounded-lg px-3 py-2 text-sm text-white"
+                  onkeydown="if(event.key==='Enter') saveEditEvent('${escapeHtml(ev.id)}')"
+                />
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="saveEditEvent('${escapeHtml(ev.id)}')" class="px-3 py-2 text-xs font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">Сохранить</button>
+                  <button type="button" onclick="cancelEditEvent()" class="px-2.5 py-2 text-xs font-semibold text-gray-400 hover:text-white cursor-pointer">Отмена</button>
+                </div>
               </div>
-            </div>
-            <button onclick="deleteEvent('${escapeHtml(ev.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 shrink-0 cursor-pointer">
-              Удалить
-            </button>
-          `;
+            `;
+          } else {
+            item.innerHTML = `
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${renderRoundBadge(ev.iconId, 36, '', isJustAdded ? `anim-${ev.iconId}` : '', true)}
+                  <div class="flex flex-col min-w-0">
+                    <span class="text-base text-white break-words">${escapeHtml(ev.desc)}</span>
+                    <span class="text-xs font-semibold text-gray-400">${escapeHtml(meta.label)} · ${formatPointsShort(meta.points)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <button type="button" onclick="startEditEvent('${escapeHtml(ev.id)}')" class="text-xs font-semibold text-amber-400 hover:text-amber-300 cursor-pointer">
+                    Изм.
+                  </button>
+                  <button type="button" onclick="deleteEvent('${escapeHtml(ev.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
+                    Удалить
+                  </button>
+                </div>
+              </div>
+            `;
+          }
           evContainer.appendChild(item);
         });
         lastAddedEventId = null;
       }
 
-      const spContainer = document.getElementById('specialTasksContainer');
+      const scopeBtn = document.getElementById('specialScopeToggleBtn');
+      if (scopeBtn) {
+        scopeBtn.textContent = showUpToSelectedDaySpecial ? '← Только выбранный день' : 'До сегодня и сегодня';
+      }
+
       const visibleSpecial = (state.specialTasks || []).filter(st => {
         if (!st) return false;
         const assignedDate = st.targetDate || st.scheduledDate || st.completedDate;
+        if (showUpToSelectedDaySpecial) {
+          if (st.completedDate && st.completedDate !== key) return false;
+          if (!assignedDate) return true;
+          return assignedDate <= key;
+        }
         if (assignedDate) {
           return assignedDate === key;
         }
         return !st.completedDate || st.completedDate === key;
       });
 
+      const spContainer = document.getElementById('specialTasksContainer');
       if (visibleSpecial.length === 0) {
         spContainer.innerHTML = `<div class="text-sm text-gray-500">Особых задач (δ) на этот день нет.</div>`;
       } else {
         spContainer.innerHTML = '';
         visibleSpecial.forEach(st => {
           const doneHere = st.completedDate === key;
+          const assignedDate = st.targetDate || st.scheduledDate || null;
+          const isOverdue = !doneHere && assignedDate && assignedDate < key;
+          const isCurrent = !doneHere && assignedDate && assignedDate === key;
+          const nextDayKey = shiftDateKey(key, 1);
+
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 py-1';
+          row.className = 'flex flex-wrap items-center justify-between gap-2 py-1';
           row.innerHTML = `
-            <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white">
-              <input type="checkbox" ${doneHere ? 'checked' : ''} onchange="toggleSpecialTask('${escapeHtml(st.id)}', '${key}')" class="w-4 h-4 accent-purple-500 cursor-pointer" />
-              <span class="${doneHere ? 'line-through text-gray-500' : ''}">${escapeHtml(st.title)}</span>
+            <label class="flex items-center gap-2.5 cursor-pointer text-sm text-white min-w-0">
+              <input type="checkbox" ${doneHere ? 'checked' : ''} onchange="toggleSpecialTask('${escapeHtml(st.id)}', '${key}')" class="w-4 h-4 accent-purple-500 cursor-pointer shrink-0" />
+              <span class="${doneHere ? 'line-through text-gray-500' : 'break-words'}">${escapeHtml(st.title)}</span>
+              ${isOverdue ? `<span class="text-[11px] font-bold text-amber-400 shrink-0">[${escapeHtml(formatShortDateKey(assignedDate))}]</span>` : ''}
+              ${isCurrent ? `<span class="text-[11px] font-bold text-purple-300 shrink-0">[День]</span>` : ''}
             </label>
-            <button onclick="deleteSpecialTask('${escapeHtml(st.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
-              Удалить
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              ${!doneHere && assignedDate && assignedDate !== key ? `<button type="button" onclick="moveSpecialTaskToDate('${escapeHtml(st.id)}', '${key}')" class="px-2 py-0.5 rounded border border-[#3f3f46] text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">Сюда</button>` : ''}
+              ${!doneHere ? `<button type="button" onclick="moveSpecialTaskToDate('${escapeHtml(st.id)}', '${nextDayKey}')" class="px-2 py-0.5 rounded border border-[#3f3f46] text-[11px] font-bold text-sky-400 hover:text-sky-300 cursor-pointer">След. день →</button>` : ''}
+              <button type="button" onclick="deleteSpecialTask('${escapeHtml(st.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
+                Удалить
+              </button>
+            </div>
           `;
           spContainer.appendChild(row);
         });
       }
     }
+
+    window.toggleSpecialScopeMode = function() {
+      showUpToSelectedDaySpecial = !showUpToSelectedDaySpecial;
+      renderDiary();
+    };
+
+    window.moveSpecialTaskToDate = function(taskId, newDateKey) {
+      const task = (state.specialTasks || []).find(t => t.id === taskId);
+      if (!task) return;
+      task.targetDate = newDateKey;
+      if (task.completedDate && task.completedDate !== newDateKey) {
+        task.completedDate = null;
+      }
+      saveState();
+      renderDiary();
+      showToast(`Перенесено на ${formatShortDateKey(newDateKey)}`);
+    };
 
     function renderIconsPicker() {
       const picker = document.getElementById('iconsPickerGrid');
@@ -2210,7 +1773,40 @@
       showToast('Событие добавлено');
     };
 
+    window.startEditEvent = function(evId) {
+      editingEventId = evId;
+      renderDiary();
+    };
+
+    window.cancelEditEvent = function() {
+      editingEventId = null;
+      renderDiary();
+    };
+
+    window.saveEditEvent = function(evId) {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      const ev = (dayData.events || []).find(item => item.id === evId);
+      if (!ev) return;
+
+      const descEl = document.getElementById(`editEventDesc_${evId}`);
+      const iconEl = document.getElementById(`editEventIcon_${evId}`);
+      const nextDesc = descEl ? descEl.value.trim() : ev.desc;
+      if (!nextDesc) return;
+
+      ev.desc = nextDesc;
+      if (iconEl && iconEl.value) {
+        ev.iconId = iconEl.value;
+      }
+      editingEventId = null;
+      playBadgeSound(ev.iconId);
+      saveState();
+      renderAll();
+      showToast('Событие обновлено');
+    };
+
     window.deleteEvent = function(evId) {
+      if (editingEventId === evId) editingEventId = null;
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
       dayData.events = dayData.events.filter(e => e.id !== evId);
@@ -2227,18 +1823,33 @@
       showToast('Название дня сохранено');
     };
 
-    window.toggleRoutineTask = function(idx) {
+    window.toggleRoutineCheck = function(taskIdx, checkIdx) {
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
-      if (dayData.routineTasks[idx]) {
-        dayData.routineTasks[idx].done = !dayData.routineTasks[idx].done;
-        if (dayData.routineTasks[idx].done) {
-          playBadgeSound('ok');
-          triggerHaptic(14);
-        }
-        saveState();
-        renderDiary();
+      const task = dayData.routineTasks[taskIdx];
+      if (!task) return;
+      const cnt = Math.max(1, Number(task.count) || 1);
+      if (!Array.isArray(task.checks)) task.checks = Array.from({ length: cnt }, () => false);
+      task.checks[checkIdx] = !task.checks[checkIdx];
+      if (task.checks[checkIdx]) {
+        playBadgeSound('ok');
+        triggerHaptic(14);
       }
+      saveState();
+      renderDiary();
+    };
+
+    window.moveRoutineTaskInDay = function(idx, delta) {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      const list = dayData.routineTasks || [];
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+      saveState();
+      renderDiary();
     };
 
     window.deleteRoutineTaskInDay = function(idx) {
@@ -2247,21 +1858,18 @@
       const removed = dayData.routineTasks[idx];
       if (!removed) return;
 
-      const titleToRemove = removed.title;
+      const titleKey = normalizeTitleKey(removed.title);
       dayData.routineTasks.splice(idx, 1);
 
       const wd = currentDate.getDay();
       const tpl = state.routineTemplates[wd] || [];
-      const tplIdx = tpl.indexOf(titleToRemove);
-      if (tplIdx !== -1) {
-        tpl.splice(tplIdx, 1);
-      }
+      state.routineTemplates[wd] = tpl.filter(t => normalizeTitleKey(t.title) !== titleKey);
 
       Object.keys(state.days).forEach(otherKey => {
         if (otherKey > key) {
           const otherDate = parseDateKey(otherKey);
           if (otherDate.getDay() === wd && Array.isArray(state.days[otherKey].routineTasks)) {
-            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => t.title !== titleToRemove);
+            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => normalizeTitleKey(t.title) !== titleKey);
           }
         }
       });
@@ -2390,16 +1998,81 @@
         list.innerHTML = `<div class="text-gray-500 text-sm">Пока нет дел на ${WEEKDAYS_RU[activeTplDayIndex].toLowerCase()}.</div>`;
         return;
       }
-      items.forEach((title, idx) => {
+      items.forEach((tplItem, idx) => {
+        const cnt = Math.max(1, Math.min(8, Number(tplItem.count) || 1));
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between py-1.5';
+        row.className = 'flex items-center justify-between gap-2 py-1.5';
         row.innerHTML = `
-          <span class="text-white">${escapeHtml(title)}</span>
-          <button onclick="removeRoutineTemplateTask(${idx})" class="text-xs font-semibold text-red-400 hover:underline cursor-pointer">Удалить</button>
+          <span class="text-white truncate">${escapeHtml(tplItem.title)}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="changeTemplateCount(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[#3f3f46] text-xs font-bold text-gray-300 hover:text-white cursor-pointer">−</button>
+            <span class="text-xs font-extrabold text-emerald-400 min-w-[24px] text-center">${cnt}×</span>
+            <button type="button" onclick="changeTemplateCount(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[#3f3f46] text-xs font-bold text-gray-300 hover:text-white cursor-pointer">+</button>
+            <button type="button" onclick="moveTemplateTask(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === 0 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}">↑</button>
+            <button type="button" onclick="moveTemplateTask(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === items.length - 1 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}">↓</button>
+            <button type="button" onclick="removeRoutineTemplateTask(${idx})" class="text-xs font-semibold text-red-400 hover:underline cursor-pointer ml-1">Удалить</button>
+          </div>
         `;
         list.appendChild(row);
       });
     }
+
+    function syncRoutineTaskCountInDay(dayObj, titleKey, nextCount) {
+      if (!dayObj || !Array.isArray(dayObj.routineTasks)) return;
+      const existing = dayObj.routineTasks.find(t => normalizeTitleKey(t.title) === titleKey);
+      if (existing) {
+        const prevChecks = Array.isArray(existing.checks) ? existing.checks : [];
+        existing.count = nextCount;
+        existing.checks = Array.from({ length: nextCount }, (_, i) => Boolean(prevChecks[i]));
+      }
+    }
+
+    window.changeTemplateCount = function(idx, delta) {
+      const items = state.routineTemplates[activeTplDayIndex] || [];
+      const item = items[idx];
+      if (!item) return;
+      const nextCount = Math.max(1, Math.min(8, (Number(item.count) || 1) + delta));
+      item.count = nextCount;
+      const titleKey = normalizeTitleKey(item.title);
+      const selKey = toDateKey(currentDate);
+
+      if (currentDate.getDay() === activeTplDayIndex) {
+        syncRoutineTaskCountInDay(ensureDayData(selKey, currentDate), titleKey, nextCount);
+      }
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey && parseDateKey(otherKey).getDay() === activeTplDayIndex) {
+          syncRoutineTaskCountInDay(state.days[otherKey], titleKey, nextCount);
+        }
+      });
+
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
+
+    window.moveTemplateTask = function(idx, delta) {
+      const items = state.routineTemplates[activeTplDayIndex] || [];
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= items.length) return;
+      const temp = items[idx];
+      items[idx] = items[targetIdx];
+      items[targetIdx] = temp;
+
+      const selKey = toDateKey(currentDate);
+      if (currentDate.getDay() === activeTplDayIndex) {
+        const dObj = ensureDayData(selKey, currentDate);
+        dObj.routineTasks = buildRoutineTasksFromTemplate(activeTplDayIndex, selKey);
+      }
+      Object.keys(state.days).forEach(otherKey => {
+        if (otherKey > selKey && parseDateKey(otherKey).getDay() === activeTplDayIndex) {
+          state.days[otherKey].routineTasks = buildRoutineTasksFromTemplate(activeTplDayIndex, otherKey);
+        }
+      });
+
+      saveState();
+      renderRoutineModal();
+      renderDiary();
+    };
 
     window.addRoutineTemplateTask = function() {
       const input = document.getElementById('newRoutineTaskInput');
@@ -2408,12 +2081,22 @@
       if (!Array.isArray(state.routineTemplates[activeTplDayIndex])) {
         state.routineTemplates[activeTplDayIndex] = [];
       }
-      state.routineTemplates[activeTplDayIndex].push(val);
+      const titleKey = normalizeTitleKey(val);
+      const existingTpl = state.routineTemplates[activeTplDayIndex].find(t => normalizeTitleKey(t.title) === titleKey);
+      if (existingTpl) {
+        existingTpl.count = Math.min(8, (Number(existingTpl.count) || 1) + 1);
+      } else {
+        state.routineTemplates[activeTplDayIndex].push({
+          id: `tpl_${activeTplDayIndex}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title: val,
+          count: 1
+        });
+      }
 
       const selKey = toDateKey(currentDate);
       if (currentDate.getDay() === activeTplDayIndex) {
         const dayData = ensureDayData(selKey, currentDate);
-        dayData.routineTasks.push({ id: `rt_${selKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: val, done: false });
+        dayData.routineTasks = collapseRoutineList(dayData.routineTasks.concat([{ title: val, count: 1 }]), selKey);
       }
 
       Object.keys(state.days).forEach(otherKey => {
@@ -2421,10 +2104,7 @@
           const otherDate = parseDateKey(otherKey);
           if (otherDate.getDay() === activeTplDayIndex) {
             const dObj = ensureDayData(otherKey, otherDate);
-            const exists = dObj.routineTasks.some(t => t.title === val);
-            if (!exists) {
-              dObj.routineTasks.push({ id: `rt_${otherKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: val, done: false });
-            }
+            dObj.routineTasks = collapseRoutineList(dObj.routineTasks.concat([{ title: val, count: 1 }]), otherKey);
           }
         }
       });
@@ -2437,20 +2117,21 @@
 
     window.removeRoutineTemplateTask = function(idx) {
       const items = state.routineTemplates[activeTplDayIndex] || [];
-      const removedTitle = items[idx];
-      if (removedTitle === undefined) return;
+      const removed = items[idx];
+      if (!removed) return;
+      const removedKey = normalizeTitleKey(removed.title);
       items.splice(idx, 1);
 
       const selKey = toDateKey(currentDate);
       if (currentDate.getDay() === activeTplDayIndex && state.days[selKey] && Array.isArray(state.days[selKey].routineTasks)) {
-        state.days[selKey].routineTasks = state.days[selKey].routineTasks.filter(t => t.title !== removedTitle);
+        state.days[selKey].routineTasks = state.days[selKey].routineTasks.filter(t => normalizeTitleKey(t.title) !== removedKey);
       }
 
       Object.keys(state.days).forEach(otherKey => {
         if (otherKey > selKey) {
           const otherDate = parseDateKey(otherKey);
           if (otherDate.getDay() === activeTplDayIndex && state.days[otherKey] && Array.isArray(state.days[otherKey].routineTasks)) {
-            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => t.title !== removedTitle);
+            state.days[otherKey].routineTasks = state.days[otherKey].routineTasks.filter(t => normalizeTitleKey(t.title) !== removedKey);
           }
         }
       });
@@ -2460,7 +2141,6 @@
       renderDiary();
     };
 
-    // Пузырьки газировки слева направо внутри пробирки процентов
     function renderSodaBubblesInFlask(percent) {
       const layer = document.getElementById('reportBubblesLayer');
       if (!layer) return;
@@ -2632,8 +2312,7 @@
         const isTodayRow = k === todayKey;
 
         if (Array.isArray(dObj.routineTasks)) {
-          const doneCount = dObj.routineTasks.filter(t => t && t.done).length;
-          weeklyRoutineDone[bucketIdx] += doneCount;
+          weeklyRoutineDone[bucketIdx] += countRoutineChecks(dObj.routineTasks).done;
         }
 
         const dayEvents = (dObj.events || []).filter(ev => {
@@ -2681,7 +2360,7 @@
               <span class="text-xs font-bold ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
                 ${formatPointsShort(meta.points)}
               </span>
-              <button onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
                 Удалить
               </button>
             </div>
@@ -2704,7 +2383,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <span class="text-xs font-bold text-purple-300">+3 б.</span>
-              <button onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
                 Удалить
               </button>
             </div>
@@ -2748,11 +2427,11 @@
         return `
           <div class="flex flex-col items-center justify-end gap-1.5 min-w-[34px]">
             <span class="text-xs font-extrabold" style="color:${col.color};">${col.count}</span>
-            <div class="report-bar-box relative w-4 rounded-t overflow-hidden" style="height:${heightPx}px; border:1.5px solid ${col.color} !important; background:transparent;">
+            <div class="report-bar-box flex flex-col justify-start relative w-4 rounded-t overflow-hidden" style="height:${heightPx}px; border:1.5px solid ${col.color} !important; background:transparent;">
               ${capPct > 0 ? `
                 <div
                   id="rep_cap_${col.id}"
-                  class="report-bar-cap w-full transition-all duration-300"
+                  class="report-bar-cap w-full shrink-0 transition-all duration-300"
                   style="height:${capPct}%; background: repeating-linear-gradient(-45deg, ${col.color}, ${col.color} 2.5px, transparent 2.5px, transparent 5px); border-bottom: 1.5px solid ${col.color} !important;"
                 ></div>
               ` : ''}
@@ -2939,10 +2618,6 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
-    window.addEventListener('load', () => {
-      appPasswordInput.focus();
-    });
 
     renderAll();
   </script>
