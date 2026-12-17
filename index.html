@@ -299,7 +299,7 @@
         <img src="./icon-192.png" alt="X" class="w-8 h-8 rounded-full object-cover shrink-0" onerror="this.style.display='none'" />
         <span class="font-extrabold text-lg tracking-tight text-white truncate">Записи X</span>
       </div>
-      <span id="syncStatusLabel" class="text-[11px] font-semibold text-emerald-400">Локально</span>
+      <button id="syncStatusLabel" type="button" onclick="openSyncModal()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer">Синхр.</button>
     </div>
 
     <div class="sidebar-frame grid grid-cols-2 gap-1.5 p-1.5">
@@ -327,6 +327,11 @@
       <span class="text-base leading-none">⚙</span>
     </button>
 
+    <button type="button" onclick="openSyncModal()" class="sidebar-frame w-full text-left px-3 py-2 text-sky-400 hover:text-sky-300 text-xs font-bold flex items-center justify-between cursor-pointer">
+      <span>Перенос на телефон</span>
+      <span>⇄</span>
+    </button>
+
     <div class="sidebar-frame flex items-center justify-between px-2.5 py-2 text-sm font-bold">
       <button type="button" onclick="changeMonth(-1)" class="px-2 py-0.5 text-gray-400 hover:text-white text-base cursor-pointer" title="Предыдущий месяц">&lt;</button>
       <span id="currentMonthLabel" class="text-white">Декабрь 2026</span>
@@ -351,7 +356,7 @@
       <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2.5">
-            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">16 декабря 2026</h1>
+            <h1 id="selectedDateTitle" class="text-2xl font-extrabold m-0 text-white">17 декабря 2026</h1>
             <span id="dayStatusBadge" class="text-xs font-semibold px-2.5 py-1 text-gray-400">
               Сегодня
             </span>
@@ -366,7 +371,7 @@
           </div>
         </div>
 
-        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Среда</div>
+        <div id="selectedWeekday" class="text-sm font-medium text-gray-400 -mt-1.5">Четверг</div>
 
         <div class="flex flex-col sm:flex-row gap-2">
           <input
@@ -393,7 +398,7 @@
               Изменить список
             </button>
             <span id="dayTypeBadge" class="px-2 py-1 text-emerald-400 text-xs font-semibold">
-              Среда
+              Четверг
             </span>
           </div>
         </div>
@@ -494,6 +499,35 @@
       </section>
     </div>
   </main>
+
+  <div id="syncModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
+    <div class="bg-black w-full max-w-lg p-5 flex flex-col gap-3 border border-[#27272a] rounded-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold m-0 text-white">Перенос данных между устройствами</h3>
+        <button type="button" onclick="closeSyncModal()" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-gray-400 m-0 leading-relaxed">
+        Скопируй код переноса на одном устройстве и вставь на другом (или открой ссылку с хэшем), чтобы перенести записи на телефон.
+      </p>
+      <div class="flex gap-2">
+        <button type="button" onclick="copySyncCode()" class="flex-1 py-2 px-3 rounded-lg border border-sky-500 text-sky-400 text-xs font-bold cursor-pointer">
+          Скопировать код переноса
+        </button>
+        <button type="button" onclick="copySyncLink()" class="flex-1 py-2 px-3 rounded-lg border border-emerald-500 text-emerald-400 text-xs font-bold cursor-pointer">
+          Скопировать ссылку переноса
+        </button>
+      </div>
+      <textarea
+        id="syncCodeBox"
+        rows="4"
+        placeholder="Вставь сюда код переноса с другого устройства..."
+        class="w-full border border-[#27272a] rounded-lg p-2.5 text-xs text-white placeholder-gray-500"
+      ></textarea>
+      <button type="button" onclick="applySyncCodeFromBox()" class="w-full py-2 rounded-lg border border-amber-500 text-amber-400 text-xs font-bold cursor-pointer">
+        Применить код из поля
+      </button>
+    </div>
+  </div>
 
   <div id="routineModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
     <div class="bg-black w-full max-w-xl p-5 flex flex-col gap-4 border border-[#27272a] rounded-xl">
@@ -1138,7 +1172,7 @@
         6: ['Сделать зарядку', 'Почистить зубы', 'Зарядить все предметы', 'Сделать уроки', 'Поубираться', 'Треня', 'Выпить протеин', 'Посмотреть с мамой', 'Сделать зарядку', 'Почистить зубы']
       },
       days: {
-        '2026-12-16': {
+        '2026-12-17': {
           customName: '',
           routineTasks: [],
           events: []
@@ -1213,6 +1247,57 @@
       return cleaned;
     }
 
+    function encodeSyncPayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSyncPayload(codeStr) {
+      const clean = String(codeStr || '').trim().replace(/^#?sync=/, '');
+      const b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function applyImportedStateObj(parsed) {
+      if (!parsed || typeof parsed !== 'object' || !parsed.days) return false;
+      state = {
+        updatedAt: Number(parsed.updatedAt) || Date.now(),
+        routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
+        days: sanitizeDays(parsed.days),
+        specialTasks: normalizeSpecialTasks(parsed.specialTasks),
+        reportHiddenIds: Array.isArray(parsed.reportHiddenIds) ? parsed.reportHiddenIds : []
+      };
+      saveState();
+      renderAll();
+      return true;
+    }
+
+    function checkUrlHashSync() {
+      try {
+        const h = window.location.hash || '';
+        if (h.startsWith('#sync=')) {
+          const parsed = decodeSyncPayload(h);
+          if (parsed && Number(parsed.updatedAt || 0) > Number(state.updatedAt || 0)) {
+            if (applyImportedStateObj(parsed)) {
+              showToast('Данные загружены из ссылки переноса');
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     function loadLocalState() {
       try {
         const keysToCheck = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
@@ -1253,6 +1338,55 @@
         console.error('Ошибка записи в localStorage:', e);
       }
     }
+
+    window.openSyncModal = function() {
+      const modal = document.getElementById('syncModal');
+      const box = document.getElementById('syncCodeBox');
+      box.value = encodeSyncPayload(state);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeSyncModal = function() {
+      const modal = document.getElementById('syncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.copySyncCode = function() {
+      const code = encodeSyncPayload(state);
+      document.getElementById('syncCodeBox').value = code;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast('Код переноса скопирован');
+    };
+
+    window.copySyncLink = function() {
+      const code = encodeSyncPayload(state);
+      const baseUrl = window.location.href.split('#')[0];
+      const link = `${baseUrl}#sync=${code}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      showToast('Ссылка переноса скопирована');
+    };
+
+    window.applySyncCodeFromBox = function() {
+      const raw = document.getElementById('syncCodeBox').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = raw.startsWith('{') ? JSON.parse(raw) : decodeSyncPayload(raw);
+        if (applyImportedStateObj(parsed)) {
+          closeSyncModal();
+          showToast('Данные перенесены');
+        } else {
+          showToast('Неверный формат кода');
+        }
+      } catch (e) {
+        showToast('Ошибка кода переноса');
+      }
+    };
 
     function showToast(text) {
       const el = document.getElementById('toastMsg');
@@ -2578,16 +2712,7 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && parsed.days) {
-            state = {
-              updatedAt: Number(parsed.updatedAt) || Date.now(),
-              routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
-              days: sanitizeDays(parsed.days),
-              specialTasks: normalizeSpecialTasks(parsed.specialTasks),
-              reportHiddenIds: Array.isArray(parsed.reportHiddenIds) ? parsed.reportHiddenIds : []
-            };
-            saveState();
-            renderAll();
+          if (applyImportedStateObj(parsed)) {
             showToast('Данные успешно загружены');
           }
         } catch (err) {
@@ -2619,6 +2744,7 @@
       });
     }
 
+    checkUrlHashSync();
     renderAll();
   </script>
 </body>
