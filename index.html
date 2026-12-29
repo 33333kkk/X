@@ -66,7 +66,7 @@
     }
 
     .main-area,
-    .main-area *:not(.report-bar-box):not(.report-bar-cap):not(.report-chart-axis):not(.report-week-cell):not(.report-bars-floor):not(.flask-glass-rim),
+    .main-area *:not(.report-bar-box):not(.report-bar-cap):not(.report-chart-axis):not(.report-week-cell):not(.report-bars-floor):not(.flask-glass-rim):not(.routine-matrix-table):not(.routine-matrix-th):not(.routine-matrix-td):not(.flask-neck),
     .main-area *::before,
     .main-area *::after {
       border: none !important;
@@ -97,6 +97,58 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #2c2c30;
+    }
+
+    .routine-matrix-table {
+      border-collapse: collapse;
+      border: 1px solid #27272a !important;
+      font-size: 11px;
+    }
+    .routine-matrix-th {
+      border: 1px solid #27272a !important;
+      padding: 4px 5px;
+      background: #09090b;
+      color: #a1a1aa;
+      font-weight: 700;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .routine-matrix-td {
+      border: 1px solid #1f1f23 !important;
+      padding: 3px 5px;
+      text-align: center;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    /* Glass flask styling */
+    .glass-flask-body {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(15,15,18,0.85) 35%, rgba(0,0,0,0.92) 70%, rgba(255,255,255,0.06) 100%);
+      border-radius: 9999px 6px 6px 9999px;
+      overflow: hidden;
+    }
+    .glass-flask-reflection-top {
+      position: absolute;
+      top: 3px;
+      left: 10px;
+      right: 8px;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.18) 55%, rgba(255,255,255,0.06) 100%);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .glass-flask-reflection-bottom {
+      position: absolute;
+      bottom: 3px;
+      left: 12px;
+      right: 8px;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 100%);
+      pointer-events: none;
+      z-index: 6;
     }
 
     @keyframes animBrilliant {
@@ -364,9 +416,9 @@
         <span id="muteIcon">🔊</span>
         <span id="muteLabel">Звук вкл</span>
       </button>
-      <button id="installShortcutBtn" type="button" onclick="handleInstallShortcut()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-sky-400 cursor-pointer flex items-center justify-center gap-1">
-        <span>📲</span>
-        <span>Ярлык</span>
+      <button id="downloadReportPngBtn" type="button" onclick="downloadMonthlyReportPng()" class="py-1.5 px-2 rounded-lg border border-[#27272a] hover:border-gray-500 text-xs font-bold text-sky-400 cursor-pointer flex items-center justify-center gap-1" title="Скачать отчёт за месяц в PNG">
+        <span>⬇</span>
+        <span>Скачать</span>
       </button>
     </div>
 
@@ -403,7 +455,7 @@
     </div>
   </aside>
 
-  <main class="main-area flex-1 content-area py-3 max-w-5xl">
+  <main class="main-area flex-1 content-area py-3 max-w-6xl min-w-0">
     <div id="diaryView" class="flex flex-col gap-4">
       <section class="frameless-block flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -500,7 +552,7 @@
               До сегодня и сегодня
             </button>
           </div>
-          <span class="text-xs font-semibold text-purple-300">+3 балла за выполнение</span>
+          <span class="text-xs font-semibold text-purple-300">0 баллов (не влияет на отчёт)</span>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -542,12 +594,22 @@
 
         <div id="reportSketchCanvas" class="w-full overflow-x-auto py-1"></div>
 
-        <div id="reportBreakdown" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm"></div>
+        <div id="reportBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 text-sm max-w-xl"></div>
       </section>
 
-      <section class="frameless-block flex flex-col gap-2.5">
-        <h2 class="text-lg font-bold m-0">Хронология событий и δ за месяц</h2>
-        <div id="reportEventsList" class="flex flex-col gap-2 text-sm"></div>
+      <section class="frameless-block grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 flex flex-col gap-2.5 min-w-0">
+          <h2 class="text-lg font-bold m-0">Хронология событий и δ за месяц</h2>
+          <div id="reportEventsList" class="flex flex-col gap-2 text-sm"></div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col gap-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-emerald-400 m-0">Таблица бытовых дел за месяц</h2>
+            <span class="text-[11px] text-gray-500">прокручивается →</span>
+          </div>
+          <div id="reportRoutineMatrix" class="w-full overflow-x-auto pb-2"></div>
+        </div>
       </section>
     </div>
   </main>
@@ -575,26 +637,6 @@
       </div>
 
       <div id="routineTemplateList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto text-sm"></div>
-    </div>
-  </div>
-
-  <div id="shortcutModal" class="hidden fixed inset-0 bg-black/90 z-50 items-center justify-center p-4">
-    <div class="bg-black w-full max-w-sm p-5 flex flex-col gap-3 border border-[#27272a] rounded-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold m-0 text-white">Ярлык «Записи X»</h3>
-        <button type="button" onclick="closeShortcutModal()" class="text-gray-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
-      </div>
-      <p class="text-xs text-gray-300 leading-relaxed m-0">
-        Добавь приложение на главный экран, чтобы открывать его в один клик без адресной строки:
-      </p>
-      <ul class="text-xs text-gray-400 pl-4 m-0 flex flex-col gap-1.5">
-        <li><strong class="text-white">Android (Chrome):</strong> меню <strong class="text-white">⋮</strong> справа сверху → <strong class="text-emerald-400">«Добавить на гл. экран»</strong> или <strong class="text-emerald-400">«Установить»</strong>.</li>
-        <li><strong class="text-white">iPhone (Safari):</strong> кнопка <strong class="text-white">«Поделиться»</strong> снизу → <strong class="text-emerald-400">«На экран „Домой“»</strong>.</li>
-        <li><strong class="text-white">ПК (Chrome / Edge):</strong> значок установки в правой части адресной строки.</li>
-      </ul>
-      <button type="button" onclick="closeShortcutModal()" class="w-full py-2 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold cursor-pointer">
-        Понятно
-      </button>
     </div>
   </div>
 
@@ -645,9 +687,9 @@
     let unsubscribeDoc = null;
     let isRemoteUpdate = false;
     let isPasswordUnlocked = false;
-    let deferredInstallPrompt = null;
     let showUpToSelectedDaySpecial = false;
     let editingEventId = null;
+    let lastReportSnapshot = null;
 
     function triggerHaptic(pattern = 18) {
       try {
@@ -1175,29 +1217,6 @@
       }
     });
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    window.handleInstallShortcut = async function() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        const modal = document.getElementById('shortcutModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    };
-
-    window.closeShortcutModal = function() {
-      const modal = document.getElementById('shortcutModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
-
     function createEmptyWeekdayTemplates() {
       return { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
     }
@@ -1323,7 +1342,7 @@
     const DELTA_BADGE_META = {
       id: 'delta',
       label: 'Особая задача',
-      points: 3,
+      points: 0,
       bgHex: '#a89cf7',
       textHex: '#09090b'
     };
@@ -1623,7 +1642,7 @@
           onclick="triggerBadgeFeedback(this, 'delta', '${DELTA_BADGE_META.bgHex}')"
           class="${extraClass} relative rounded-full inline-flex items-center justify-center shrink-0 select-none cursor-pointer"
           style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex}; --ring-color:${DELTA_BADGE_META.bgHex}cc; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
-          title="${DELTA_BADGE_META.label} (+3 б.)"
+          title="${DELTA_BADGE_META.label} (0 б.)"
         >δ</span>
       `;
     }
@@ -1672,15 +1691,13 @@
       `;
     }
 
+    // Особые задачи дают 0 баллов (не влияют на таблицу и отчёт)
     function calcDayPoints(dateKey) {
       const day = state.days[dateKey];
       if (!day) return 0;
       let total = 0;
       (day.events || []).forEach(ev => {
         total += getIconMeta(ev.iconId).points;
-      });
-      (state.specialTasks || []).forEach(st => {
-        if (st.completedDate === dateKey) total += 3;
       });
       return total;
     }
@@ -2540,6 +2557,73 @@
       });
     };
 
+    // Формирование данных для таблицы бытовых дел за месяц
+    function buildRoutineMatrixData(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+      const taskTitlesMap = new Map();
+
+      // Собираем уникальные задачи из всех дней месяца, где они есть
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${prefix}${String(d).padStart(2, '0')}`;
+        const dObj = state.days[key];
+        if (dObj && Array.isArray(dObj.routineTasks)) {
+          dObj.routineTasks.forEach(t => {
+            const norm = normalizeTitleKey(t.title);
+            if (!taskTitlesMap.has(norm)) {
+              taskTitlesMap.set(norm, t.title.trim());
+            }
+          });
+        }
+      }
+
+      // Если за месяц ещё не было дней с задачами, берём из шаблонов
+      if (taskTitlesMap.size === 0) {
+        for (let wd = 0; wd <= 6; wd++) {
+          (state.routineTemplates[wd] || []).forEach(t => {
+            const norm = normalizeTitleKey(t.title);
+            if (!taskTitlesMap.has(norm)) {
+              taskTitlesMap.set(norm, t.title.trim());
+            }
+          });
+        }
+      }
+
+      const columns = Array.from(taskTitlesMap.entries()).map(([norm, title]) => ({ norm, title }));
+      const rows = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${prefix}${String(d).padStart(2, '0')}`;
+        const dObj = state.days[key];
+        const cells = columns.map(col => {
+          if (!dObj || !Array.isArray(dObj.routineTasks)) {
+            return { text: '', status: 'empty' };
+          }
+          const found = dObj.routineTasks.find(t => normalizeTitleKey(t.title) === col.norm);
+          if (!found) {
+            return { text: '', status: 'empty' };
+          }
+          const cnt = Math.max(1, Number(found.count) || (Array.isArray(found.checks) ? found.checks.length : 1));
+          const checks = Array.isArray(found.checks) ? found.checks : [];
+          let symbols = '';
+          let doneCount = 0;
+          for (let i = 0; i < cnt; i++) {
+            if (checks[i]) {
+              symbols += '+';
+              doneCount++;
+            } else {
+              symbols += '−';
+            }
+          }
+          let status = 'mixed';
+          if (doneCount === cnt) status = 'all_done';
+          else if (doneCount === 0) status = 'none_done';
+          return { text: symbols, status };
+        });
+        rows.push({ day: d, key, cells });
+      }
+      return { columns, rows };
+    }
+
     function renderReport() {
       document.getElementById('reportTitle').textContent = `Отчёт за ${MONTHS_RU[viewMonth]} ${viewYear}`;
       const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
@@ -2560,8 +2644,6 @@
       let posPts = 0;
       let negPts = 0;
       let deltaCount = 0;
-      let todayDeltaCount = 0;
-      let deltaPts = 0;
 
       const iconCounts = {};
       const todayIconCounts = {};
@@ -2574,6 +2656,7 @@
       const listEl = document.getElementById('reportEventsList');
       listEl.innerHTML = '';
 
+      const snapshotEvents = [];
       const sortedKeys = Object.keys(state.days).filter(k => k.startsWith(prefix)).sort();
       sortedKeys.forEach(k => {
         const dObj = state.days[k];
@@ -2598,10 +2681,7 @@
           return !hiddenSet.has(reportItemKey);
         });
 
-        const dDeltaPts = dayDeltaTasks.length * 3;
         deltaCount += dayDeltaTasks.length;
-        if (isTodayRow) todayDeltaCount += dayDeltaTasks.length;
-        deltaPts += dDeltaPts;
 
         let dEventsPts = 0;
         dayEvents.forEach(ev => {
@@ -2615,23 +2695,30 @@
           if (meta.points > 0) posPts += meta.points;
           if (meta.points < 0) negPts += meta.points;
 
+          snapshotEvents.push({
+            date: k,
+            label: ev.desc,
+            sub: meta.label,
+            points: meta.points,
+            color: meta.bgHex,
+            isDelta: false
+          });
+
           const reportItemKey = `ev:${k}:${ev.id}`;
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-3 py-1.5';
           row.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
               <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
-              ${renderRoundBadge(ev.iconId, 32)}
+              ${renderRoundBadge(ev.iconId, 30)}
               <div class="flex flex-col min-w-0">
                 <span class="text-sm text-white break-words">${escapeHtml(ev.desc)}</span>
-                <span class="text-xs text-gray-400">${escapeHtml(meta.label)}</span>
+                <span class="text-[11px] text-gray-400">${escapeHtml(meta.label)}</span>
               </div>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="text-xs font-bold ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
+              <span class="text-xs font-bold shrink-0 ml-1 ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
                 ${formatPointsShort(meta.points)}
               </span>
-              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer shrink-0" title="Убрать только из месячного отчёта">
                 Удалить
               </button>
             </div>
@@ -2640,21 +2727,28 @@
         });
 
         dayDeltaTasks.forEach(st => {
+          snapshotEvents.push({
+            date: k,
+            label: st.title,
+            sub: 'Особая задача (δ)',
+            points: 0,
+            color: DELTA_BADGE_META.bgHex,
+            isDelta: true
+          });
+
           const reportItemKey = `sp:${k}:${st.id}`;
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-3 py-1.5';
           row.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
               <span class="text-xs font-semibold text-gray-500 shrink-0">${k}</span>
-              ${renderRoundDelta(32)}
+              ${renderRoundDelta(30)}
               <div class="flex flex-col min-w-0">
                 <span class="text-sm text-white break-words">${escapeHtml(st.title)}</span>
-                <span class="text-xs text-purple-300">Особая задача (δ)</span>
+                <span class="text-[11px] text-purple-300">Особая задача (δ)</span>
               </div>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="text-xs font-bold text-purple-300">+3 б.</span>
-              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer" title="Убрать только из месячного отчёта">
+              <span class="text-xs font-bold text-gray-400 shrink-0 ml-1">0 б.</span>
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer shrink-0" title="Убрать только из месячного отчёта">
                 Удалить
               </button>
             </div>
@@ -2662,30 +2756,21 @@
           listEl.appendChild(row);
         });
 
-        const dayTotal = dEventsPts + dDeltaPts;
-        totalPts += dayTotal;
+        totalPts += dEventsPts;
       });
 
       if (!listEl.innerHTML) {
         listEl.innerHTML = '<div class="text-gray-500">За этот месяц событий пока нет.</div>';
       }
 
-      const reportColumns = [
-        ...ICONS.map(ic => ({
-          id: ic.id,
-          count: iconCounts[ic.id] || 0,
-          todayCount: todayIconCounts[ic.id] || 0,
-          color: ic.bgHex,
-          badgeHtml: renderRoundBadge(ic.id, 28, `rep_badge_${ic.id}`, '', false)
-        })),
-        {
-          id: 'delta',
-          count: deltaCount,
-          todayCount: todayDeltaCount,
-          color: DELTA_BADGE_META.bgHex,
-          badgeHtml: renderRoundDelta(28, 'rep_badge_delta', '')
-        }
-      ];
+      // Столбик дельты (δ) удалён из основного графика
+      const reportColumns = ICONS.map(ic => ({
+        id: ic.id,
+        count: iconCounts[ic.id] || 0,
+        todayCount: todayIconCounts[ic.id] || 0,
+        color: ic.bgHex,
+        badgeHtml: renderRoundBadge(ic.id, 28, `rep_badge_${ic.id}`, '', false)
+      }));
 
       currentTodayActiveColumnIds = reportColumns
         .filter(c => c.todayCount > 0)
@@ -2747,58 +2832,65 @@
         <div class="report-week-cell flex-1 text-center text-[11px] font-bold text-gray-300 py-1" style="border-top: 1px solid #3f3f46 !important; ${i < weekBucketsMeta.length - 1 ? 'border-right: 1px solid #3f3f46 !important;' : ''}">${pt.label}</div>
       `).join('');
 
-      const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0) + deltaCount;
+      // Пробирка без учёта особых задач (δ)
+      const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
       const negativeCount = ICONS.filter(i => i.points < 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
       const ratedTotal = positiveCount + negativeCount;
       const percent = ratedTotal > 0 ? Math.round((positiveCount / ratedTotal) * 100) : 0;
       lastReportPercent = percent;
 
       document.getElementById('reportSketchCanvas').innerHTML = `
-        <div class="flex flex-col gap-5 min-w-[680px]">
-          <div class="flex items-end justify-between gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 min-w-[680px]">
+          <div class="flex flex-col gap-3">
             <div class="report-bars-floor flex items-end gap-2 pb-1" style="border-bottom: 2px solid #3f3f46 !important;">
               ${iconBarsHtml}
             </div>
 
-            <div class="flex flex-col flex-1 max-w-[360px]">
-              <div class="text-[11px] font-semibold text-emerald-400 mb-1 text-right">Бытовые дела по неделям</div>
-              <div class="flex items-stretch">
-                <div class="report-chart-axis w-11 shrink-0 flex flex-col" style="border-left: 2px solid #52525b !important; border-right: 2px solid #52525b !important; border-top: 2px solid #52525b !important;">
-                  ${yScaleRows}
+            <!-- Стеклянная пробирка сдвинута влево прямо под график значков -->
+            <div class="flex flex-col items-start gap-1.5 pt-1">
+              <div
+                id="reportSodaFlask"
+                onclick="onReportFlaskClick()"
+                role="button"
+                tabindex="0"
+                title="Нажми для звона пробирки"
+                class="flex items-center cursor-pointer select-none"
+                style="width: 100%; max-width: 492px;"
+              >
+                <div class="glass-flask-body relative flex-1 h-9" style="background-color:#991b1b;">
+                  <div
+                    style="width:${percent}%; background: linear-gradient(90deg, #15803d 0%, #22c55e 82%, #4ade80 100%);"
+                    class="relative h-full transition-all duration-300 overflow-visible"
+                  >
+                    <div id="reportBubblesLayer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+                  </div>
+                  <div class="glass-flask-reflection-top"></div>
+                  <div class="glass-flask-reflection-bottom"></div>
+                  <div class="flask-glass-rim absolute inset-0 pointer-events-none" style="border: 2px solid rgba(212,212,216,0.55) !important; border-right: none !important; border-radius: 9999px 0 0 9999px;"></div>
                 </div>
-                <div class="flex-1">
-                  <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-[154px] block">
-                    ${svgNodes}
-                    <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${polylineStr}" />
-                  </svg>
-                </div>
+                <div class="flask-neck h-11 w-4 shrink-0 rounded-r-full relative" style="border: 2px solid rgba(212,212,216,0.7) !important; border-left: 1.5px solid rgba(212,212,216,0.35) !important; background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.18) 100%);"></div>
               </div>
-              <div class="report-week-cell flex" style="border-bottom: 2px solid #3f3f46 !important;">
-                <div class="report-week-cell w-11 shrink-0 text-[10px] font-bold text-gray-400 flex items-center justify-center" style="border-top: 1px solid #3f3f46 !important; border-right: 1px solid #3f3f46 !important;">недели</div>
-                ${weekLabelsHtml}
-              </div>
+              <div class="text-base font-extrabold text-white pl-1">≈ ${percent}%</div>
             </div>
           </div>
 
-          <div class="flex flex-col items-center gap-1.5 pt-2 pb-1">
-            <div
-              id="reportSodaFlask"
-              onclick="onReportFlaskClick()"
-              role="button"
-              tabindex="0"
-              title="Нажми для звона пробирки"
-              class="relative w-full max-w-md h-8 rounded-lg cursor-pointer select-none overflow-visible"
-              style="background-color:#dc2626;"
-            >
-              <div
-                style="width:${percent}%; background: linear-gradient(90deg, #16a34a 0%, #22c55e 85%, #4ade80 100%);"
-                class="relative h-full rounded-l-lg ${percent >= 100 ? 'rounded-r-lg' : ''} transition-all duration-300 overflow-visible"
-              >
-                <div id="reportBubblesLayer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+          <div class="flex flex-col flex-1 max-w-[360px]">
+            <div class="text-[11px] font-semibold text-emerald-400 mb-1 text-right">Бытовые дела по неделям</div>
+            <div class="flex items-stretch">
+              <div class="report-chart-axis w-11 shrink-0 flex flex-col" style="border-left: 2px solid #52525b !important; border-right: 2px solid #52525b !important; border-top: 2px solid #52525b !important;">
+                ${yScaleRows}
               </div>
-              <div class="flask-glass-rim absolute inset-0 rounded-lg pointer-events-none" style="border: 1.5px solid #52525b !important;"></div>
+              <div class="flex-1">
+                <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-[154px] block">
+                  ${svgNodes}
+                  <polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${polylineStr}" />
+                </svg>
+              </div>
             </div>
-            <div class="text-base font-extrabold text-white">≈ ${percent}%</div>
+            <div class="report-week-cell flex" style="border-bottom: 2px solid #3f3f46 !important;">
+              <div class="report-week-cell w-11 shrink-0 text-[10px] font-bold text-gray-400 flex items-center justify-center" style="border-top: 1px solid #3f3f46 !important; border-right: 1px solid #3f3f46 !important;">недели</div>
+              ${weekLabelsHtml}
+            </div>
           </div>
         </div>
       `;
@@ -2807,29 +2899,250 @@
       applyFizzVolumeForPercent(percent, 0);
 
       document.getElementById('reportTotalScore').textContent = `${totalPts > 0 ? '+' + totalPts : totalPts} баллов`;
+      // Перенесены "Потеряно минусов" и "Итог за месяц" под остальные показатели (сетка 3x2)
       document.getElementById('reportBreakdown').innerHTML = `
-        <div class="py-2">
+        <div class="py-1.5">
           <div class="text-xs text-gray-400">Всего событий</div>
           <div class="text-lg font-extrabold text-white mt-0.5">${totalEvents}</div>
         </div>
-        <div class="py-2">
+        <div class="py-1.5">
           <div class="text-xs text-gray-400">Особые задачи (δ)</div>
-          <div class="text-lg font-extrabold text-purple-400 mt-0.5">${deltaCount} (${deltaPts >= 0 ? '+' + deltaPts : deltaPts})</div>
+          <div class="text-lg font-extrabold text-purple-400 mt-0.5">${deltaCount}</div>
         </div>
-        <div class="py-2">
+        <div class="py-1.5">
           <div class="text-xs text-gray-400">Набрано плюсов</div>
           <div class="text-lg font-extrabold text-emerald-400 mt-0.5">+${posPts}</div>
         </div>
-        <div class="py-2">
+        <div class="py-1.5">
           <div class="text-xs text-gray-400">Потеряно минусов</div>
           <div class="text-lg font-extrabold text-red-400 mt-0.5">${negPts}</div>
         </div>
-        <div class="py-2">
+        <div class="py-1.5">
           <div class="text-xs text-gray-400">Итог за месяц</div>
           <div class="text-lg font-extrabold text-white mt-0.5">${totalPts > 0 ? '+' + totalPts : totalPts}</div>
         </div>
       `;
+
+      // Таблица бытовых дел за месяц
+      const matrixData = buildRoutineMatrixData(viewYear, viewMonth);
+      const matrixEl = document.getElementById('reportRoutineMatrix');
+      if (matrixData.columns.length === 0) {
+        matrixEl.innerHTML = `<div class="text-sm text-gray-500">За этот месяц бытовых дел пока нет.</div>`;
+      } else {
+        const thHtml = matrixData.columns.map(col =>
+          `<th class="routine-matrix-th">${escapeHtml(col.title)}</th>`
+        ).join('');
+        const rowsHtml = matrixData.rows.map(r => {
+          const tdHtml = r.cells.map(c => {
+            if (c.status === 'empty') {
+              return `<td class="routine-matrix-td text-gray-700"></td>`;
+            }
+            const colorClass = c.status === 'all_done'
+              ? 'text-emerald-400'
+              : c.status === 'none_done'
+              ? 'text-red-400'
+              : 'text-amber-400';
+            return `<td class="routine-matrix-td ${colorClass}">${escapeHtml(c.text)}</td>`;
+          }).join('');
+          return `<tr><td class="routine-matrix-td text-gray-400 bg-[#09090b]">${r.day}</td>${tdHtml}</tr>`;
+        }).join('');
+        matrixEl.innerHTML = `
+          <table class="routine-matrix-table w-full">
+            <thead>
+              <tr>
+                <th class="routine-matrix-th">№</th>
+                ${thHtml}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      }
+
+      lastReportSnapshot = {
+        title: `Отчёт за ${MONTHS_RU[viewMonth]} ${viewYear}`,
+        totalPts,
+        totalEvents,
+        deltaCount,
+        posPts,
+        negPts,
+        percent,
+        reportColumns,
+        weekBucketsMeta,
+        events: snapshotEvents,
+        matrixData
+      };
     }
+
+    // Генерация PNG всего отчёта через Canvas
+    window.downloadMonthlyReportPng = function() {
+      if (!lastReportSnapshot) {
+        renderReport();
+      }
+      const snap = lastReportSnapshot;
+      if (!snap) return;
+
+      const W = 1280;
+      const evHeight = Math.max(120, snap.events.length * 26 + 50);
+      const matrixHeight = Math.max(140, snap.matrixData.rows.length * 22 + 65);
+      const bottomH = Math.max(evHeight, matrixHeight);
+      const H = 560 + bottomH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 32px Montserrat Alternates, sans-serif';
+      ctx.fillText(snap.title, 40, 62);
+
+      ctx.fillStyle = snap.totalPts >= 0 ? '#4ade80' : '#f87171';
+      ctx.font = '700 22px Montserrat Alternates, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${snap.totalPts > 0 ? '+' + snap.totalPts : snap.totalPts} баллов`, W - 40, 60);
+      ctx.textAlign = 'left';
+
+      // График значков
+      const maxBar = Math.max(1, ...snap.reportColumns.map(c => c.count));
+      snap.reportColumns.forEach((col, i) => {
+        const bx = 50 + i * 48;
+        const bh = col.count === 0 ? 4 : Math.max(14, Math.round((col.count / maxBar) * 140));
+        const by = 270 - bh;
+        ctx.strokeStyle = col.color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, 22, bh);
+        ctx.fillStyle = col.color;
+        ctx.font = '700 13px Montserrat Alternates, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(col.count), bx + 11, by - 8);
+        ctx.beginPath();
+        ctx.arc(bx + 11, 294, 12, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.textAlign = 'left';
+
+      // Стеклянная пробирка
+      const fx = 50, fy = 335, fw = 540, fh = 38;
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(fx, fy, fw, fh);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(fx, fy, Math.round((fw * snap.percent) / 100), fh);
+      ctx.strokeStyle = 'rgba(212,212,216,0.75)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(fx, fy, fw, fh);
+      ctx.strokeRect(fx + fw, fy - 4, 16, fh + 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 20px Montserrat Alternates, sans-serif';
+      ctx.fillText(`≈ ${snap.percent}%`, fx + 8, fy + 66);
+
+      // График бытовых дел по неделям
+      const gx = 740, gy = 130, gw = 480, gh = 180;
+      ctx.strokeStyle = '#3f3f46';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(gx, gy, gw, gh);
+      ctx.beginPath();
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 3;
+      snap.weekBucketsMeta.forEach((pt, idx) => {
+        const px = gx + (idx + 0.5) * (gw / snap.weekBucketsMeta.length);
+        const py = gy + gh - (Math.min(70, pt.val) / 70) * (gh - 24) - 8;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '700 13px Montserrat Alternates, sans-serif';
+      ctx.textAlign = 'center';
+      snap.weekBucketsMeta.forEach((pt, idx) => {
+        const px = gx + (idx + 0.5) * (gw / snap.weekBucketsMeta.length);
+        const py = gy + gh - (Math.min(70, pt.val) / 70) * (gh - 24) - 8;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(String(pt.val), px, py - 10);
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillText(pt.label, px, gy + gh + 18);
+        ctx.fillStyle = '#4ade80';
+      });
+      ctx.textAlign = 'left';
+
+      // Показатели (2 ряда)
+      const stats = [
+        ['Всего событий', String(snap.totalEvents), '#ffffff'],
+        ['Особые задачи (δ)', String(snap.deltaCount), '#c084fc'],
+        ['Набрано плюсов', `+${snap.posPts}`, '#34d399'],
+        ['Потеряно минусов', String(snap.negPts), '#f87171'],
+        ['Итог за месяц', `${snap.totalPts > 0 ? '+' + snap.totalPts : snap.totalPts}`, '#ffffff']
+      ];
+      stats.forEach((st, idx) => {
+        const row = Math.floor(idx / 3);
+        const col = idx % 3;
+        const sx = 50 + col * 200;
+        const sy = 445 + row * 56;
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '600 13px Montserrat Alternates, sans-serif';
+        ctx.fillText(st[0], sx, sy);
+        ctx.fillStyle = st[2];
+        ctx.font = '800 22px Montserrat Alternates, sans-serif';
+        ctx.fillText(st[1], sx, sy + 26);
+      });
+
+      // Хронология событий
+      const startY = 550;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 17px Montserrat Alternates, sans-serif';
+      ctx.fillText('Хронология событий', 40, startY);
+      ctx.font = '500 13px Montserrat Alternates, sans-serif';
+      snap.events.forEach((ev, idx) => {
+        const ey = startY + 28 + idx * 24;
+        ctx.fillStyle = '#71717a';
+        ctx.fillText(ev.date, 40, ey);
+        ctx.fillStyle = '#ffffff';
+        const txt = ev.label.length > 38 ? ev.label.slice(0, 38) + '…' : ev.label;
+        ctx.fillText(txt, 130, ey);
+        ctx.fillStyle = ev.points > 0 ? '#4ade80' : ev.points < 0 ? '#f87171' : '#a1a1aa';
+        ctx.fillText(`${ev.points > 0 ? '+' + ev.points : ev.points} б.`, 455, ey);
+      });
+
+      // Таблица бытовых дел справа
+      const mx = 530;
+      ctx.fillStyle = '#34d399';
+      ctx.font = '700 17px Montserrat Alternates, sans-serif';
+      ctx.fillText('Бытовые дела за месяц', mx, startY);
+      const cols = snap.matrixData.columns;
+      if (cols.length > 0) {
+        const colW = Math.min(82, Math.floor((W - mx - 60) / cols.length));
+        ctx.font = '700 10px Montserrat Alternates, sans-serif';
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillText('№', mx, startY + 26);
+        cols.forEach((c, ci) => {
+          const tShort = c.title.length > 9 ? c.title.slice(0, 9) + '…' : c.title;
+          ctx.fillText(tShort, mx + 28 + ci * colW, startY + 26);
+        });
+        ctx.font = '700 11px Montserrat Alternates, sans-serif';
+        snap.matrixData.rows.forEach((r, ri) => {
+          const ry = startY + 46 + ri * 20;
+          ctx.fillStyle = '#71717a';
+          ctx.fillText(String(r.day), mx, ry);
+          r.cells.forEach((cell, ci) => {
+            if (!cell.text) return;
+            ctx.fillStyle = cell.status === 'all_done' ? '#34d399' : cell.status === 'none_done' ? '#f87171' : '#fbbf24';
+            ctx.fillText(cell.text, mx + 28 + ci * colW, ry);
+          });
+        });
+      }
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zapisi_x_report_${viewYear}-${String(viewMonth + 1).padStart(2, '0')}.png`;
+      a.click();
+      showToast('Отчёт PNG скачан');
+    };
 
     window.exportData = function() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -2898,3 +3211,4 @@
   </script>
 </body>
 </html>
+index-v2.html. На экране.
