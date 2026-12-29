@@ -121,11 +121,10 @@
       font-weight: 800;
     }
 
-    /* Glass flask styling */
     .glass-flask-body {
       position: relative;
       background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(15,15,18,0.85) 35%, rgba(0,0,0,0.92) 70%, rgba(255,255,255,0.06) 100%);
-      border-radius: 9999px 6px 6px 9999px;
+      border-radius: 9999px 0 0 9999px;
       overflow: hidden;
     }
     .glass-flask-reflection-top {
@@ -149,6 +148,13 @@
       background: linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 100%);
       pointer-events: none;
       z-index: 6;
+    }
+    .flask-neck {
+      border-top: 2px solid rgba(212,212,216,0.72) !important;
+      border-bottom: 2px solid rgba(212,212,216,0.72) !important;
+      border-left: 1.5px solid rgba(212,212,216,0.35) !important;
+      border-right: none !important;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.14) 100%);
     }
 
     @keyframes animBrilliant {
@@ -1328,10 +1334,10 @@
       { id: 'brilliant',   label: 'Блестящее действие',    type: 'text',  symbol: '!!', points: 5,  bgHex: '#2563eb', textHex: '#060c18' },
       { id: 'great',       label: 'Отличное действие',     type: 'text',  symbol: '!',  points: 4,  bgHex: '#38bdf8', textHex: '#06141d' },
       { id: 'best',        label: 'Лучшее действие',       type: 'text',  symbol: '★',  points: 3,  bgHex: '#22c55e', textHex: '#05150a' },
-      { id: 'good_book',   label: 'Приятное действие',     type: 'thumb', symbol: '',   points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
+      { id: 'good_book',   label: 'Приятное действие',     type: 'thumb', symbol: '👍', points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
       { id: 'dubious_pos', label: 'Неоднозначное действие', type: 'text', symbol: '!?', points: 2,  bgHex: '#f59e0b', textHex: '#181002' },
-      { id: 'ok',          label: 'Верное действие',       type: 'check', symbol: '',   points: 1,  bgHex: '#10b981', textHex: '#041711' },
-      { id: 'book',        label: 'Банальное действие',    type: 'pause', symbol: '',   points: 0,  bgHex: '#71717a', textHex: '#101012' },
+      { id: 'ok',          label: 'Верное действие',       type: 'check', symbol: '✓',  points: 1,  bgHex: '#10b981', textHex: '#041711' },
+      { id: 'book',        label: 'Банальное действие',    type: 'pause', symbol: '❚❚', points: 0,  bgHex: '#71717a', textHex: '#101012' },
       { id: 'forced',      label: 'Вынужденный ход',       type: 'arrow', symbol: '➔',  points: 0,  bgHex: '#86efac', textHex: '#06190e' },
       { id: 'dubious',     label: 'Сомнительно',           type: 'text',  symbol: '?!', points: -2, bgHex: '#facc15', textHex: '#181302' },
       { id: 'mistake',     label: 'Упущенный шанс',        type: 'cross', symbol: '✕',  points: -2, bgHex: '#f87171', textHex: '#1d0707' },
@@ -1342,6 +1348,7 @@
     const DELTA_BADGE_META = {
       id: 'delta',
       label: 'Особая задача',
+      symbol: 'δ',
       points: 0,
       bgHex: '#a89cf7',
       textHex: '#09090b'
@@ -1691,7 +1698,6 @@
       `;
     }
 
-    // Особые задачи дают 0 баллов (не влияют на таблицу и отчёт)
     function calcDayPoints(dateKey) {
       const day = state.days[dateKey];
       if (!day) return 0;
@@ -2557,13 +2563,11 @@
       });
     };
 
-    // Формирование данных для таблицы бытовых дел за месяц
     function buildRoutineMatrixData(year, month) {
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
       const taskTitlesMap = new Map();
 
-      // Собираем уникальные задачи из всех дней месяца, где они есть
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${prefix}${String(d).padStart(2, '0')}`;
         const dObj = state.days[key];
@@ -2577,7 +2581,6 @@
         }
       }
 
-      // Если за месяц ещё не было дней с задачами, берём из шаблонов
       if (taskTitlesMap.size === 0) {
         for (let wd = 0; wd <= 6; wd++) {
           (state.routineTemplates[wd] || []).forEach(t => {
@@ -2589,7 +2592,10 @@
         }
       }
 
-      const columns = Array.from(taskTitlesMap.entries()).map(([norm, title]) => ({ norm, title }));
+      const columns = Array.from(taskTitlesMap.entries())
+        .map(([norm, title]) => ({ norm, title }))
+        .reverse();
+
       const rows = [];
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${prefix}${String(d).padStart(2, '0')}`;
@@ -2699,8 +2705,10 @@
             date: k,
             label: ev.desc,
             sub: meta.label,
+            symbol: meta.symbol || '',
             points: meta.points,
             color: meta.bgHex,
+            textColor: meta.textHex,
             isDelta: false
           });
 
@@ -2715,10 +2723,12 @@
                 <span class="text-sm text-white break-words">${escapeHtml(ev.desc)}</span>
                 <span class="text-[11px] text-gray-400">${escapeHtml(meta.label)}</span>
               </div>
-              <span class="text-xs font-bold shrink-0 ml-1 ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold w-11 text-right ${meta.points > 0 ? 'text-emerald-400' : meta.points < 0 ? 'text-red-400' : 'text-gray-400'}">
                 ${formatPointsShort(meta.points)}
               </span>
-              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer shrink-0" title="Убрать только из месячного отчёта">
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer w-14 text-right" title="Убрать только из месячного отчёта">
                 Удалить
               </button>
             </div>
@@ -2731,8 +2741,10 @@
             date: k,
             label: st.title,
             sub: 'Особая задача (δ)',
+            symbol: 'δ',
             points: 0,
             color: DELTA_BADGE_META.bgHex,
+            textColor: DELTA_BADGE_META.textHex,
             isDelta: true
           });
 
@@ -2747,8 +2759,10 @@
                 <span class="text-sm text-white break-words">${escapeHtml(st.title)}</span>
                 <span class="text-[11px] text-purple-300">Особая задача (δ)</span>
               </div>
-              <span class="text-xs font-bold text-gray-400 shrink-0 ml-1">0 б.</span>
-              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer shrink-0" title="Убрать только из месячного отчёта">
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold text-gray-400 w-11 text-right">0 б.</span>
+              <button type="button" onclick="hideInReportOnly('${escapeHtml(reportItemKey)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer w-14 text-right" title="Убрать только из месячного отчёта">
                 Удалить
               </button>
             </div>
@@ -2763,12 +2777,13 @@
         listEl.innerHTML = '<div class="text-gray-500">За этот месяц событий пока нет.</div>';
       }
 
-      // Столбик дельты (δ) удалён из основного графика
       const reportColumns = ICONS.map(ic => ({
         id: ic.id,
+        symbol: ic.symbol || '',
         count: iconCounts[ic.id] || 0,
         todayCount: todayIconCounts[ic.id] || 0,
         color: ic.bgHex,
+        textColor: ic.textHex,
         badgeHtml: renderRoundBadge(ic.id, 28, `rep_badge_${ic.id}`, '', false)
       }));
 
@@ -2807,7 +2822,7 @@
         { label: '4,5', val: weeklyRoutineDone[4] }
       ];
 
-      const chartW = 280;
+      const chartW = 480;
       const chartH = 154;
       const stepX = chartW / weekBucketsMeta.length;
       const coords = weekBucketsMeta.map((pt, i) => {
@@ -2832,7 +2847,6 @@
         <div class="report-week-cell flex-1 text-center text-[11px] font-bold text-gray-300 py-1" style="border-top: 1px solid #3f3f46 !important; ${i < weekBucketsMeta.length - 1 ? 'border-right: 1px solid #3f3f46 !important;' : ''}">${pt.label}</div>
       `).join('');
 
-      // Пробирка без учёта особых задач (δ)
       const positiveCount = ICONS.filter(i => i.points > 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
       const negativeCount = ICONS.filter(i => i.points < 0).reduce((acc, i) => acc + (iconCounts[i.id] || 0), 0);
       const ratedTotal = positiveCount + negativeCount;
@@ -2840,13 +2854,12 @@
       lastReportPercent = percent;
 
       document.getElementById('reportSketchCanvas').innerHTML = `
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 min-w-[680px]">
-          <div class="flex flex-col gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 min-w-[720px]">
+          <div class="flex flex-col gap-3 shrink-0">
             <div class="report-bars-floor flex items-end gap-2 pb-1" style="border-bottom: 2px solid #3f3f46 !important;">
               ${iconBarsHtml}
             </div>
 
-            <!-- Стеклянная пробирка сдвинута влево прямо под график значков -->
             <div class="flex flex-col items-start gap-1.5 pt-1">
               <div
                 id="reportSodaFlask"
@@ -2868,13 +2881,13 @@
                   <div class="glass-flask-reflection-bottom"></div>
                   <div class="flask-glass-rim absolute inset-0 pointer-events-none" style="border: 2px solid rgba(212,212,216,0.55) !important; border-right: none !important; border-radius: 9999px 0 0 9999px;"></div>
                 </div>
-                <div class="flask-neck h-11 w-4 shrink-0 rounded-r-full relative" style="border: 2px solid rgba(212,212,216,0.7) !important; border-left: 1.5px solid rgba(212,212,216,0.35) !important; background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.18) 100%);"></div>
+                <div class="flask-neck h-11 w-4 shrink-0 rounded-r-full relative"></div>
               </div>
               <div class="text-base font-extrabold text-white pl-1">≈ ${percent}%</div>
             </div>
           </div>
 
-          <div class="flex flex-col flex-1 max-w-[360px]">
+          <div class="flex flex-col flex-1 min-w-[320px]">
             <div class="text-[11px] font-semibold text-emerald-400 mb-1 text-right">Бытовые дела по неделям</div>
             <div class="flex items-stretch">
               <div class="report-chart-axis w-11 shrink-0 flex flex-col" style="border-left: 2px solid #52525b !important; border-right: 2px solid #52525b !important; border-top: 2px solid #52525b !important;">
@@ -2899,7 +2912,6 @@
       applyFizzVolumeForPercent(percent, 0);
 
       document.getElementById('reportTotalScore').textContent = `${totalPts > 0 ? '+' + totalPts : totalPts} баллов`;
-      // Перенесены "Потеряно минусов" и "Итог за месяц" под остальные показатели (сетка 3x2)
       document.getElementById('reportBreakdown').innerHTML = `
         <div class="py-1.5">
           <div class="text-xs text-gray-400">Всего событий</div>
@@ -2923,7 +2935,6 @@
         </div>
       `;
 
-      // Таблица бытовых дел за месяц
       const matrixData = buildRoutineMatrixData(viewYear, viewMonth);
       const matrixEl = document.getElementById('reportRoutineMatrix');
       if (matrixData.columns.length === 0) {
@@ -2974,7 +2985,23 @@
       };
     }
 
-    // Генерация PNG всего отчёта через Canvas
+    function drawCanvasBadgeCircle(ctx, cx, cy, radius, bgHex, textHex, symbol) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = bgHex;
+      ctx.fill();
+
+      if (symbol) {
+        ctx.fillStyle = textHex;
+        ctx.font = `900 ${symbol.length >= 2 ? 10 : 12}px Montserrat Alternates, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, cx, cy + 0.5);
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'left';
+      }
+    }
+
     window.downloadMonthlyReportPng = function() {
       if (!lastReportSnapshot) {
         renderReport();
@@ -2982,9 +3009,14 @@
       const snap = lastReportSnapshot;
       if (!snap) return;
 
-      const W = 1280;
-      const evHeight = Math.max(120, snap.events.length * 26 + 50);
-      const matrixHeight = Math.max(140, snap.matrixData.rows.length * 22 + 65);
+      const cols = snap.matrixData.columns || [];
+      const colW = 112;
+      const matrixLeft = 560;
+      const neededWidth = matrixLeft + 44 + Math.max(1, cols.length) * colW + 40;
+      const W = Math.max(1360, neededWidth);
+
+      const evHeight = Math.max(160, snap.events.length * 32 + 50);
+      const matrixHeight = Math.max(180, snap.matrixData.rows.length * 22 + 65);
       const bottomH = Math.max(evHeight, matrixHeight);
       const H = 560 + bottomH;
 
@@ -3006,7 +3038,6 @@
       ctx.fillText(`${snap.totalPts > 0 ? '+' + snap.totalPts : snap.totalPts} баллов`, W - 40, 60);
       ctx.textAlign = 'left';
 
-      // График значков
       const maxBar = Math.max(1, ...snap.reportColumns.map(c => c.count));
       snap.reportColumns.forEach((col, i) => {
         const bx = 50 + i * 48;
@@ -3019,13 +3050,10 @@
         ctx.font = '700 13px Montserrat Alternates, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(String(col.count), bx + 11, by - 8);
-        ctx.beginPath();
-        ctx.arc(bx + 11, 294, 12, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.textAlign = 'left';
+        drawCanvasBadgeCircle(ctx, bx + 11, 294, 13, col.color, col.textColor, col.symbol);
       });
-      ctx.textAlign = 'left';
 
-      // Стеклянная пробирка
       const fx = 50, fy = 335, fw = 540, fh = 38;
       ctx.fillStyle = '#991b1b';
       ctx.fillRect(fx, fy, fw, fh);
@@ -3033,14 +3061,25 @@
       ctx.fillRect(fx, fy, Math.round((fw * snap.percent) / 100), fh);
       ctx.strokeStyle = 'rgba(212,212,216,0.75)';
       ctx.lineWidth = 2.5;
-      ctx.strokeRect(fx, fy, fw, fh);
-      ctx.strokeRect(fx + fw, fy - 4, 16, fh + 8);
+      ctx.beginPath();
+      ctx.moveTo(fx + fw, fy);
+      ctx.lineTo(fx, fy);
+      ctx.lineTo(fx, fy + fh);
+      ctx.lineTo(fx + fw, fy + fh);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(fx + fw + 16, fy - 4);
+      ctx.lineTo(fx + fw, fy - 4);
+      ctx.lineTo(fx + fw, fy + fh + 4);
+      ctx.lineTo(fx + fw + 16, fy + fh + 4);
+      ctx.stroke();
+
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 20px Montserrat Alternates, sans-serif';
       ctx.fillText(`≈ ${snap.percent}%`, fx + 8, fy + 66);
 
-      // График бытовых дел по неделям
-      const gx = 740, gy = 130, gw = 480, gh = 180;
+      const gx = 740, gy = 130, gw = Math.max(480, W - 790), gh = 180;
       ctx.strokeStyle = '#3f3f46';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(gx, gy, gw, gh);
@@ -3070,7 +3109,6 @@
       });
       ctx.textAlign = 'left';
 
-      // Показатели (2 ряда)
       const stats = [
         ['Всего событий', String(snap.totalEvents), '#ffffff'],
         ['Особые задачи (δ)', String(snap.deltaCount), '#c084fc'],
@@ -3091,47 +3129,48 @@
         ctx.fillText(st[1], sx, sy + 26);
       });
 
-      // Хронология событий
       const startY = 550;
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 17px Montserrat Alternates, sans-serif';
       ctx.fillText('Хронология событий', 40, startY);
-      ctx.font = '500 13px Montserrat Alternates, sans-serif';
       snap.events.forEach((ev, idx) => {
-        const ey = startY + 28 + idx * 24;
+        const ey = startY + 34 + idx * 30;
         ctx.fillStyle = '#71717a';
+        ctx.font = '500 12px Montserrat Alternates, sans-serif';
         ctx.fillText(ev.date, 40, ey);
+
+        drawCanvasBadgeCircle(ctx, 134, ey - 4, 11, ev.color, ev.textColor, ev.symbol);
+
         ctx.fillStyle = '#ffffff';
-        const txt = ev.label.length > 38 ? ev.label.slice(0, 38) + '…' : ev.label;
-        ctx.fillText(txt, 130, ey);
+        ctx.font = '600 13px Montserrat Alternates, sans-serif';
+        const txt = ev.label.length > 34 ? ev.label.slice(0, 34) + '…' : ev.label;
+        ctx.fillText(txt, 156, ey);
+
         ctx.fillStyle = ev.points > 0 ? '#4ade80' : ev.points < 0 ? '#f87171' : '#a1a1aa';
+        ctx.font = '700 13px Montserrat Alternates, sans-serif';
         ctx.fillText(`${ev.points > 0 ? '+' + ev.points : ev.points} б.`, 455, ey);
       });
 
-      // Таблица бытовых дел справа
-      const mx = 530;
       ctx.fillStyle = '#34d399';
       ctx.font = '700 17px Montserrat Alternates, sans-serif';
-      ctx.fillText('Бытовые дела за месяц', mx, startY);
-      const cols = snap.matrixData.columns;
+      ctx.fillText('Таблица бытовых дел за месяц', matrixLeft, startY);
       if (cols.length > 0) {
-        const colW = Math.min(82, Math.floor((W - mx - 60) / cols.length));
-        ctx.font = '700 10px Montserrat Alternates, sans-serif';
-        ctx.fillStyle = '#a1a1aa';
-        ctx.fillText('№', mx, startY + 26);
-        cols.forEach((c, ci) => {
-          const tShort = c.title.length > 9 ? c.title.slice(0, 9) + '…' : c.title;
-          ctx.fillText(tShort, mx + 28 + ci * colW, startY + 26);
-        });
         ctx.font = '700 11px Montserrat Alternates, sans-serif';
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillText('№', matrixLeft, startY + 28);
+        cols.forEach((c, ci) => {
+          const tShort = c.title.length > 13 ? c.title.slice(0, 13) + '…' : c.title;
+          ctx.fillText(tShort, matrixLeft + 34 + ci * colW, startY + 28);
+        });
+        ctx.font = '700 12px Montserrat Alternates, sans-serif';
         snap.matrixData.rows.forEach((r, ri) => {
-          const ry = startY + 46 + ri * 20;
+          const ry = startY + 48 + ri * 20;
           ctx.fillStyle = '#71717a';
-          ctx.fillText(String(r.day), mx, ry);
+          ctx.fillText(String(r.day), matrixLeft, ry);
           r.cells.forEach((cell, ci) => {
             if (!cell.text) return;
             ctx.fillStyle = cell.status === 'all_done' ? '#34d399' : cell.status === 'none_done' ? '#f87171' : '#fbbf24';
-            ctx.fillText(cell.text, mx + 28 + ci * colW, ry);
+            ctx.fillText(cell.text, matrixLeft + 34 + ci * colW, ry);
           });
         });
       }
@@ -3211,4 +3250,3 @@
   </script>
 </body>
 </html>
-index-v2.html. На экране.
