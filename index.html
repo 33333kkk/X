@@ -108,11 +108,11 @@
 
     .routine-matrix-table {
       border-collapse: collapse;
-      border: 1px solid #27272a !important;
+      border: 1px solid #3f3f46 !important;
       font-size: 11px;
     }
     .routine-matrix-th {
-      border: 1px solid #27272a !important;
+      border: 1px solid #3f3f46 !important;
       padding: 4px 5px;
       background: #09090b;
       color: #a1a1aa;
@@ -121,7 +121,7 @@
       text-align: center;
     }
     .routine-matrix-td {
-      border: 1px solid #1f1f23 !important;
+      border: 1px solid #27272a !important;
       padding: 3px 5px;
       text-align: center;
       white-space: nowrap;
@@ -569,7 +569,25 @@
               До сегодня и сегодня
             </button>
           </div>
-          <span class="text-xs font-semibold text-purple-300">0 баллов (не влияет на отчёт)</span>
+          <button
+            type="button"
+            onclick="openRecurringCalendarModal()"
+            title="Повторяющиеся задачи по календарю"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-pink-500/50 text-pink-400 hover:text-pink-300 hover:border-pink-400 text-xs font-extrabold cursor-pointer"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <circle cx="8" cy="14" r="1" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="14" r="1" fill="currentColor" stroke="none" />
+              <circle cx="16" cy="14" r="1" fill="currentColor" stroke="none" />
+              <circle cx="8" cy="18" r="1" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="18" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Повтор</span>
+          </button>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -639,6 +657,70 @@
     </div>
   </div>
 
+  <div id="recurringModal" class="hidden fixed inset-0 bg-black/95 z-50 items-center justify-center p-4">
+    <div class="bg-black w-full max-w-md p-5 flex flex-col gap-4 border border-pink-500/40 rounded-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-sm font-black" style="background-color:#f472b6; color:#18040f;">δ</span>
+          <h3 class="text-base font-extrabold m-0 text-pink-300">Повтор задачи по календарю</h3>
+        </div>
+        <button type="button" onclick="closeRecurringCalendarModal()" class="text-gray-400 hover:text-white text-xl leading-none cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold text-gray-400">Название задачи</label>
+        <input
+          id="recurringTitleInput"
+          type="text"
+          placeholder="Например: Пропылесосить комп..."
+          class="w-full px-3 py-2 rounded-lg border border-[#3f3f46] text-sm text-white placeholder-gray-500"
+          onkeydown="if(event.key==='Enter') createRecurringTaskFromModal()"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="shiftRecurringMonth(-1)" class="px-2.5 py-1 rounded border border-[#27272a] text-xs font-bold text-gray-300 hover:text-white cursor-pointer">&lt;</button>
+          <span id="recurringCalMonthLabel" class="text-sm font-extrabold text-pink-300"></span>
+          <button type="button" onclick="shiftRecurringMonth(1)" class="px-2.5 py-1 rounded border border-[#27272a] text-xs font-bold text-gray-300 hover:text-white cursor-pointer">&gt;</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-500">
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+        </div>
+        <div id="recurringCalGrid" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-gray-300">Раз в</span>
+        <input
+          id="recurringEveryInput"
+          type="number"
+          min="1"
+          max="365"
+          value="3"
+          class="w-16 px-2 py-1.5 rounded-lg border border-[#3f3f46] text-sm font-extrabold text-center text-white"
+        />
+        <select
+          id="recurringUnitSelect"
+          class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#3f3f46] text-sm font-bold text-pink-300 cursor-pointer"
+        >
+          <option value="days">дней</option>
+          <option value="months">месяцев</option>
+          <option value="years">лет</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <span id="recurringSelectedDateText" class="text-xs font-bold text-gray-400"></span>
+        <button type="button" onclick="createRecurringTaskFromModal()" class="px-4 py-2 rounded-lg border border-pink-400 text-pink-300 hover:text-white text-sm font-extrabold cursor-pointer">
+          Создать повтор
+        </button>
+      </div>
+
+      <div id="recurringActiveList" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto border-t border-[#27272a] pt-2.5 text-xs"></div>
+    </div>
+  </div>
+
   <div id="toastMsg" class="hidden fixed bottom-4 right-4 bg-black text-white text-xs font-semibold px-3.5 py-2 z-50 border border-[#27272a] rounded-lg"></div>
 
   <script type="module">
@@ -679,8 +761,8 @@
     });
 
     const APP_PASSWORD = '33333kkk';
-    const STORAGE_KEY = 'zapisi_x_app_v4';
-    const LEGACY_STORAGE_KEYS = ['zapisi_x_app_v3'];
+    const STORAGE_KEY = 'zapisi_x_app_v5';
+    const LEGACY_STORAGE_KEYS = ['zapisi_x_app_v4', 'zapisi_x_app_v3'];
     let currentUser = null;
     let userDocRef = null;
     let unsubscribeDoc = null;
@@ -1227,17 +1309,24 @@
           itemChecks = Array.from({ length: itemCount }, (_, i) => (i === 0 ? singleDone : false));
         }
 
+        const itemForceMajeure = isObj ? Boolean(item.forceMajeure) : false;
+
         if (indexByKey.has(norm)) {
           const existingIdx = indexByKey.get(norm);
           const existing = result[existingIdx];
           existing.count = Math.min(8, existing.count + itemCount);
           existing.checks = existing.checks.concat(itemChecks).slice(0, existing.count);
+          if (itemForceMajeure) {
+            existing.forceMajeure = true;
+            existing.checks = Array.from({ length: existing.count }, () => false);
+          }
         } else {
           const entry = {
             id: (isObj && item.id) ? item.id : `rt_${dateKey}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
             title,
             count: itemCount,
-            checks: itemChecks
+            checks: itemForceMajeure ? Array.from({ length: itemCount }, () => false) : itemChecks,
+            forceMajeure: itemForceMajeure
           };
           indexByKey.set(norm, result.length);
           result.push(entry);
@@ -1282,6 +1371,20 @@
         });
     }
 
+    function normalizeRecurringTasks(rawRec) {
+      if (!Array.isArray(rawRec)) return [];
+      return rawRec
+        .filter(r => r && typeof r === 'object' && r.title && r.nextDate)
+        .map((r, idx) => ({
+          id: r.id || `rec_${Date.now()}_${idx}`,
+          title: String(r.title || '').trim(),
+          nextDate: String(r.nextDate),
+          intervalValue: Math.max(1, Math.min(365, Number(r.intervalValue) || 1)),
+          intervalUnit: ['days', 'months', 'years'].includes(r.intervalUnit) ? r.intervalUnit : 'days',
+          historyDates: Array.isArray(r.historyDates) ? r.historyDates : []
+        }));
+    }
+
     const INITIAL_EMBEDDED_DATA = {
       updatedAt: 1797404884767,
       routineTemplates: {
@@ -1300,22 +1403,23 @@
           events: []
         }
       },
-      specialTasks: []
+      specialTasks: [],
+      recurringTasks: []
     };
 
     const ICONS = [
-      { id: 'brilliant',   label: 'Блестящее действие',    type: 'text',  symbol: '!!', points: 5,  bgHex: '#2563eb', textHex: '#060c18' },
-      { id: 'great',       label: 'Отличное действие',     type: 'text',  symbol: '!',  points: 4,  bgHex: '#38bdf8', textHex: '#06141d' },
-      { id: 'best',        label: 'Лучшее действие',       type: 'text',  symbol: '★',  points: 3,  bgHex: '#22c55e', textHex: '#05150a' },
-      { id: 'good_book',   label: 'Приятное действие',     type: 'thumb', symbol: '👍', points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
-      { id: 'dubious_pos', label: 'Неоднозначное действие', type: 'text', symbol: '!?', points: 2,  bgHex: '#f59e0b', textHex: '#181002' },
-      { id: 'ok',          label: 'Верное действие',       type: 'check', symbol: '✓',  points: 1,  bgHex: '#10b981', textHex: '#041711' },
-      { id: 'book',        label: 'Банальное действие',    type: 'pause', symbol: '❚❚', points: 0,  bgHex: '#71717a', textHex: '#101012' },
-      { id: 'forced',      label: 'Вынужденный ход',       type: 'arrow', symbol: '➔',  points: 0,  bgHex: '#86efac', textHex: '#06190e' },
-      { id: 'dubious',     label: 'Сомнительно',           type: 'text',  symbol: '?!', points: -2, bgHex: '#facc15', textHex: '#181302' },
-      { id: 'mistake',     label: 'Упущенный шанс',        type: 'cross', symbol: '✕',  points: -2, bgHex: '#f87171', textHex: '#1d0707' },
-      { id: 'miss',        label: 'Слабое действие',       type: 'text',  symbol: '?',  points: -3, bgHex: '#eab308', textHex: '#171202' },
-      { id: 'blunder',     label: 'Большая ошибка',        type: 'text',  symbol: '??', points: -5, bgHex: '#dc2626', textHex: '#200505' }
+      { id: 'brilliant',   label: 'Блестящее действие',     type: 'text',  symbol: '!!', points: 5,  bgHex: '#2563eb', textHex: '#060c18' },
+      { id: 'great',       label: 'Отличное действие',      type: 'text',  symbol: '!',  points: 4,  bgHex: '#38bdf8', textHex: '#06141d' },
+      { id: 'best',        label: 'Лучшее действие',        type: 'text',  symbol: '★',  points: 3,  bgHex: '#22c55e', textHex: '#05150a' },
+      { id: 'good_book',   label: 'Приятное действие',      type: 'thumb', symbol: '👍', points: 3,  bgHex: '#4ade80', textHex: '#06180c' },
+      { id: 'dubious_pos', label: 'Неоднозначное действие', type: 'text',  symbol: '!?', points: 2,  bgHex: '#f59e0b', textHex: '#181002' },
+      { id: 'ok',          label: 'Верное действие',        type: 'check', symbol: '✓',  points: 1,  bgHex: '#10b981', textHex: '#041711' },
+      { id: 'book',        label: 'Банальное действие',     type: 'pause', symbol: '❚❚', points: 0,  bgHex: '#71717a', textHex: '#101012' },
+      { id: 'forced',      label: 'Вынужденный ход',        type: 'arrow', symbol: '➔',  points: 0,  bgHex: '#86efac', textHex: '#06190e' },
+      { id: 'dubious',     label: 'Сомнительно',            type: 'text',  symbol: '?!', points: -2, bgHex: '#facc15', textHex: '#181302' },
+      { id: 'mistake',     label: 'Упущенный шанс',         type: 'cross', symbol: '✕',  points: -2, bgHex: '#f87171', textHex: '#1d0707' },
+      { id: 'miss',        label: 'Слабое действие',        type: 'text',  symbol: '?',  points: -3, bgHex: '#eab308', textHex: '#171202' },
+      { id: 'blunder',     label: 'Большая ошибка',         type: 'text',  symbol: '??', points: -5, bgHex: '#dc2626', textHex: '#200505' }
     ];
 
     const DELTA_BADGE_META = {
@@ -1325,6 +1429,15 @@
       points: 0,
       bgHex: '#a89cf7',
       textHex: '#09090b'
+    };
+
+    const PINK_DELTA_BADGE_META = {
+      id: 'delta',
+      label: 'Повторяющаяся задача',
+      symbol: 'δ',
+      points: 0,
+      bgHex: '#f472b6',
+      textHex: '#18040f'
     };
 
     const MONTHS_RU = [
@@ -1382,7 +1495,8 @@
                 updatedAt: parsedTs > Date.now() + 86400000 ? Date.now() : parsedTs,
                 routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
                 days: sanitizeDays(parsed.days),
-                specialTasks: normalizeSpecialTasks(parsed.specialTasks)
+                specialTasks: normalizeSpecialTasks(parsed.specialTasks),
+                recurringTasks: normalizeRecurringTasks(parsed.recurringTasks)
               };
             }
           }
@@ -1401,6 +1515,10 @@
     let selectedIconId = 'ok';
     let activeTplDayIndex = 1;
     let lastAddedEventId = null;
+
+    let recCalYear = currentDate.getFullYear();
+    let recCalMonth = currentDate.getMonth();
+    let recSelectedDateKey = toDateKey(currentDate);
 
     function setSyncLabel(text, colorClass) {
       const el = document.getElementById('syncStatusLabel');
@@ -1467,7 +1585,8 @@
                 updatedAt: remoteUpdatedAt || Date.now(),
                 routineTemplates: normalizeRoutineTemplates(data.routineTemplates),
                 days: sanitizeDays(data.days),
-                specialTasks: normalizeSpecialTasks(data.specialTasks)
+                specialTasks: normalizeSpecialTasks(data.specialTasks),
+                recurringTasks: normalizeRecurringTasks(data.recurringTasks)
               };
               try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1484,6 +1603,7 @@
             routineTemplates: state.routineTemplates,
             days: state.days,
             specialTasks: state.specialTasks,
+            recurringTasks: state.recurringTasks,
             updatedAt: stamp
           }).catch((err) => {
             console.error('Ошибка первичной записи в Firestore:', err);
@@ -1511,6 +1631,7 @@
           routineTemplates: state.routineTemplates,
           days: state.days,
           specialTasks: state.specialTasks,
+          recurringTasks: state.recurringTasks,
           updatedAt: state.updatedAt
         }, { merge: true });
         setSyncLabel('Синхронизировано', 'text-emerald-400');
@@ -1543,6 +1664,29 @@
       return toDateKey(dt);
     }
 
+    function computeNextRecurringDate(dateKey, intervalValue, intervalUnit) {
+      const dt = parseDateKey(dateKey);
+      const step = Math.max(1, Number(intervalValue) || 1);
+      if (intervalUnit === 'months') {
+        const targetDay = dt.getDate();
+        dt.setDate(1);
+        dt.setMonth(dt.getMonth() + step);
+        const maxDaysInTargetMonth = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+        dt.setDate(Math.min(targetDay, maxDaysInTargetMonth));
+        return toDateKey(dt);
+      }
+      if (intervalUnit === 'years') {
+        const targetDay = dt.getDate();
+        dt.setDate(1);
+        dt.setFullYear(dt.getFullYear() + step);
+        const maxDaysInTargetMonth = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+        dt.setDate(Math.min(targetDay, maxDaysInTargetMonth));
+        return toDateKey(dt);
+      }
+      dt.setDate(dt.getDate() + step);
+      return toDateKey(dt);
+    }
+
     function formatShortDateKey(dateKey) {
       if (!dateKey) return '';
       const dt = parseDateKey(dateKey);
@@ -1562,7 +1706,8 @@
           id: `rt_${dateKey}_${i}_${Math.random().toString(36).slice(2, 6)}`,
           title: item.title,
           count: cnt,
-          checks: Array.from({ length: cnt }, () => false)
+          checks: Array.from({ length: cnt }, () => false),
+          forceMajeure: false
         };
       });
     }
@@ -1591,7 +1736,7 @@
       (routineTasks || []).forEach(t => {
         const cnt = Math.max(1, Number(t.count) || (Array.isArray(t.checks) ? t.checks.length : 1));
         total += cnt;
-        if (Array.isArray(t.checks)) {
+        if (!t.forceMajeure && Array.isArray(t.checks)) {
           for (let i = 0; i < cnt; i++) {
             if (t.checks[i]) done++;
           }
@@ -1609,16 +1754,17 @@
       return `${pts > 0 ? '+' + pts : pts} б.`;
     }
 
-    function renderRoundDelta(sizePx = 30, extraId = '', extraClass = '') {
+    function renderRoundDelta(sizePx = 30, extraId = '', extraClass = '', isPink = false) {
+      const meta = isPink ? PINK_DELTA_BADGE_META : DELTA_BADGE_META;
       const fontPx = sizePx <= 28 ? 16 : sizePx <= 32 ? 18 : 20;
       const idAttr = extraId ? `id="${extraId}"` : '';
       return `
         <span
           ${idAttr}
-          onclick="triggerBadgeFeedback(this, 'delta', '${DELTA_BADGE_META.bgHex}')"
+          onclick="triggerBadgeFeedback(this, 'delta', '${meta.bgHex}')"
           class="${extraClass} relative rounded-full inline-flex items-center justify-center shrink-0 select-none cursor-pointer"
-          style="width:${sizePx}px; height:${sizePx}px; background-color:${DELTA_BADGE_META.bgHex}; color:${DELTA_BADGE_META.textHex}; --ring-color:${DELTA_BADGE_META.bgHex}cc; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
-          title="${DELTA_BADGE_META.label} (0 б.)"
+          style="width:${sizePx}px; height:${sizePx}px; background-color:${meta.bgHex}; color:${meta.textHex}; --ring-color:${meta.bgHex}cc; font-family:'Montserrat Alternates', sans-serif; font-size:${fontPx}px; font-weight:900; line-height:1;"
+          title="${meta.label} (0 б.)"
         >δ</span>
       `;
     }
@@ -1648,7 +1794,7 @@
 
     function renderRoundBadge(iconId, sizePx = 38, extraId = '', extraClass = '', clickable = true) {
       if (iconId === 'delta') {
-        return renderRoundDelta(sizePx, extraId, extraClass);
+        return renderRoundDelta(sizePx, extraId, extraClass, false);
       }
       const meta = getIconMeta(iconId);
       const isSmall = sizePx <= 32;
@@ -1762,7 +1908,7 @@
     }
 
     function renderDiary() {
-      document.getElementById('specialSectionBadge').innerHTML = renderRoundDelta(32);
+      document.getElementById('specialSectionBadge').innerHTML = renderRoundDelta(32, '', '', false);
 
       const key = toDateKey(currentDate);
       const dayData = ensureDayData(key, currentDate);
@@ -1812,13 +1958,15 @@
         rtContainer.innerHTML = '';
         dayData.routineTasks.forEach((task, idx) => {
           const cnt = Math.max(1, Number(task.count) || 1);
+          const isFM = Boolean(task.forceMajeure);
           const checks = Array.isArray(task.checks) ? task.checks : Array.from({ length: cnt }, () => false);
-          const allChecked = checks.slice(0, cnt).every(Boolean);
+          const allChecked = !isFM && checks.slice(0, cnt).every(Boolean);
+          const isStruck = allChecked || isFM;
 
           const boxesHtml = Array.from({ length: cnt }, (_, cIdx) => `
             <input
               type="checkbox"
-              ${checks[cIdx] ? 'checked' : ''}
+              ${(!isFM && checks[cIdx]) ? 'checked' : ''}
               onchange="toggleRoutineCheck(${idx}, ${cIdx})"
               class="w-4 h-4 accent-emerald-500 cursor-pointer shrink-0"
               title="Отметка ${cIdx + 1} из ${cnt}"
@@ -1830,8 +1978,21 @@
           row.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
               <div class="flex items-center gap-1 shrink-0">${boxesHtml}</div>
-              <span class="text-sm ${allChecked ? 'line-through text-gray-500' : 'text-white'} break-words">${escapeHtml(task.title)}</span>
+              <span class="text-sm ${isStruck ? 'line-through text-gray-500' : 'text-white'} break-words">${escapeHtml(task.title)}</span>
               ${cnt > 1 ? `<span class="text-[11px] font-bold text-emerald-400 shrink-0">${cnt}×</span>` : ''}
+              <button
+                type="button"
+                onclick="toggleRoutineForceMajeure(${idx})"
+                title="Форс-мажор"
+                class="inline-flex items-center justify-center w-5 h-5 rounded cursor-pointer shrink-0 transition-colors ${
+                  isFM ? 'text-zinc-300 bg-zinc-800' : 'text-zinc-500 hover:text-zinc-300'
+                }"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                </svg>
+              </button>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="moveRoutineTaskInDay(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-xs font-bold ${idx === 0 ? 'text-gray-700 cursor-default' : 'text-gray-400 hover:text-white cursor-pointer'}" title="Вверх">↑</button>
@@ -1910,6 +2071,8 @@
         scopeBtn.textContent = showUpToSelectedDaySpecial ? '← Только выбранный день' : 'До сегодня и сегодня';
       }
 
+      const pinnedRecurring = (state.recurringTasks || []).filter(rec => rec && rec.nextDate === key);
+
       const visibleSpecial = (state.specialTasks || []).filter(st => {
         if (!st) return false;
         const assignedDate = st.targetDate || st.scheduledDate || st.completedDate;
@@ -1925,10 +2088,30 @@
       });
 
       const spContainer = document.getElementById('specialTasksContainer');
-      if (visibleSpecial.length === 0) {
+      if (pinnedRecurring.length === 0 && visibleSpecial.length === 0) {
         spContainer.innerHTML = `<div class="text-sm text-gray-500">Особых задач (δ) на этот день нет.</div>`;
       } else {
         spContainer.innerHTML = '';
+
+        pinnedRecurring.forEach(rec => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 py-1';
+          row.innerHTML = `
+            <label class="flex items-center gap-2.5 cursor-pointer text-sm text-pink-200 min-w-0">
+              <input type="checkbox" onchange="completeRecurringTask('${escapeHtml(rec.id)}', '${key}')" class="w-4 h-4 accent-pink-500 cursor-pointer shrink-0" />
+              ${renderRoundDelta(22, '', '', true)}
+              <span class="break-words font-semibold">${escapeHtml(rec.title)}</span>
+              <span class="text-[11px] font-bold text-pink-400 shrink-0">[Повтор: раз в ${rec.intervalValue} ${formatIntervalUnitRu(rec.intervalValue, rec.intervalUnit)}]</span>
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="deleteRecurringTask('${escapeHtml(rec.id)}')" class="text-xs font-semibold text-gray-500 hover:text-red-400 cursor-pointer">
+                Удалить повтор
+              </button>
+            </div>
+          `;
+          spContainer.appendChild(row);
+        });
+
         visibleSpecial.forEach(st => {
           const doneHere = st.completedDate === key;
           const assignedDate = st.targetDate || st.scheduledDate || null;
@@ -1957,6 +2140,178 @@
         });
       }
     }
+
+    function formatIntervalUnitRu(val, unit) {
+      const n = Math.abs(Number(val) || 1) % 100;
+      const n1 = n % 10;
+      if (unit === 'months') {
+        if (n > 10 && n < 20) return 'месяцев';
+        if (n1 === 1) return 'месяц';
+        if (n1 >= 2 && n1 <= 4) return 'месяца';
+        return 'месяцев';
+      }
+      if (unit === 'years') {
+        if (n > 10 && n < 20) return 'лет';
+        if (n1 === 1) return 'год';
+        if (n1 >= 2 && n1 <= 4) return 'года';
+        return 'лет';
+      }
+      if (n > 10 && n < 20) return 'дней';
+      if (n1 === 1) return 'день';
+      if (n1 >= 2 && n1 <= 4) return 'дня';
+      return 'дней';
+    }
+
+    window.openRecurringCalendarModal = function() {
+      recCalYear = currentDate.getFullYear();
+      recCalMonth = currentDate.getMonth();
+      recSelectedDateKey = toDateKey(currentDate);
+      document.getElementById('recurringTitleInput').value = '';
+      document.getElementById('recurringEveryInput').value = '3';
+      document.getElementById('recurringUnitSelect').value = 'days';
+      const modal = document.getElementById('recurringModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderRecurringCalendar();
+      renderRecurringActiveList();
+    };
+
+    window.closeRecurringCalendarModal = function() {
+      const modal = document.getElementById('recurringModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.shiftRecurringMonth = function(delta) {
+      recCalMonth += delta;
+      if (recCalMonth < 0) {
+        recCalMonth = 11;
+        recCalYear--;
+      } else if (recCalMonth > 11) {
+        recCalMonth = 0;
+        recCalYear++;
+      }
+      renderRecurringCalendar();
+    };
+
+    window.pickRecurringDate = function(dateKey) {
+      recSelectedDateKey = dateKey;
+      renderRecurringCalendar();
+    };
+
+    function renderRecurringCalendar() {
+      document.getElementById('recurringCalMonthLabel').textContent = `${MONTHS_RU[recCalMonth]} ${recCalYear}`;
+      document.getElementById('recurringSelectedDateText').textContent = `Дата: ${formatShortDateKey(recSelectedDateKey)}`;
+      const grid = document.getElementById('recurringCalGrid');
+      grid.innerHTML = '';
+
+      const firstWd = new Date(recCalYear, recCalMonth, 1).getDay();
+      const offset = firstWd === 0 ? 6 : firstWd - 1;
+      const daysInMonth = new Date(recCalYear, recCalMonth + 1, 0).getDate();
+
+      for (let i = 0; i < offset; i++) {
+        const spacer = document.createElement('div');
+        grid.appendChild(spacer);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(recCalYear, recCalMonth, d);
+        const dKey = toDateKey(dt);
+        const isSel = dKey === recSelectedDateKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => window.pickRecurringDate(dKey);
+        btn.className = `py-1.5 rounded-lg text-xs font-extrabold cursor-pointer border ${
+          isSel
+            ? 'border-pink-400 text-pink-300 bg-pink-500/15'
+            : 'border-[#27272a] text-gray-300 hover:text-white'
+        }`;
+        btn.textContent = String(d);
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderRecurringActiveList() {
+      const box = document.getElementById('recurringActiveList');
+      const list = state.recurringTasks || [];
+      if (list.length === 0) {
+        box.innerHTML = '<div class="text-gray-500">Активных повторов пока нет.</div>';
+        return;
+      }
+      box.innerHTML = '';
+      list.forEach(rec => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 py-1';
+        row.innerHTML = `
+          <div class="truncate text-pink-200">
+            <span class="font-bold">${escapeHtml(rec.title)}</span>
+            <span class="text-gray-400"> · с ${escapeHtml(formatShortDateKey(rec.nextDate))}, раз в ${rec.intervalValue} ${formatIntervalUnitRu(rec.intervalValue, rec.intervalUnit)}</span>
+          </div>
+          <button type="button" onclick="deleteRecurringTask('${escapeHtml(rec.id)}')" class="text-red-400 hover:underline font-bold shrink-0 cursor-pointer">✕</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    window.createRecurringTaskFromModal = function() {
+      const titleInput = document.getElementById('recurringTitleInput');
+      const title = titleInput.value.trim();
+      if (!title) {
+        showToast('Введите название задачи');
+        return;
+      }
+      const intervalValue = Math.max(1, Math.min(365, Number(document.getElementById('recurringEveryInput').value) || 1));
+      const intervalUnit = document.getElementById('recurringUnitSelect').value || 'days';
+
+      state.recurringTasks.push({
+        id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title,
+        nextDate: recSelectedDateKey,
+        intervalValue,
+        intervalUnit,
+        historyDates: []
+      });
+
+      titleInput.value = '';
+      playBadgeSound('delta');
+      saveState();
+      renderRecurringActiveList();
+      renderAll();
+      showToast(`Повтор добавлен на ${formatShortDateKey(recSelectedDateKey)}`);
+    };
+
+    window.completeRecurringTask = function(recId, dateKey) {
+      const rec = (state.recurringTasks || []).find(r => r.id === recId);
+      if (!rec) return;
+
+      if (!Array.isArray(rec.historyDates)) rec.historyDates = [];
+      if (!rec.historyDates.includes(dateKey)) {
+        rec.historyDates.push(dateKey);
+      }
+
+      const dObj = ensureDayData(dateKey, parseDateKey(dateKey));
+      dObj.events.push({
+        id: 'ev_rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        iconId: 'delta',
+        desc: `${rec.title} (выполнено)`
+      });
+
+      rec.nextDate = computeNextRecurringDate(dateKey, rec.intervalValue, rec.intervalUnit);
+
+      playBadgeSound('delta');
+      triggerHaptic([18, 22, 24]);
+      saveState();
+      renderRecurringActiveList();
+      renderAll();
+      showToast(`Перенесено на ${formatShortDateKey(rec.nextDate)}`);
+    };
+
+    window.deleteRecurringTask = function(recId) {
+      state.recurringTasks = (state.recurringTasks || []).filter(r => r.id !== recId);
+      saveState();
+      renderRecurringActiveList();
+      renderAll();
+    };
 
     window.toggleSpecialScopeMode = function() {
       showUpToSelectedDaySpecial = !showUpToSelectedDaySpecial;
@@ -2093,10 +2448,31 @@
       if (!task) return;
       const cnt = Math.max(1, Number(task.count) || 1);
       if (!Array.isArray(task.checks)) task.checks = Array.from({ length: cnt }, () => false);
-      task.checks[checkIdx] = !task.checks[checkIdx];
+      const nextVal = !task.checks[checkIdx];
+      if (nextVal) {
+        task.forceMajeure = false;
+      }
+      task.checks[checkIdx] = nextVal;
       if (task.checks[checkIdx]) {
         playBadgeSound('ok');
         triggerHaptic(14);
+      }
+      saveState();
+      renderDiary();
+    };
+
+    window.toggleRoutineForceMajeure = function(taskIdx) {
+      const key = toDateKey(currentDate);
+      const dayData = ensureDayData(key, currentDate);
+      const task = dayData.routineTasks[taskIdx];
+      if (!task) return;
+      const cnt = Math.max(1, Number(task.count) || 1);
+      const nextFM = !task.forceMajeure;
+      task.forceMajeure = nextFM;
+      if (nextFM) {
+        task.checks = Array.from({ length: cnt }, () => false);
+        playBadgeSound('book');
+        triggerHaptic(12);
       }
       saveState();
       renderDiary();
@@ -2513,7 +2889,6 @@
       });
     };
 
-    // Строки — задачи, столбцы — дни месяца (1..daysInMonth)
     function buildRoutineMatrixData(year, month) {
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
@@ -2554,6 +2929,9 @@
           const found = dObj.routineTasks.find(t => normalizeTitleKey(t.title) === norm);
           if (!found) {
             return { text: '', status: 'empty' };
+          }
+          if (found.forceMajeure) {
+            return { text: '✕', status: 'force_majeure' };
           }
           const cnt = Math.max(1, Number(found.count) || (Array.isArray(found.checks) ? found.checks.length : 1));
           const checks = Array.isArray(found.checks) ? found.checks : [];
@@ -2883,7 +3261,9 @@
             if (c.status === 'empty') {
               return `<td class="routine-matrix-td text-gray-700"></td>`;
             }
-            const colorClass = c.status === 'all_done'
+            const colorClass = c.status === 'force_majeure'
+              ? 'text-zinc-400'
+              : c.status === 'all_done'
               ? 'text-emerald-400'
               : c.status === 'none_done'
               ? 'text-red-400'
@@ -3111,7 +3491,7 @@
           ctx.fillText(tShort, matrixLeft, ry);
           tr.cells.forEach((cell, ci) => {
             if (!cell.text) return;
-            ctx.fillStyle = cell.status === 'all_done' ? '#34d399' : cell.status === 'none_done' ? '#f87171' : '#fbbf24';
+            ctx.fillStyle = cell.status === 'force_majeure' ? '#a1a1aa' : cell.status === 'all_done' ? '#34d399' : cell.status === 'none_done' ? '#f87171' : '#fbbf24';
             ctx.fillText(cell.text, matrixLeft + labelColW + ci * dayColW, ry);
           });
         });
@@ -3148,7 +3528,8 @@
               updatedAt: Date.now(),
               routineTemplates: normalizeRoutineTemplates(parsed.routineTemplates),
               days: sanitizeDays(parsed.days),
-              specialTasks: normalizeSpecialTasks(parsed.specialTasks)
+              specialTasks: normalizeSpecialTasks(parsed.specialTasks),
+              recurringTasks: normalizeRecurringTasks(parsed.recurringTasks)
             };
             saveState();
             renderAll();
