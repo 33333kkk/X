@@ -3012,6 +3012,7 @@
             date: k,
             label: ev.desc,
             sub: meta.label,
+            iconId: meta.id,
             symbol: meta.symbol || '',
             points: meta.points,
             color: meta.bgHex,
@@ -3047,6 +3048,7 @@
             date: k,
             label: st.title,
             sub: 'Особая задача (δ)',
+            iconId: 'delta',
             symbol: 'δ',
             points: 0,
             color: DELTA_BADGE_META.bgHex,
@@ -3308,11 +3310,52 @@
       renderAll();
     };
 
-    function drawCanvasBadgeCircle(ctx, cx, cy, radius, bgHex, textHex, symbol) {
+    function drawCanvasThumb(ctx, cx, cy, color) {
+      ctx.save();
+      ctx.translate(cx - 8, cy - 8);
+      ctx.scale(16 / 24, 16 / 24);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(2, 20);
+      ctx.lineTo(4, 20);
+      ctx.arc(4.5, 19, 0.55, 0, Math.PI * 2);
+      ctx.lineTo(5, 10);
+      ctx.arc(4.5, 9.45, 0.55, 0, Math.PI * 2);
+      ctx.lineTo(2, 9.45);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(21.83, 12.88);
+      ctx.quadraticCurveTo(22, 12.48, 22, 12.08);
+      ctx.lineTo(22, 11);
+      ctx.quadraticCurveTo(22, 9, 20, 9);
+      ctx.lineTo(14.5, 9);
+      ctx.lineTo(15.42, 4.35);
+      ctx.quadraticCurveTo(15.47, 4.02, 15.34, 3.69);
+      ctx.quadraticCurveTo(15.1, 3.15, 14.46, 2.47);
+      ctx.lineTo(14, 2);
+      ctx.lineTo(7.59, 8.41);
+      ctx.quadraticCurveTo(7, 9, 7, 9.83);
+      ctx.lineTo(7, 17.67);
+      ctx.quadraticCurveTo(7, 20, 9.34, 20);
+      ctx.lineTo(17.45, 20);
+      ctx.quadraticCurveTo(18.5, 20, 19.17, 19.03);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCanvasBadgeCircle(ctx, cx, cy, radius, bgHex, textHex, symbol, iconId = '') {
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fillStyle = bgHex;
       ctx.fill();
+
+      if (iconId === 'good_book') {
+        drawCanvasThumb(ctx, cx, cy, textHex);
+        return;
+      }
 
       if (symbol) {
         ctx.fillStyle = textHex;
@@ -3334,14 +3377,14 @@
 
       const dayCols = snap.matrixData.dayColumns || [];
       const taskRows = snap.matrixData.taskRows || [];
-      const labelColW = 175;
+      const labelColW = 180;
       const dayColW = 34;
-      const matrixLeft = 560;
+      const matrixLeft = 540;
       const neededWidth = matrixLeft + labelColW + Math.max(1, dayCols.length) * dayColW + 40;
       const W = Math.max(1420, neededWidth);
 
       const evHeight = Math.max(160, snap.events.length * 32 + 50);
-      const matrixHeight = Math.max(180, taskRows.length * 24 + 65);
+      const matrixHeight = Math.max(180, taskRows.length * 24 + 75);
       const bottomH = Math.max(evHeight, matrixHeight);
       const H = 560 + bottomH;
 
@@ -3374,7 +3417,7 @@
         ctx.textAlign = 'center';
         ctx.fillText(String(col.count), bx + 11, by - 8);
         ctx.textAlign = 'left';
-        drawCanvasBadgeCircle(ctx, bx + 11, 296, 13, col.color, col.textColor, col.symbol);
+        drawCanvasBadgeCircle(ctx, bx + 11, 296, 13, col.color, col.textColor, col.symbol, col.id);
       });
 
       const fx = 50, fy = 335, fw = 540, fh = 38;
@@ -3461,7 +3504,7 @@
         ctx.font = '500 12px Montserrat Alternates, sans-serif';
         ctx.fillText(ev.date, 40, ey);
 
-        drawCanvasBadgeCircle(ctx, 134, ey - 4, 11, ev.color, ev.textColor, ev.symbol);
+        drawCanvasBadgeCircle(ctx, 134, ey - 4, 11, ev.color, ev.textColor, ev.symbol, ev.iconId);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '600 13px Montserrat Alternates, sans-serif';
@@ -3477,24 +3520,65 @@
       ctx.font = '700 17px Montserrat Alternates, sans-serif';
       ctx.fillText('Таблица бытовых дел за месяц', matrixLeft, startY);
       if (taskRows.length > 0) {
+        const tableTopY = startY + 14;
+        const rowH = 22;
+        const totalTableW = labelColW + dayCols.length * dayColW;
+        const totalTableH = (taskRows.length + 1) * rowH;
+
+        ctx.strokeStyle = '#3f3f46';
+        ctx.lineWidth = 1;
+
+        for (let r = 0; r <= taskRows.length + 1; r++) {
+          const yLine = tableTopY + r * rowH;
+          ctx.beginPath();
+          ctx.moveTo(matrixLeft, yLine);
+          ctx.lineTo(matrixLeft + totalTableW, yLine);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(matrixLeft, tableTopY);
+        ctx.lineTo(matrixLeft, tableTopY + totalTableH);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(matrixLeft + labelColW, tableTopY);
+        ctx.lineTo(matrixLeft + labelColW, tableTopY + totalTableH);
+        ctx.stroke();
+
+        for (let c = 1; c <= dayCols.length; c++) {
+          const xLine = matrixLeft + labelColW + c * dayColW;
+          ctx.beginPath();
+          ctx.moveTo(xLine, tableTopY);
+          ctx.lineTo(xLine, tableTopY + totalTableH);
+          ctx.stroke();
+        }
+
         ctx.font = '700 11px Montserrat Alternates, sans-serif';
         ctx.fillStyle = '#a1a1aa';
-        ctx.fillText('Дело', matrixLeft, startY + 28);
+        ctx.fillText('Дело', matrixLeft + 6, tableTopY + 15);
+        ctx.textAlign = 'center';
         dayCols.forEach((dNum, ci) => {
-          ctx.fillText(String(dNum), matrixLeft + labelColW + ci * dayColW, startY + 28);
+          const cxCell = matrixLeft + labelColW + ci * dayColW + dayColW / 2;
+          ctx.fillText(String(dNum), cxCell, tableTopY + 15);
         });
-        ctx.font = '700 11px Montserrat Alternates, sans-serif';
+
         taskRows.forEach((tr, ri) => {
-          const ry = startY + 50 + ri * 22;
+          const ry = tableTopY + (ri + 1) * rowH + 15;
+          ctx.textAlign = 'left';
           ctx.fillStyle = '#e4e4e7';
-          const tShort = tr.title.length > 18 ? tr.title.slice(0, 18) + '…' : tr.title;
-          ctx.fillText(tShort, matrixLeft, ry);
+          const tShort = tr.title.length > 20 ? tr.title.slice(0, 20) + '…' : tr.title;
+          ctx.fillText(tShort, matrixLeft + 6, ry);
+
+          ctx.textAlign = 'center';
           tr.cells.forEach((cell, ci) => {
             if (!cell.text) return;
+            const cxCell = matrixLeft + labelColW + ci * dayColW + dayColW / 2;
             ctx.fillStyle = cell.status === 'force_majeure' ? '#a1a1aa' : cell.status === 'all_done' ? '#34d399' : cell.status === 'none_done' ? '#f87171' : '#fbbf24';
-            ctx.fillText(cell.text, matrixLeft + labelColW + ci * dayColW, ry);
+            ctx.fillText(cell.text, cxCell, ry);
           });
         });
+        ctx.textAlign = 'left';
       }
 
       const url = canvas.toDataURL('image/png');
